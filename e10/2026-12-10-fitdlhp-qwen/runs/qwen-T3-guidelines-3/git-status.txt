@@ -1,0 +1,11 @@
+ M Makefile
+ M README.md
+ M app/batch.cpp
+ M app/engine.hpp
+?? .gitignore
+?? tests/dlopen_iface.cpp
+?? tests/engine_config.hpp
+?? tests/engine_so_config.hpp
+?? tests/explicit_iface.cpp
+?? tests/run_scenarios.sh
+?? tests/scenarios.cpp

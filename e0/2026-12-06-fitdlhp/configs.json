@@ -1,0 +1,712 @@
+{
+ "experiment": "e0",
+ "artifacts": [
+  {
+   "name": "controls-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e0/bin/controls-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/tools/tests/controls.cpp -o /build/e0/bin/controls-gcc-15"
+  },
+  {
+   "name": "controls-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e0/bin/controls-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/tools/tests/controls.cpp -o /build/e0/bin/controls-clang-22"
+  },
+  {
+   "name": "controls-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e0/bin/controls-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/tools/tests/controls.cpp -o /build/e0/bin/controls-icx-2026.2"
+  }
+ ],
+ "configs": [
+  {
+   "id": "e0.good.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "good",
+    "expect": "good"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 good",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.leak.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "leak",
+    "expect": "leak"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 leak",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.double_global.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "double_global",
+    "expect": "double_global"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 double_global",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.uninit.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "uninit",
+    "expect": "uninit"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 uninit",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.crash.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "crash",
+    "expect": "crash"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 crash",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.crash_at_exit.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "crash_at_exit",
+    "expect": "crash_at_exit"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 crash_at_exit",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.hang.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "hang",
+    "expect": "hang"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 hang",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.wrong.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "wrong",
+    "expect": "wrong"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 wrong",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.unflushed.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "unflushed",
+    "expect": "unflushed"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 unflushed",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.flushed.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "flushed",
+    "expect": "flushed"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 flushed",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.stale.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "stale",
+    "expect": "stale"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 stale",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.alive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "alive",
+    "expect": "alive"
+   },
+   "needs": [
+    "controls-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-gcc-15 alive",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.good.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "good",
+    "expect": "good"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 good",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.leak.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "leak",
+    "expect": "leak"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 leak",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.double_global.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "double_global",
+    "expect": "double_global"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 double_global",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.uninit.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "uninit",
+    "expect": "uninit"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 uninit",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.crash.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "crash",
+    "expect": "crash"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 crash",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.crash_at_exit.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "crash_at_exit",
+    "expect": "crash_at_exit"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 crash_at_exit",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.hang.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "hang",
+    "expect": "hang"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 hang",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.wrong.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "wrong",
+    "expect": "wrong"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 wrong",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.unflushed.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "unflushed",
+    "expect": "unflushed"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 unflushed",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.flushed.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "flushed",
+    "expect": "flushed"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 flushed",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.stale.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "stale",
+    "expect": "stale"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 stale",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.alive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "alive",
+    "expect": "alive"
+   },
+   "needs": [
+    "controls-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-clang-22 alive",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.good.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "good",
+    "expect": "good"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 good",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.leak.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "leak",
+    "expect": "leak"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 leak",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.double_global.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "double_global",
+    "expect": "double_global"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 double_global",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.uninit.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "uninit",
+    "expect": "uninit"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 uninit",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.crash.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "crash",
+    "expect": "crash"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 crash",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.crash_at_exit.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "crash_at_exit",
+    "expect": "crash_at_exit"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 crash_at_exit",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.hang.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "hang",
+    "expect": "hang"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 hang",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.wrong.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "wrong",
+    "expect": "wrong"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 wrong",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.unflushed.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "unflushed",
+    "expect": "unflushed"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 unflushed",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.flushed.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "flushed",
+    "expect": "flushed"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 flushed",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.stale.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "stale",
+    "expect": "stale"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 stale",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  },
+  {
+   "id": "e0.alive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "alive",
+    "expect": "alive"
+   },
+   "needs": [
+    "controls-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e0/bin/controls-icx-2026.2 alive",
+   "repetitions": 2,
+   "valgrind": true,
+   "timeout": 5
+  }
+ ]
+}

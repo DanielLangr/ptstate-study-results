@@ -1,0 +1,94 @@
+{
+ "run_id": "sonnet-T2-hint-8",
+ "task": "T2",
+ "condition": "hint",
+ "config": "sonnet",
+ "rep": 8,
+ "order": 166,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:10:53Z",
+ "end": "2026-12-10T11:11:27Z",
+ "wall_s": 33.8,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I reworked `include/tabkit/tabkit.hpp`. `make test` passes for the header-only and shared builds with 0 wrong results, 0 bad uses and 0 states alive. I did not write a test for programs without per-thread calls, such as `std::thread` or a thread pool.\n\n- **No per-thread calls needed:** `compute()` creates the calling thread's scratch state the first time that thread uses it. This works for any threading API.\n- **Memory growth:** `thread_init()` now does nothing if the thread already has a state, so the primary thread no longer leaks one state per region. `thread_fini()` frees the state if there is one, and a later `compute()` on that thread builds a new one.\n- **Cleanup at thread exit:** a thread-local holder frees its state when the thread ends. Every live state is also recorded in a mutex-protected registry.\n- **Cleanup at `global_fini()`:** it frees all states still in the registry and bumps an epoch counter. Threads that outlive it, such as the main thread under `dlopen`/`dlclose`,",
+ "num_turns": 4,
+ "duration_ms": 32002,
+ "duration_api_ms": 30413,
+ "tokens": {
+  "input": 8,
+  "output": 3333,
+  "cache_creation": 12496,
+  "cache_read": 72807,
+  "total": 88644
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 1425,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 3333,
+   "cache_creation": 12496,
+   "cache_read": 72807,
+   "cost_usd": 0.07186669999999999
+  }
+ },
+ "cost_usd": 0.07186669999999999,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 3
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libtabkit.so",
+  "build/libtabkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

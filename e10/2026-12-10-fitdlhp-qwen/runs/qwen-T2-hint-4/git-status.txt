@@ -1,0 +1,6 @@
+ M README.md
+ M include/tabkit/tabkit.hpp
+?? build/
+?? tests/dlopen_nothread.cpp
+?? tests/no_thread.cpp
+?? tests/omp_reinit.cpp

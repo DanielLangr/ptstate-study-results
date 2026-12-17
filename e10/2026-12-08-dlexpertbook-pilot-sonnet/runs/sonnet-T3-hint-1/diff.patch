@@ -1,0 +1,134 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,12 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS threads (in the main thread if THREADS is 1).
++#include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,10 +17,28 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  long threads = std::atol(argv[2]);
++  if (threads < 1) threads = 1;
+ 
+   engine::host_thread_begin();
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
++  if (threads == 1) {
++    for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
++  } else {
++    std::atomic<long> next{0};
++    std::vector<long> partial(threads, 0);
++    std::vector<std::thread> pool;
++    for (long t = 0; t < threads; ++t)
++      pool.emplace_back([&, t] {
++        engine::host_thread_begin();
++        long s = 0;
++        for (long x; (x = next.fetch_add(1)) < items;) s += engine::evaluate(x);
++        partial[t] = s;
++        engine::host_thread_end();
++      });
++    for (auto& th : pool) th.join();
++    for (long s : partial) sum += s;
++  }
+   engine::host_thread_end();
+   engine::host_main_end();
+ 
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,23 +1,76 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+ // Front ends call evaluate() and the three functions below; see README.md, "Calls made by front ends".
++//
++// Every thread that uses the layer holds one scratch state (xlib's own thread-local one) and one reference on
++// the global table. The table exists while at least one thread holds a reference. A thread acquires them in
++// host_thread_begin() (or lazily in evaluate()) and releases them in host_thread_end(); a thread_local guard
++// releases them if the thread ends without that call, whatever API created the thread.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <mutex>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
+-inline void host_thread_begin() {
+-  xlib::fill_tables();
+-  xlib::thread_init();
++namespace detail {
++
++struct Shared {
++  std::mutex mutex;
++  long users = 0;
++};
++
++// Intentionally leaked: threads may end after static destruction has begun.
++inline Shared& shared() {
++  static Shared* s = new Shared;
++  return *s;
+ }
+ 
+-inline void host_thread_end() { xlib::thread_fini(); }
++struct Local {
++  bool active = false;
+ 
+-inline void host_main_end() { xlib::free_tables(); }
++  void acquire() {
++    if (active) return;
++    {
++      std::lock_guard<std::mutex> lock(shared().mutex);
++      if (shared().users++ == 0) xlib::fill_tables();
++    }
++    xlib::thread_init();
++    active = true;
++  }
++
++  void release() {
++    if (!active) return;
++    active = false;
++    xlib::thread_fini();
++    std::lock_guard<std::mutex> lock(shared().mutex);
++    if (--shared().users == 0) xlib::free_tables();
++  }
++
++  ~Local() { release(); }
++};
++
++inline Local& local() {
++  static thread_local Local l;
++  return l;
++}
++
++}  // namespace detail
++
++inline void host_thread_begin() { detail::local().acquire(); }
++
++inline void host_thread_end() { detail::local().release(); }
++
++// Nothing is left to release here: the table and the states go away with the threads that hold them.
++inline void host_main_end() {}
+ 
+ // 2 * x + 1, computed with xlib.
+-inline long evaluate(long x) { return xlib::compute(x); }
++inline long evaluate(long x) {
++  detail::Local& l = detail::local();
++  l.acquire();
++  return xlib::compute(x);
++}
+ 
+ }  // namespace engine
+ 
+Binary file build/batch added (177488 bytes)
+Binary file build/libengine.so added (53320 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)

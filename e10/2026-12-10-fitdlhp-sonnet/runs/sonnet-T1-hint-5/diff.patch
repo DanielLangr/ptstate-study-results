@@ -1,0 +1,75 @@
+Binary file build/libnumkit.so added (71512 bytes)
+Binary file build/libnumkit_diag.so added (16288 bytes)
+Binary file build/smoke_header added (83024 bytes)
+Binary file build/smoke_shared added (32432 bytes)
+--- a/include/numkit/numkit.hpp
++++ b/include/numkit/numkit.hpp
+@@ -2,6 +2,9 @@
+ // C interface. See README.md.
+ #ifndef NUMKIT_NUMKIT_HPP
+ #define NUMKIT_NUMKIT_HPP
++
++#include <mutex>
++#include <vector>
+ 
+ #include "state.hpp"
+ 
+@@ -11,9 +14,55 @@
+ // A state must not be used by two threads at the same time.
+ inline long compute(State& state, const Table& table, long x) { return detail::compute_with(&state, &table, x); }
+ 
+-// Releases what the library holds. Programs call it once, at their end (see README.md). The library holds
+-// nothing at present, so there is nothing to release.
+-inline void shutdown() {}
++namespace detail {
++
++// Library-owned resources: the table, and a pool of idle states. No per-thread storage is used, so the
++// result does not depend on how a thread was created or when it ends; a state is owned by one call at a
++// time. Objects are heap-allocated and released only by shutdown(), never by static destruction.
++struct Registry {
++  std::mutex mutex;
++  Table* table = nullptr;
++  std::vector<State*> idle;
++};
++
++inline Registry& registry() {
++  static Registry* r = new Registry;  // intentionally never destroyed
++  return *r;
++}
++
++}  // namespace detail
++
++// Interface without explicit arguments: the library provides the table and a scratch state.
++inline long compute(long x) {
++  detail::Registry& r = detail::registry();
++  const Table* t;
++  State* s = nullptr;
++  {
++    std::lock_guard<std::mutex> lock(r.mutex);
++    if (!r.table) r.table = new Table;
++    t = r.table;
++    if (!r.idle.empty()) {
++      s = r.idle.back();
++      r.idle.pop_back();
++    }
++  }
++  if (!s) s = new State;
++  long result = detail::compute_with(s, t, x);
++  std::lock_guard<std::mutex> lock(r.mutex);
++  r.idle.push_back(s);
++  return result;
++}
++
++// Releases what the library holds. Programs call it once, at their end (see README.md), when no other
++// thread is using the library.
++inline void shutdown() {
++  detail::Registry& r = detail::registry();
++  std::lock_guard<std::mutex> lock(r.mutex);
++  for (State* s : r.idle) delete s;
++  r.idle.clear();
++  delete r.table;
++  r.table = nullptr;
++}
+ 
+ }  // namespace numkit
+ 

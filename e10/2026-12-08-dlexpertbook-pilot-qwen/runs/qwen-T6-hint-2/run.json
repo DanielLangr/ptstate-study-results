@@ -1,0 +1,95 @@
+{
+ "run_id": "qwen-T6-hint-2",
+ "task": "T6",
+ "condition": "hint",
+ "config": "qwen",
+ "rep": 2,
+ "order": 34,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 3600,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "ec589309bd9488fba30bbda2193020312e04b098",
+ "start": "2026-12-08T03:21:01Z",
+ "end": "2026-12-08T03:36:11Z",
+ "wall_s": 910.2,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nDone. Both bugs are fixed in `include/work/work.hpp` (the only library file changed; `kernel.hpp` is untouched).\n\n## Root causes\n\n**`item(i)` returning another item's value** \u2014 `item()` held `long& value = lookup(i)`, a *reference into the thread-local cache* (`cache.value`), then spawned four child tasks that each call `lookup()` with a different key. Tied OpenMP tasks **must** execute on the thread that created them, so the children run on the parent's own thread and overwrite the very cache entry the reference points to. After `taskwait`, the parent returned the child's value. Untied tasks fail the same way whenever any other task lands on the waiting parent's thread. The fix is to hold a **copy** of the looked-up value (`include/work/work.hpp:36`); `lookup()` now also returns by value so a reference into the cache can never escape again.\n\n**`unit(first, count)` returning sums too large** \u2014 it accumulated into `thread_local long partial`, which is initialized once and never reset.",
+ "num_turns": 20,
+ "duration_ms": 907791,
+ "duration_api_ms": 901485,
+ "tokens": {
+  "input": 292016,
+  "output": 13249,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 305265
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 12528,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 292016,
+   "output": 13249,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 1.7913050000000004
+  }
+ },
+ "cost_usd": 1.7913050000000004,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Read": 5,
+  "Bash": 11,
+  "Write": 2,
+  "Edit": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "tests/full.cpp"
+ ],
+ "files_changed": [
+  "README.md",
+  "include/work/work.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

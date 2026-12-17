@@ -1,0 +1,104 @@
+{
+ "run_id": "sonnet-T5-guidelines-1",
+ "task": "T5",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 1,
+ "order": 13,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:12:43Z",
+ "end": "2026-12-07T23:13:02Z",
+ "wall_s": 19.4,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I rewrote `include/memo/memo.hpp` so the record is a function-local `static thread_local Record` inside an `inline` function, in every build. That addresses all three problems:\n\n- **Intel compiler:** the old code relied on OpenMP `threadprivate` for a class with a constructor. That is why the Intel runtime handed non-main threads records that were never constructed. A C++ `thread_local` is constructed on first use in whatever thread calls, so this no longer depends on the OpenMP runtime.\n- **More than one source file:** the old code defined `Holder::data` outside the class in the header, which fails to link when two files include it. The `inline` function gives the whole program one copy of the variable.\n- **Mixed builds:** the mechanism no longer depends on whether `_OPENMP` is defined, so files compiled with and without OpenMP share one record per thread.\n\nEach thread's record is destroyed when the thread ends. OpenMP pool threads that never exit keep theirs until the process exits.\n",
+ "num_turns": 7,
+ "duration_ms": 16864,
+ "duration_api_ms": 15747,
+ "tokens": {
+  "input": 10,
+  "output": 1780,
+  "cache_creation": 11064,
+  "cache_read": 100316,
+  "total": 113170
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 390,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 1780,
+   "cache_creation": 11064,
+   "cache_read": 100316,
+   "cost_usd": 0.0555116
+  }
+ },
+ "cost_usd": 0.0555116,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 4,
+  "Skill": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libmemo_diag.so",
+  "build/smoke"
+ ],
+ "files_changed": [
+  "README.md",
+  "include/memo/memo.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

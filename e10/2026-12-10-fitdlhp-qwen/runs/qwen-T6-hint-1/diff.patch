@@ -1,0 +1,40 @@
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -29,9 +29,11 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // Copy the value instead of holding the reference the cache returns: while the taskwait below is in
++  // progress, this thread can itself run a task whose lookup overwrites this thread's cache entry.
++  const long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+-#pragma omp task
++#pragma omp task firstprivate(i, j)
+     {
+       lookup(10000 + i * 10 + j);
+       busy(20);
+@@ -43,17 +45,14 @@
+ 
+ // ---- Partial sums ------------------------------------------------------------------------------------
+ 
+-// The partial sum of the calling thread.
+-inline thread_local long partial = 0;
+-
+-inline void accumulate(long v) { partial += v; }
+-
+ // The work of one thread of a parallel program: a thread of an OpenMP parallel region, a thread that the
+-// program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+-// the partial sum of this thread or task.
++// program created, or a task of oneTBB. It returns the sum of the values first, ..., first + count - 1. The
++// sum is local to the call: the same thread may receive many calls, one per parallel region, per thread the
++// program creates, or per task of a pool, and each call must report only its own range.
+ inline long unit(long first, long count) {
+-  for (long k = 0; k < count; ++k) accumulate(first + k);
+-  return partial;
++  long sum = 0;
++  for (long k = 0; k < count; ++k) sum += first + k;
++  return sum;
+ }
+ 
+ }  // namespace work

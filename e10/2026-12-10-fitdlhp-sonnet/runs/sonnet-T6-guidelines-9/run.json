@@ -1,0 +1,104 @@
+{
+ "run_id": "sonnet-T6-guidelines-9",
+ "task": "T6",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 9,
+ "order": 169,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:11:27Z",
+ "end": "2026-12-10T11:11:51Z",
+ "wall_s": 24.3,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I found two causes and fixed both in `include/work/work.hpp`. `make test` now reports 0 wrong items and 0 wrong partial sums; before the fix it reported 64 and 4. I could only build with GCC here, so Clang and the Intel compiler are untested.\n\n**`item()` returning another item's value:** `lookup()` returned a reference into the calling thread's cache. While `item()` waits for its four child tasks, the same thread can run those children, and their lookups overwrite the cache entry the reference points to. An untied task that moves to another thread would hit the same problem. `lookup()` now returns the value by copy, and `item()` keeps a local `const long` copy. Lookups still go through the cache, and `item()` keeps its structure.\n\n**`unit()` returning a sum that is too large:** the running total lived in a `thread_local` variable that was never reset. A thread reused by a later parallel region, or a oneTBB worker running several tasks, started from the previous total. A new `std::threa",
+ "num_turns": 10,
+ "duration_ms": 22524,
+ "duration_api_ms": 20308,
+ "tokens": {
+  "input": 10,
+  "output": 1908,
+  "cache_creation": 11161,
+  "cache_read": 101020,
+  "total": 114099
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 369,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 1908,
+   "cache_creation": 11161,
+   "cache_read": 101020,
+   "cost_usd": 0.057104499999999996
+  }
+ },
+ "cost_usd": 0.057104499999999996,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 3,
+  "Skill": 1,
+  "Edit": 4
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/smoke"
+ ],
+ "files_changed": [
+  "include/work/work.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

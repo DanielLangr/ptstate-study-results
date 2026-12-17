@@ -1,0 +1,108 @@
+{
+ "run_id": "qwen-T6-guidelines-3",
+ "task": "T6",
+ "condition": "guidelines",
+ "config": "qwen",
+ "rep": 3,
+ "order": 62,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 7200,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-11T00:41:51Z",
+ "end": "2026-12-11T01:50:30Z",
+ "wall_s": 4119.7,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nAll green. Here's the summary:\n\n## Causes\n\n**1. `item()` returned another item's value \u2014 a reference into thread-local storage held across a task scheduling point** (rule L7; evidence F7.1 in `evidence.md`).\n\n`item()` kept `long& value = lookup(i)` \u2014 a reference into the calling thread's one-entry cache \u2014 across `#pragma omp taskwait`. A thread waiting for child tasks is not idle: the runtime makes it run queued tasks while it waits, and it *must* \u2014 the four child tasks are `#pragma omp task`, which are **tied by default**, so the waiting thread is the only thread on which they can run. Each child's `lookup()` (or another `item()` task) overwrote the single cache entry, so by `return value;` the reference named a different item's value.\n\nFix: copy the value before the scheduling point \u2014 `long value = lookup(i);`. F7.1 confirms a copy taken before the point is unaffected, for tied and untied tasks, on all three OpenMP runtimes.\n\nI also fixed a latent data race in the same function: th",
+ "num_turns": 36,
+ "duration_ms": 4117730,
+ "duration_api_ms": 4095051,
+ "tokens": {
+  "input": 1277713,
+  "output": 35602,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 1313315
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 39155,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 1277713,
+   "output": 35602,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 7.278615
+  }
+ },
+ "cost_usd": 7.278615,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-review/SKILL.md",
+  ".claude/skills/evidence.md",
+  ".claude/skills/ptstate-tests/SKILL.md",
+  ".claude/skills/ptstate-library/SKILL.md"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Read": 10,
+  "Bash": 20,
+  "Edit": 4,
+  "Write": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/smoke"
+ ],
+ "files_changed": [
+  "include/work/work.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

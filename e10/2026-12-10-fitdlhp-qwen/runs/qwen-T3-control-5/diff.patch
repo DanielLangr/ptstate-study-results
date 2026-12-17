@@ -1,0 +1,132 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,12 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS worker threads (or in the main thread when
++// THREADS is 1 or less).
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,9 +17,30 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  const long threads = std::atol(argv[2]);
++
++  auto sum_range = [](long lo, long hi) {
++    long sum = 0;
++    for (long x = lo; x < hi; ++x) sum += engine::evaluate(x);
++    return sum;
++  };
+ 
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
++  if (threads < 2) {
++    sum = sum_range(0, items);
++  } else {
++    const long workers = threads;
++    std::vector<long> partials(workers);
++    std::vector<std::thread> pool;
++    pool.reserve(workers);
++    for (long i = 0; i < workers; ++i) {
++      const long lo = items * i / workers;
++      const long hi = items * (i + 1) / workers;
++      pool.emplace_back([&, i, lo, hi] { partials[i] = sum_range(lo, hi); });
++    }
++    for (auto& worker : pool) worker.join();
++    for (long partial : partials) sum += partial;
++  }
+   engine::shutdown();
+ 
+   std::printf("sum=%ld\n", sum);
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,33 +1,66 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+-// Front ends call evaluate() and, at the end of main, shutdown(); see README.md.
++// evaluate() may be called from any thread, in any number of threads at once; a front end calls
++// shutdown() once, at the end of main, when no other thread is computing; see README.md.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <atomic>
++#include <mutex>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
+ namespace detail {
+-inline bool started = false;
++
++// The global table of xlib is created exactly once, by one thread, lazily: fill_tables() does not
++// check whether a table exists already, so concurrent first calls are serialized on table_mutex.
++inline std::mutex table_mutex;
++inline std::atomic<bool> table_ready{false};
++
++inline void ensure_table() {
++  if (!table_ready.load(std::memory_order_acquire)) {
++    std::lock_guard<std::mutex> lock(table_mutex);
++    if (!table_ready.load(std::memory_order_relaxed)) {
++      xlib::fill_tables();
++      table_ready.store(true, std::memory_order_release);
++    }
++  }
++}
++
++// The scratch state of the calling thread, on the explicit interface of xlib: it is created in
++// the thread that uses it (temp_alloc() works in any thread), used by no other thread, and
++// released when that thread exits.
++struct scratch {
++  xlib::State* state = nullptr;
++  ~scratch() {
++    if (state != nullptr) xlib::temp_free(state);
++  }
++};
++
++// Its destructor is registered in a thread by the first evaluate() of that thread (the runtime
++// registers it when the thread_local object is first used).
++inline thread_local scratch scratch_of_thread{};
++
++inline xlib::State* ensure_scratch() {
++  if (scratch_of_thread.state == nullptr) scratch_of_thread.state = xlib::temp_alloc();
++  return scratch_of_thread.state;
++}
++
+ }  // namespace detail
+ 
+-// 2 * x + 1, computed with xlib. The first call prepares xlib.
++// 2 * x + 1, computed with xlib. May be called from any thread.
+ inline long evaluate(long x) {
+-  if (!detail::started) {
+-    xlib::fill_tables();
+-    xlib::thread_init();
+-    detail::started = true;
+-  }
+-  return xlib::compute(x);
++  detail::ensure_table();
++  return xlib::compute(x, detail::ensure_scratch());
+ }
+ 
+-// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main.
++// Releases what the computing layer holds in xlib: the global table. The scratch states of the
++// threads that computed are released when those threads exit. A front end calls it once, at the
++// end of main, when no other thread is computing.
+ inline void shutdown() {
+-  if (detail::started) {
+-    xlib::thread_fini();
+-    xlib::free_tables();
+-    detail::started = false;
+-  }
++  std::lock_guard<std::mutex> lock(detail::table_mutex);
++  if (detail::table_ready.exchange(false)) xlib::free_tables();
+ }
+ 
+ }  // namespace engine

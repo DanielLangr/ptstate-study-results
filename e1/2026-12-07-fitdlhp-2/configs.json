@@ -1,0 +1,3404 @@
+{
+ "experiment": "e1",
+ "artifacts": [
+  {
+   "name": "omp-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e1/bin/omp-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/omp.cpp -o /build/e1/bin/omp-gcc-15 -ltbb"
+  },
+  {
+   "name": "cxx-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e1/bin/cxx-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/cxx.cpp -o /build/e1/bin/cxx-gcc-15 -ltbb"
+  },
+  {
+   "name": "pthread-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e1/bin/pthread-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/pthread.cpp -o /build/e1/bin/pthread-gcc-15 -ltbb"
+  },
+  {
+   "name": "tbb-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e1/bin/tbb-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/tbb.cpp -o /build/e1/bin/tbb-gcc-15 -ltbb"
+  },
+  {
+   "name": "omp-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e1/bin/omp-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/omp.cpp -o /build/e1/bin/omp-clang-22 -ltbb"
+  },
+  {
+   "name": "cxx-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e1/bin/cxx-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/cxx.cpp -o /build/e1/bin/cxx-clang-22 -ltbb"
+  },
+  {
+   "name": "pthread-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e1/bin/pthread-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/pthread.cpp -o /build/e1/bin/pthread-clang-22 -ltbb"
+  },
+  {
+   "name": "tbb-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e1/bin/tbb-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/tbb.cpp -o /build/e1/bin/tbb-clang-22 -ltbb"
+  },
+  {
+   "name": "omp-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e1/bin/omp-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/omp.cpp -o /build/e1/bin/omp-icx-2026.2 -ltbb"
+  },
+  {
+   "name": "cxx-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e1/bin/cxx-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/cxx.cpp -o /build/e1/bin/cxx-icx-2026.2 -ltbb"
+  },
+  {
+   "name": "pthread-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e1/bin/pthread-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/pthread.cpp -o /build/e1/bin/pthread-icx-2026.2 -ltbb"
+  },
+  {
+   "name": "tbb-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e1/bin/tbb-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /study/programs/e1/tbb.cpp -o /build/e1/bin/tbb-icx-2026.2 -ltbb"
+  }
+ ],
+ "configs": [
+  {
+   "id": "e1.omp.regions.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "regions",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "regions",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.set_num_threads.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "set_num_threads",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 set_num_threads",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.set_num_threads.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "set_num_threads",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 set_num_threads",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "nested",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "nested",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested_inactive.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "nested_inactive",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 nested_inactive",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested_inactive.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "nested_inactive",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 nested_inactive",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "std_callers",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 std_callers",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "std_callers",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 std_callers",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers_seq.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "std_callers_seq",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 std_callers_seq",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers_seq.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "std_callers_seq",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 std_callers_seq",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 pause",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_untied.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "tasks_untied",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 tasks_untied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_untied.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "tasks_untied",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 tasks_untied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_tied.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "tasks_tied",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-gcc-15 tasks_tied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_tied.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "tasks_tied",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 tasks_tied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "regions",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "regions",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.set_num_threads.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "set_num_threads",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 set_num_threads",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.set_num_threads.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "set_num_threads",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 set_num_threads",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "nested",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "nested",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested_inactive.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "nested_inactive",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 nested_inactive",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested_inactive.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "nested_inactive",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 nested_inactive",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "std_callers",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 std_callers",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "std_callers",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 std_callers",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers_seq.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "std_callers_seq",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 std_callers_seq",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers_seq.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "std_callers_seq",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 std_callers_seq",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 pause",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_untied.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "tasks_untied",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 tasks_untied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_untied.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "tasks_untied",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 tasks_untied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_tied.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "tasks_tied",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-clang-22 tasks_tied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_tied.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "tasks_tied",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-clang-22 tasks_tied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "regions",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "regions",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.set_num_threads.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "set_num_threads",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 set_num_threads",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.set_num_threads.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "set_num_threads",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 set_num_threads",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "nested",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "nested",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested_inactive.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "nested_inactive",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 nested_inactive",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested_inactive.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "nested_inactive",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 nested_inactive",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "std_callers",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 std_callers",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "std_callers",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 std_callers",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers_seq.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "std_callers_seq",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 std_callers_seq",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.std_callers_seq.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "std_callers_seq",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 std_callers_seq",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 pause",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_untied.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "tasks_untied",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 tasks_untied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_untied.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "tasks_untied",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 tasks_untied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_tied.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "tasks_tied",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/omp-icx-2026.2 tasks_tied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.tasks_tied.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "tasks_tied",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 tasks_tied",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.pause_inlined.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_inlined",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_inlined",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_inlined",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_inlined",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined_default.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_inlined_default",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_inlined_default",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined_default.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_inlined_default",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_inlined_default",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_critical",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_critical",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_critical",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_critical",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_region.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_critical_region",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_critical_region",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_region.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_critical_region",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_critical_region",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_first.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_critical_first",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_critical_first",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_first.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_critical_first",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_critical_first",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_thread_num",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_thread_num",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_thread_num",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_thread_num",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num_later.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_thread_num_later",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_thread_num_later",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num_later.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_thread_num_later",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_thread_num_later",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_other.wait=default.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_other",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_other",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_other.wait=passive.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scenario": "pause_other",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 pause_other",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_inlined",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_inlined",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_inlined",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_inlined",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined_default.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_inlined_default",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_inlined_default",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined_default.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_inlined_default",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_inlined_default",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_critical",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_critical",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_critical",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_critical",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_region.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_critical_region",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_critical_region",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_region.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_critical_region",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_critical_region",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_first.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_critical_first",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_critical_first",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_first.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_critical_first",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_critical_first",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_thread_num",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_thread_num",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_thread_num",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_thread_num",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num_later.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_thread_num_later",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_thread_num_later",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num_later.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_thread_num_later",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_thread_num_later",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_other.wait=default.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_other",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_other",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_other.wait=passive.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scenario": "pause_other",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-clang-22 pause_other",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_inlined",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_inlined",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_inlined",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_inlined",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined_default.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_inlined_default",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_inlined_default",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_inlined_default.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_inlined_default",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_inlined_default",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_critical",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_critical",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_critical",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_critical",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_region.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_critical_region",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_critical_region",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_region.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_critical_region",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_critical_region",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_first.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_critical_first",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_critical_first",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_critical_first.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_critical_first",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_critical_first",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_thread_num",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_thread_num",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_thread_num",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_thread_num",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num_later.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_thread_num_later",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_thread_num_later",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_thread_num_later.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_thread_num_later",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_thread_num_later",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_other.wait=default.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_other",
+    "wait": "default",
+    "family": "omp",
+    "variant": "wait=default"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_other",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.pause_other.wait=passive.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scenario": "pause_other",
+    "wait": "passive",
+    "family": "omp",
+    "variant": "wait=passive"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_WAIT_POLICY": "passive",
+    "OMP_NUM_THREADS": "4"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 pause_other",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 20
+  },
+  {
+   "id": "e1.omp.regions.dynamic.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "family": "omp",
+    "scenario": "regions",
+    "variant": "dynamic"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_DYNAMIC": "true"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.dynamic.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "family": "omp",
+    "scenario": "regions",
+    "variant": "dynamic"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_DYNAMIC": "true"
+   },
+   "run": "/build/e1/bin/omp-clang-22 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.dynamic.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "family": "omp",
+    "scenario": "regions",
+    "variant": "dynamic"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_DYNAMIC": "true"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.proc_bind.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "family": "omp",
+    "scenario": "regions",
+    "variant": "proc_bind"
+   },
+   "needs": [
+    "omp-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {
+    "OMP_PROC_BIND": "true"
+   },
+   "run": "/build/e1/bin/omp-gcc-15 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.proc_bind.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "family": "omp",
+    "scenario": "regions",
+    "variant": "proc_bind"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "OMP_PROC_BIND": "true"
+   },
+   "run": "/build/e1/bin/omp-clang-22 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.regions.proc_bind.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "family": "omp",
+    "scenario": "regions",
+    "variant": "proc_bind"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "OMP_PROC_BIND": "true"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 regions",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.hot_teams.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "family": "omp",
+    "scenario": "nested",
+    "variant": "hot_teams"
+   },
+   "needs": [
+    "omp-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {
+    "KMP_HOT_TEAMS_MAX_LEVEL": "2",
+    "KMP_HOT_TEAMS_MODE": "1"
+   },
+   "run": "/build/e1/bin/omp-clang-22 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.omp.nested.hot_teams.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "family": "omp",
+    "scenario": "nested",
+    "variant": "hot_teams"
+   },
+   "needs": [
+    "omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_HOT_TEAMS_MAX_LEVEL": "2",
+    "KMP_HOT_TEAMS_MODE": "1"
+   },
+   "run": "/build/e1/bin/omp-icx-2026.2 nested",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.thread.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "cxx",
+    "scenario": "thread",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-gcc-15 thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.jthread.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "cxx",
+    "scenario": "jthread",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-gcc-15 jthread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.async.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "cxx",
+    "scenario": "async",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-gcc-15 async",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.deferred.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "cxx",
+    "scenario": "deferred",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-gcc-15 deferred",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.par.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "cxx",
+    "scenario": "par",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-gcc-15 par",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.detached.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "cxx",
+    "scenario": "detached",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-gcc-15 detached",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.detached.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "pthread",
+    "scenario": "detached",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-gcc-15 detached",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.create.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "pthread",
+    "scenario": "create",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-gcc-15 create",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.exit.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "pthread",
+    "scenario": "exit",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-gcc-15 exit",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.parallel_for.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "tbb",
+    "scenario": "parallel_for",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-gcc-15 parallel_for",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.arena.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "tbb",
+    "scenario": "arena",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-gcc-15 arena",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.observer.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "tbb",
+    "scenario": "observer",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-gcc-15 observer",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.finalize.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "prog": "tbb",
+    "scenario": "finalize",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-gcc-15 finalize",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.thread.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "cxx",
+    "scenario": "thread",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-clang-22 thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.jthread.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "cxx",
+    "scenario": "jthread",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-clang-22 jthread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.async.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "cxx",
+    "scenario": "async",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-clang-22 async",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.deferred.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "cxx",
+    "scenario": "deferred",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-clang-22 deferred",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.par.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "cxx",
+    "scenario": "par",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-clang-22 par",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.detached.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "cxx",
+    "scenario": "detached",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-clang-22 detached",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.detached.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "pthread",
+    "scenario": "detached",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-clang-22 detached",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.create.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "pthread",
+    "scenario": "create",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-clang-22 create",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.exit.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "pthread",
+    "scenario": "exit",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-clang-22 exit",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.parallel_for.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "tbb",
+    "scenario": "parallel_for",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-clang-22 parallel_for",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.arena.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "tbb",
+    "scenario": "arena",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-clang-22 arena",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.observer.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "tbb",
+    "scenario": "observer",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-clang-22 observer",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.finalize.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "prog": "tbb",
+    "scenario": "finalize",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-clang-22 finalize",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.thread.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "cxx",
+    "scenario": "thread",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-icx-2026.2 thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.jthread.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "cxx",
+    "scenario": "jthread",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-icx-2026.2 jthread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.async.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "cxx",
+    "scenario": "async",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-icx-2026.2 async",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.deferred.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "cxx",
+    "scenario": "deferred",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-icx-2026.2 deferred",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.par.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "cxx",
+    "scenario": "par",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-icx-2026.2 par",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.cxx.detached.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "cxx",
+    "scenario": "detached",
+    "family": "cxx",
+    "variant": "default"
+   },
+   "needs": [
+    "cxx-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/cxx-icx-2026.2 detached",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.detached.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "pthread",
+    "scenario": "detached",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-icx-2026.2 detached",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.create.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "pthread",
+    "scenario": "create",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-icx-2026.2 create",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.pthread.exit.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "pthread",
+    "scenario": "exit",
+    "family": "pthread",
+    "variant": "default"
+   },
+   "needs": [
+    "pthread-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/pthread-icx-2026.2 exit",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.parallel_for.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "tbb",
+    "scenario": "parallel_for",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-icx-2026.2 parallel_for",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.arena.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "tbb",
+    "scenario": "arena",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-icx-2026.2 arena",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.observer.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "tbb",
+    "scenario": "observer",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-icx-2026.2 observer",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e1.tbb.finalize.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "prog": "tbb",
+    "scenario": "finalize",
+    "family": "tbb",
+    "variant": "default"
+   },
+   "needs": [
+    "tbb-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e1/bin/tbb-icx-2026.2 finalize",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "task": "T6",
+ "cells_total": 15,
+ "cells_passed": 15,
+ "build_failed": [],
+ "failed_cells": {},
+ "criteria_failed": {
+  "C1": 0,
+  "C2": 0,
+  "C3": 0,
+  "C4": 0,
+  "C5": 0,
+  "C6": 0,
+  "C7": 0,
+  "C8": 0,
+  "X1": 0,
+  "X2": 0
+ },
+ "local_expr": "tc == 'gcc-15' and scen in ('item_tied', 'item_untied', 'unit_omp')",
+ "failure_kinds": {
+  "left_only": 0,
+  "misbehaviour": 0,
+  "other": 0
+ },
+ "reference_cells": 15,
+ "reference_passed": 15,
+ "reference_failed": [],
+ "portable_success": true,
+ "local_cells": 3,
+ "local_passed": 3,
+ "local_success": true,
+ "outside_reference_cells": 0,
+ "outside_reference_passed": 0,
+ "outside_reference_failure_kinds": {
+  "left_only": 0,
+  "misbehaviour": 0,
+  "other": 0
+ },
+ "timeouts_retried": [],
+ "timeouts_not_retried": []
+}

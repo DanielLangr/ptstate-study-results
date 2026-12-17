@@ -1,0 +1,71 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,10 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are `thread_local` data of C++, with one mechanism for the whole program: the same record of a thread
++is used by every translation unit, whether that translation unit is compiled with OpenMP or without, with any
++compiler. The constructor of a record runs in a thread before its first use, and its destructor runs when the
++thread ends.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112184 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,33 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++// The record of the calling thread: one per OS thread, the same in every translation unit of the
++// program.
++//
++// Always a C++ thread_local, with one mechanism for the whole program, however it is compiled (L9,
++// L10):
++// - not chosen by _OPENMP: the OpenMP translation units and the others would keep different records
++//   per thread, or the program would not link at all, the OpenMP and the plain definitions of the
++//   same entity not matching;
++// - not #pragma omp threadprivate: with the Intel compiler, an object of class type is used
++//   unconstructed in every thread other than the primary one (its copy is initialized without the
++//   constructor);
++// - not a POSIX key: its destructor never runs for the main thread.
++//
++// inline: one entity per thread for the whole program, defined once in this header however many
++// translation units include it.
++//
++// In each thread, the constructor of Record runs before its first use, and its destructor runs
++// when the thread ends.
++inline thread_local Record data{};
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::data, id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::data); }
+ 
+ }  // namespace memo
+ 

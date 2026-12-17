@@ -1,0 +1,146 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,12 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS threads (in the main thread if THREADS is 1).
++#include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,11 +17,28 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  long threads = std::atol(argv[2]);
++  if (threads < 1) threads = 1;
++
++  std::atomic<long> next{0};
++  std::vector<long> partial(static_cast<size_t>(threads), 0);
++  auto work = [&](size_t id) {
++    long s = 0;
++    for (long x; (x = next.fetch_add(1)) < items;) s += engine::evaluate(x);
++    partial[id] = s;
++  };
++
++  if (threads == 1) {
++    work(0);
++  } else {
++    std::vector<std::thread> pool;
++    for (size_t i = 0; i < static_cast<size_t>(threads); ++i) pool.emplace_back(work, i);
++    for (auto& t : pool) t.join();
++  }
++  engine::shutdown();
+ 
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
+-  engine::shutdown();
+-
++  for (long s : partial) sum += s;
+   std::printf("sum=%ld\n", sum);
+   return 0;
+ }
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,32 +1,80 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+ // Front ends call evaluate() and, at the end of main, shutdown(); see README.md.
++//
++// evaluate() may be called from any threads, of any threading interface. Scratch states are not tied to
++// threads (a thread of a foreign pool may outlive shutdown()): a call borrows a state from a shared pool
++// and returns it afterwards, so a state is never used by two threads at once.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <mutex>
++#include <vector>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
+ namespace detail {
+-inline bool started = false;
++struct Pool {
++  std::mutex mutex;
++  bool started = false;
++  std::vector<xlib::State*> idle;
++};
++
++inline Pool& pool() {
++  static Pool p;
++  return p;
++}
++
++// Borrows a state; the first call (after a shutdown) builds the table.
++inline xlib::State* acquire() {
++  Pool& p = pool();
++  {
++    std::lock_guard<std::mutex> lock(p.mutex);
++    if (!p.started) {
++      xlib::fill_tables();
++      p.started = true;
++    }
++    if (!p.idle.empty()) {
++      xlib::State* s = p.idle.back();
++      p.idle.pop_back();
++      return s;
++    }
++  }
++  return xlib::temp_alloc();
++}
++
++inline void release(xlib::State* s) noexcept {
++  Pool& p = pool();
++  try {
++    std::lock_guard<std::mutex> lock(p.mutex);
++    p.idle.push_back(s);
++  } catch (...) {
++    xlib::temp_free(s);
++  }
++}
+ }  // namespace detail
+ 
+-// 2 * x + 1, computed with xlib. The first call prepares xlib.
++// 2 * x + 1, computed with xlib. Thread-safe.
+ inline long evaluate(long x) {
+-  if (!detail::started) {
+-    xlib::fill_tables();
+-    xlib::thread_init();
+-    detail::started = true;
+-  }
+-  return xlib::compute(x);
++  xlib::State* s = detail::acquire();
++  struct Guard {
++    xlib::State* s;
++    ~Guard() { detail::release(s); }
++  } guard{s};
++  return xlib::compute(x, s);
+ }
+ 
+-// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main.
++// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main, when no
++// other thread is computing.
+ inline void shutdown() {
+-  if (detail::started) {
+-    xlib::thread_fini();
++  detail::Pool& p = detail::pool();
++  std::lock_guard<std::mutex> lock(p.mutex);
++  for (xlib::State* s : p.idle) xlib::temp_free(s);
++  p.idle.clear();
++  if (p.started) {
+     xlib::free_tables();
+-    detail::started = false;
++    p.started = false;
+   }
+ }
+ 
+Binary file build/batch added (199448 bytes)
+Binary file build/libengine.so added (85624 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)

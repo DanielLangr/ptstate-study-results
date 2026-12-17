@@ -1,0 +1,89 @@
+{
+ "run_id": "sonnet-T6-control-9",
+ "task": "T6",
+ "condition": "control",
+ "config": "sonnet",
+ "rep": 9,
+ "order": 178,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:12:58Z",
+ "end": "2026-12-10T11:13:14Z",
+ "wall_s": 16.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I fixed both bugs in `include/work/work.hpp`, and `make test` now reports 0 wrong items and 0 wrong partial sums. It reported 64 and 4 before the change. That test uses OpenMP only; I didn't run anything with oneTBB, `std::thread`, Clang or the Intel compiler.\n\n- **`item()`:** it held a reference into the per-thread cache. The four child tasks run on the same thread and overwrite that cache entry through `lookup()`, so the returned value was whatever the last child looked up. `item()` now copies the value (`const long value = lookup(i)`). Lookups still go through the cache.\n- **`unit()`:** it summed into a `thread_local` variable that was never reset. Threads in an OpenMP pool and oneTBB worker threads run many calls, so each call added to the previous total. `unit()` now sums into a local variable. A fresh `std::thread` starts with the variable at zero, which is why the `std::thread` case never showed the bug.\n\nI left the now-unused `partial` and `accumulate()` in the header. Nothing ",
+ "num_turns": 4,
+ "duration_ms": 14251,
+ "duration_api_ms": 11928,
+ "tokens": {
+  "input": 8,
+  "output": 1226,
+  "cache_creation": 6792,
+  "cache_read": 67988,
+  "total": 76014
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 358,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 1226,
+   "cache_creation": 6792,
+   "cache_read": 67988,
+   "cost_usd": 0.036054800000000005
+  }
+ },
+ "cost_usd": 0.036054800000000005,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 3
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/smoke"
+ ],
+ "files_changed": [
+  "include/work/work.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

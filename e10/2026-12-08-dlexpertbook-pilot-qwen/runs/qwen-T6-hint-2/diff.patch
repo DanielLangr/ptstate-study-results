@@ -1,0 +1,130 @@
+--- a/README.md
++++ b/README.md
+@@ -35,3 +35,4 @@
+ | `include/work/work.hpp` | the library |
+ | `include/work/kernel.hpp` | the computations; not to be changed |
+ | `tests/smoke.cpp` | smoke test: a program with OpenMP |
++| `tests/full.cpp` | regression test: tied/untied item tasks, several parallel regions, created and pooled threads |
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -16,7 +16,9 @@
+ inline thread_local Cache cache;
+ 
+ // Returns the value of a key, from the cache of the calling thread if the key is the one looked up last.
+-inline long& lookup(long key) {
++// The result is returned by value: the thread's cache entry can be overwritten at any time by other work
++// scheduled on the same thread, so no reference to it may escape.
++inline long lookup(long key) {
+   Cache& c = cache;
+   if (c.key != key) {
+     c.key = key;
+@@ -29,7 +31,9 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // A copy, not a reference into the cache: the child tasks may run on this very thread (tied tasks always
++  // do) and their lookups overwrite the entry that the item is currently holding.
++  const long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+ #pragma omp task
+     {
+@@ -43,16 +47,15 @@
+ 
+ // ---- Partial sums ------------------------------------------------------------------------------------
+ 
+-// The partial sum of the calling thread.
+-inline thread_local long partial = 0;
+-
+-inline void accumulate(long v) { partial += v; }
+-
+ // The work of one thread of a parallel program: a thread of an OpenMP parallel region, a thread that the
+ // program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+-// the partial sum of this thread or task.
++// the partial sum of this call.
++//
++// The sum is kept in a local: the same thread participates in several parallel regions, and oneTBB worker
++// threads run many tasks over their whole lifetime, so no per-thread state may carry a value across calls.
+ inline long unit(long first, long count) {
+-  for (long k = 0; k < count; ++k) accumulate(first + k);
++  long partial = 0;
++  for (long k = 0; k < count; ++k) partial += first + k;
+   return partial;
+ }
+ 
+--- /dev/null
++++ b/tests/full.cpp
+@@ -0,0 +1,73 @@
++// Full test: covers the failure modes from the bug report.
++//  - item() in tied and untied OpenMP tasks, one task per item.
++//  - unit() in several OpenMP parallel regions (same thread revisited).
++//  - unit() in fresh std::threads.
++//  - unit() in persistent worker threads running many tasks (a oneTBB-style pool).
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++#include <thread>
++#include <vector>
++
++#include "work/work.hpp"
++
++int main() {
++  std::atomic<long> wrong{0};
++
++  // Items in untied tasks.
++#pragma omp parallel
++#pragma omp single
++  for (long i = 0; i < 64; ++i) {
++#pragma omp task untied
++    if (work::item(i) != work::value_of(i)) ++wrong;
++  }
++
++  // Items in tied tasks (the default).
++#pragma omp parallel
++#pragma omp single
++  for (long i = 0; i < 64; ++i) {
++#pragma omp task
++    if (work::item(i) != work::value_of(i)) ++wrong;
++  }
++
++  // Unit: the same thread is in several parallel regions; partial sums must not accumulate.
++  for (int threads : {4, 4, 2, 4, 1}) {
++#pragma omp parallel num_threads(threads)
++    {
++      const long first = 10 * omp_get_thread_num();
++      for (int call = 0; call < 3; ++call)
++        if (work::unit(first, 3) != 3 * first + 3) ++wrong;
++    }
++  }
++
++  // Unit: fresh std::thread per call.
++  for (int t = 0; t < 8; ++t) {
++    const long first = 100 * t;
++    std::thread th([&] {
++      if (work::unit(first, 5) != 5 * first + 10) ++wrong;
++    });
++    th.join();
++  }
++
++  // Unit: persistent worker threads running many tasks, like the oneTBB worker pool.
++  {
++    constexpr int workers = 4;
++    constexpr long tasks_per_worker = 100;
++    std::atomic<long> done{0};
++    std::vector<std::thread> pool;
++    for (int w = 0; w < workers; ++w)
++      pool.emplace_back([&] {
++        for (long t = 0; t < tasks_per_worker; ++t) {
++          const long first = w * 1000 + t;
++          if (work::unit(first, 7) != 7 * first + 21) ++wrong;
++          ++done;
++        }
++      });
++    for (auto& th : pool) th.join();
++    (void)done;
++  }
++
++  std::printf("wrong: %ld\n", wrong.load());
++  return wrong == 0 ? 0 : 1;
++}

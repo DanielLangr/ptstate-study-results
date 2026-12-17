@@ -1,0 +1,29 @@
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,12 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread. It is C++ thread_local data whatever the compiler options are (no OpenMP
++// threadprivate), so that threads of any origin get a constructed record, and all source files of a program,
++// with or without OpenMP, share one record per thread (one inline variable).
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  static inline thread_local Record data{};
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 

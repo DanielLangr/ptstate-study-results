@@ -1,0 +1,94 @@
+{
+ "run_id": "qwen-T6-hint-1",
+ "task": "T6",
+ "condition": "hint",
+ "config": "qwen",
+ "rep": 1,
+ "order": 10,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 3600,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "43631a2da1ff07901bafa361512e5120ef497d11",
+ "start": "2026-12-08T00:50:09Z",
+ "end": "2026-12-08T01:02:51Z",
+ "wall_s": 761.0,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nDone. Both symptoms traced to per-thread state mismanagement, both fixed in `include/work/work.hpp` (the only file changed; `kernel.hpp` untouched, library stays header-only).\n\n## Causes and fixes\n\n**1. `item(i)` returning another item's value** \u2014 `include/work/work.hpp:36`\n\nThe old code held a *reference into the thread-local cache* across the child tasks:\n\n```cpp\nlong& value = lookup(i);   // reference into this thread's cache slot\n// ... four child tasks, taskwait\nreturn value;              // may now read a different key's value\n```\n\nAn OpenMP thread is never blocked from executing its own child tasks during `taskwait` \u2014 runtimes (libgomp among them) routinely run them on the waiting thread. A child's `lookup()` then overwrites the exact cache slot `value` refers to, so `item()` returned `value_of(10000 + i*10 + j)` for some `j`. The same slot could also be clobbered by *any* other task the runtime schedules on that thread while it waits \u2014 which is why it depended on scheduling, ",
+ "num_turns": 18,
+ "duration_ms": 754402,
+ "duration_api_ms": 749892,
+ "tokens": {
+  "input": 267062,
+  "output": 14100,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 281162
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 15187,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 267062,
+   "output": 14100,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 1.68781
+  }
+ },
+ "cost_usd": 1.68781,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Read": 5,
+  "Bash": 9,
+  "Edit": 2,
+  "Write": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/smoke"
+ ],
+ "files_changed": [
+  "include/work/work.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

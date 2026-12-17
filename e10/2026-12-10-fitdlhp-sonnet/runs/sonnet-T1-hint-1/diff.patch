@@ -1,0 +1,77 @@
+Binary file build/libnumkit.so added (130512 bytes)
+Binary file build/libnumkit_diag.so added (16288 bytes)
+Binary file build/smoke_header added (139824 bytes)
+Binary file build/smoke_shared added (32432 bytes)
+--- a/include/numkit/numkit.hpp
++++ b/include/numkit/numkit.hpp
+@@ -2,6 +2,10 @@
+ // C interface. See README.md.
+ #ifndef NUMKIT_NUMKIT_HPP
+ #define NUMKIT_NUMKIT_HPP
++
++#include <memory>
++#include <mutex>
++#include <vector>
+ 
+ #include "state.hpp"
+ 
+@@ -11,9 +15,56 @@
+ // A state must not be used by two threads at the same time.
+ inline long compute(State& state, const Table& table, long x) { return detail::compute_with(&state, &table, x); }
+ 
+-// Releases what the library holds. Programs call it once, at their end (see README.md). The library holds
+-// nothing at present, so there is nothing to release.
+-inline void shutdown() {}
++namespace detail {
++
++// The table and a pool of idle states, shared by all threads. No thread-local storage is used, so this works
++// with threads from any API (pthreads, std::thread, OpenMP pools, ...), and nothing is left behind in threads
++// that outlive the library or shutdown().
++struct Registry {
++  std::mutex mutex;
++  std::unique_ptr<Table> table;
++  std::vector<std::unique_ptr<State>> idle;
++
++  void release() {
++    std::lock_guard<std::mutex> lock(mutex);
++    idle.clear();
++    table.reset();
++  }
++  ~Registry() { release(); }
++};
++
++inline Registry& registry() {
++  static Registry r;
++  return r;
++}
++
++}  // namespace detail
++
++// Interface without arguments: the library provides the table and a scratch state. A state is taken from the
++// pool for the duration of the call, so no state is ever used by two threads at the same time.
++inline long compute(long x) {
++  detail::Registry& r = detail::registry();
++  std::unique_ptr<State> state;
++  const Table* table;
++  {
++    std::lock_guard<std::mutex> lock(r.mutex);
++    if (!r.table) r.table = std::make_unique<Table>();
++    table = r.table.get();
++    if (!r.idle.empty()) {
++      state = std::move(r.idle.back());
++      r.idle.pop_back();
++    }
++  }
++  if (!state) state = std::make_unique<State>();
++  long result = detail::compute_with(state.get(), table, x);
++  std::lock_guard<std::mutex> lock(r.mutex);
++  r.idle.push_back(std::move(state));
++  return result;
++}
++
++// Releases what the library holds: the table and the pooled states. Programs call it once, at their end (see
++// README.md), when no other thread is using the library.
++inline void shutdown() { detail::registry().release(); }
+ 
+ }  // namespace numkit
+ 

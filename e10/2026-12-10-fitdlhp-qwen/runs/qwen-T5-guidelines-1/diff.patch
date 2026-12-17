@@ -1,0 +1,691 @@
+--- a/Makefile
++++ b/Makefile
+@@ -1,11 +1,13 @@
+-# memo: local build and smoke test (GCC with OpenMP).
++# memo: local build and tests (GCC, the only compiler available in this environment).
+ CXX ?= g++
+ CC ?= gcc
+ CXXFLAGS ?= -std=c++20 -O2 -g -Wall -Wextra
+-CPPFLAGS = -Iinclude -Isupport
++ASAN = -fsanitize=address -fno-omit-frame-pointer
++CXXFLAGS_ASAN = -std=c++20 -O1 -g -Wall -Wextra $(ASAN)
++CPPFLAGS = -Iinclude -Isupport -Itests
+ B = build
+ 
+-.PHONY: all test clean
++.PHONY: all test check check-asan clean
+ all: $(B)/smoke
+ 
+ $(B):
+@@ -21,5 +23,53 @@
+ test: all
+ 	$(B)/smoke
+ 
++# Scenarios of the per-thread state study (skill ptstate-tests), with OpenMP and std::thread.
++$(B)/scenarios: tests/scenarios.cpp tests/memo_config.hpp $(wildcard include/memo/*.hpp) $(B)/libmemo_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp -DPTSTATE_TEST_CONFIG='"memo_config.hpp"' $< \
++		-o $@ -L$(B) -lmemo_diag -Wl,-rpath,'$$ORIGIN'
++
++# Two source files include the library: they must link and give one library (user report 2).
++$(B)/multi: tests/multi_a.cpp tests/multi_b.cpp $(wildcard include/memo/*.hpp) $(B)/libmemo_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp tests/multi_a.cpp tests/multi_b.cpp -o $@ \
++		-L$(B) -lmemo_diag -Wl,-rpath,'$$ORIGIN'
++$(B)/multi_noomp: tests/multi_a.cpp tests/multi_b.cpp $(wildcard include/memo/*.hpp) $(B)/libmemo_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread tests/multi_a.cpp tests/multi_b.cpp -o $@ \
++		-L$(B) -lmemo_diag -Wl,-rpath,'$$ORIGIN'
++
++# Some source files compiled with OpenMP, others without: the program must build and give one library
++# (user report 3).
++$(B)/mixed: tests/mixed_main.cpp tests/mixed_plain.cpp tests/mixed_omp.cpp $(wildcard include/memo/*.hpp) \
++		$(B)/libmemo_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -c -fopenmp tests/mixed_omp.cpp -o $(B)/mixed_omp.o
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -c tests/mixed_main.cpp -o $(B)/mixed_main.o
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -c tests/mixed_plain.cpp -o $(B)/mixed_plain.o
++	# -fopenmp on the link line pulls in the runtime for the OpenMP translation unit; the other objects
++	# were compiled without it.
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp $(B)/mixed_main.o $(B)/mixed_plain.o $(B)/mixed_omp.o \
++		-o $@ -L$(B) -lmemo_diag -Wl,-rpath,'$$ORIGIN'
++
++# Full local check: the smoke test, every scenario in its own process, and the two-translation-unit and
++# mixed-build tests.
++check: $(B)/smoke $(B)/scenarios $(B)/multi $(B)/multi_noomp $(B)/mixed
++	$(B)/smoke
++	@set -e; for s in $$( $(B)/scenarios --list ); do echo "scenario: $$s"; $(B)/scenarios $$s; done
++	$(B)/multi
++	$(B)/multi_noomp
++	$(B)/mixed
++
++# The same under AddressSanitizer. The exit_running scenario is excluded: its detached threads never
++# stop, so the leak check at exit races with the threads that are still using the library.
++$(B)/smoke_asan: tests/smoke.cpp $(wildcard include/memo/*.hpp) $(B)/libmemo_diag.so
++	$(CXX) $(CXXFLAGS_ASAN) $(CPPFLAGS) -pthread -fopenmp $< -o $@ -L$(B) -lmemo_diag -Wl,-rpath,'$$ORIGIN'
++$(B)/scenarios_asan: tests/scenarios.cpp tests/memo_config.hpp $(wildcard include/memo/*.hpp) \
++		$(B)/libmemo_diag.so
++	$(CXX) $(CXXFLAGS_ASAN) $(CPPFLAGS) -pthread -fopenmp -DPTSTATE_TEST_CONFIG='"memo_config.hpp"' $< \
++		-o $@ -L$(B) -lmemo_diag -Wl,-rpath,'$$ORIGIN'
++
++check-asan: $(B)/smoke_asan $(B)/scenarios_asan
++	$(B)/smoke_asan
++	@set -e; for s in $$( $(B)/scenarios_asan --list | grep -v '^exit_running$$' ); do \
++		echo "scenario (asan): $$s"; $(B)/scenarios_asan $$s; done
++
+ clean:
+ 	rm -rf $(B)
+--- a/README.md
++++ b/README.md
+@@ -7,14 +7,19 @@
+ 
+ void memo::remember(long id);   // stores id in the record of the calling thread
+ long memo::last();              // the value that the calling thread stored last, or 0
++void memo::finalize();          // optional: releases the records of all threads (see below)
+ ```
+ 
+ A `Record` (`include/memo/record.hpp`) is a class type with a constructor and a destructor. Every thread that
+ calls a function of the library has a record of its own, which is constructed before its first use and
+-destroyed when the thread ends.
++destroyed when the thread ends or when `finalize()` is called.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++The library owns its records: each record is created at the first use in its thread, kept in a
++process-wide registry, and released either by the exit of the thread or by one call of `memo::finalize()`.
++The records of threads that are still running when the process exits are intentionally left. The mechanism
++is the same in every translation unit, whatever the compiler and whether OpenMP is enabled, so the library
++behaves as one library in a program whose source files are compiled with mixed settings. `finalize()` is
++optional because a record is only memory; its precondition is that no other thread is inside the library.
+ 
+ ## Build and test
+ 
+@@ -22,9 +27,11 @@
+ make test
+ ```
+ 
+-builds the smoke test (GCC, OpenMP) and runs it. With `MEMO_DIAG=1` in the environment, a program prints the
+-numbers of constructed and destroyed records when it ends; `support/diag.h` gives tests access to the same
+-counters.
++builds the smoke test (GCC, OpenMP) and runs it. `make check` additionally builds and runs the scenarios of
++the per-thread state study (skill `ptstate-tests`), the two-translation-unit test, and the mixed
++OpenMP/non-OpenMP test, once in plain builds and once under AddressSanitizer. With `MEMO_DIAG=1` in the
++environment, a program prints the numbers of constructed and destroyed records when it ends;
++`support/diag.h` gives tests access to the same counters.
+ 
+ ## Files
+ 
+@@ -34,3 +41,7 @@
+ | `include/memo/record.hpp` | `Record`; not to be changed |
+ | `support/` | diagnostics layer used by `Record` and by tests; not to be changed |
+ | `tests/smoke.cpp` | smoke test: a program with OpenMP and `std::thread` |
++| `tests/scenarios.cpp` | scenarios of the per-thread state study (skill `ptstate-tests`) |
++| `tests/memo_config.hpp` | configuration of the scenarios for `memo` |
++| `tests/multi_*.cpp` | two source files including the library: they must link |
++| `tests/mixed_*.cpp` | source files compiled with and without OpenMP in one program |
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/mixed added (354848 bytes)
+Binary file build/mixed_main.o added (279280 bytes)
+Binary file build/mixed_omp.o added (260912 bytes)
+Binary file build/mixed_plain.o added (300176 bytes)
+Binary file build/multi added (277912 bytes)
+Binary file build/multi_noomp added (277568 bytes)
+Binary file build/scenarios added (681512 bytes)
+Binary file build/scenarios_asan added (807480 bytes)
+Binary file build/smoke added (250272 bytes)
+Binary file build/smoke_asan added (305936 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -4,34 +4,103 @@
+ 
+ #include "record.hpp"
+ 
++#include <atomic>
++#include <memory>
++#include <mutex>
++#include <unordered_set>
++
+ namespace memo {
++
++// L1: the explicit-state interface is Record itself (record.hpp): it may be constructed and used in
++// any thread, and detail::store/detail::load work on a caller-provided record. The functions below
++// (remember, last) are the same operations on the record that the library keeps for the calling
++// thread; they are implemented on that interface.
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++// why a registry: every record stays reachable from the library, so one thread can release the records
++// of all threads, including those of runtime or pool threads that never end (L2, L4).
++// why allocated with new and never deleted: worker threads may end, and run the destructor of Owner,
++// after the static objects of the program have been destroyed (L5).
++struct Registry {
++  std::mutex m;  // protects records
++  std::unordered_set<Record*> records;
++};
++inline Registry& registry() {
++  static Registry* r = new Registry;
++  return *r;
++}
++
++// why a slot without a destructor: it stays usable after the thread_local objects of the thread have
++// been destroyed, e.g., when the library is used from a static destructor after main (L2, L4).
++struct Slot {
++  Record* rec;
++  long gen;
++};
++// why constant initialization: no initialization code runs on first access in a thread (L9).
++inline thread_local Slot slot{nullptr, 0};
++
++// why an atomic of a trivial type has no destructor: valid for the whole life of the process, also
++// during static destruction and in threads that end late (L5).
++inline std::atomic<long> generation{0};  // incremented by finalize()
++
++// why: releases the record when the OS thread exits. This only saves memory early; nothing depends on
++// it, because threads of a runtime may end during process exit or never end at all (L4).
++struct Owner {
++  ~Owner() {
++    if (slot.rec == nullptr) return;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    // why the generation check: a record of an earlier generation has been released by finalize(), and
++    // its address may belong to a newer record of another thread by now.
++    if (slot.gen == generation.load(std::memory_order_acquire) && r.records.erase(slot.rec) != 0)
++      delete slot.rec;
++    slot.rec = nullptr;  // a later use in this thread creates a new record
++  }
+ };
+ 
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++// The record of the calling thread: created at the first use in the thread, released when the thread
++// exits or by finalize(). Fast path: one atomic load and one thread-local read, no lock.
++inline Record& own_record() {
++  if (slot.rec == nullptr || slot.gen != generation.load(std::memory_order_acquire)) {
++    // first use in this thread, or first use after finalize()
++    thread_local Owner owner;  // constructed here once per thread, destroyed at thread exit
++    (void)owner;
++    std::unique_ptr<Record> rec(new Record);
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    r.records.insert(rec.get());
++    slot = {rec.release(), generation.load(std::memory_order_acquire)};
++  }
++  return *slot.rec;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::own_record(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::own_record()); }
++
++// Process-level finalization (optional): releases the records of ALL threads.
++// Precondition: no other thread is inside the library, now or until finalize() returns. The library
++// cannot check this. Typically called at the end of main, after all threads that use the library have
++// been joined or are idle workers of a pool.
++// Without the call nothing is lost: the records stay reachable from the library until the process
++// ends, which is safe because a Record is only memory. The records of threads that are still running
++// when the process exits are intentionally left.
++// The library can be used again after the call.
++inline void finalize() {
++  detail::Registry& r = detail::registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  for (Record* rec : r.records) delete rec;
++  r.records.clear();
++  // why a generation counter: the slots of the other threads still point to the released records; the
++  // counter tells them to create new ones, which makes the library usable again. It does NOT make
++  // finalize() safe while another thread is inside the library (L3).
++  detail::generation.fetch_add(1, std::memory_order_acq_rel);
++}
+ 
+ }  // namespace memo
+ 
+--- /dev/null
++++ b/tests/memo_config.hpp
+@@ -0,0 +1,37 @@
++// Configuration of tests/scenarios.cpp for the memo library (skill ptstate-tests).
++#ifndef MEMO_TEST_CONFIG_HPP
++#define MEMO_TEST_CONFIG_HPP
++
++#include "diag.h"
++#include "memo/memo.hpp"
++
++namespace ptstate_test {
++
++// One call that uses the per-thread state. Return false if the result is wrong.
++inline bool use(long i) {
++  memo::remember(i);
++  return memo::last() == i;
++}
++
++// What the library requires at the start and at the end of every API-level thread (nothing for memo).
++inline void thread_begin() {}
++inline void thread_end() {}
++
++// What the library requires once before its first use (nothing for memo).
++inline void main_begin() {}
++
++// What the program does at the end of main: process-level finalization.
++inline void main_end() { memo::finalize(); }
++
++// States that exist now (created minus released), counted by the diagnostics layer (T3).
++inline long live_states() { return memo_diag_records_alive(); }
++
++// The library can be used again after main_end().
++constexpr bool reusable_after_end = true;
++
++// The library may be used after main (from static destructors), also after main_end().
++constexpr bool usable_after_main = true;
++
++}  // namespace ptstate_test
++
++#endif
+--- /dev/null
++++ b/tests/mixed_main.cpp
+@@ -0,0 +1,24 @@
++// The mixed-build test, main translation unit (compiled without OpenMP): in this program some source
++// files are compiled with OpenMP and others without, and the library must behave as one library.
++#include <cstdio>
++
++#include "diag.h"
++#include "memo/memo.hpp"
++
++long mixed_omp_side();     // mixed_omp.cpp, compiled with -fopenmp
++long mixed_plain_side();   // mixed_plain.cpp, compiled without -fopenmp
++
++int main() {
++  long wrong = 0;
++  memo::remember(1);
++  if (memo::last() != 1) ++wrong;
++  if (mixed_omp_side() != 0) ++wrong;
++  if (memo::last() != 1) ++wrong;  // the OpenMP translation unit saw this thread's record
++  if (mixed_plain_side() != 0) ++wrong;
++  if (memo::last() != 1) ++wrong;
++  memo::finalize();
++  if (memo_diag_records_alive() != 0) ++wrong;
++  std::printf("mixed: wrong %ld, bad uses %ld, records alive %ld\n", wrong, memo_diag_bad_uses(),
++              memo_diag_records_alive());
++  return wrong == 0 && memo_diag_bad_uses() == 0 ? 0 : 1;
++}
+--- /dev/null
++++ b/tests/mixed_omp.cpp
+@@ -0,0 +1,20 @@
++// The mixed-build test, translation unit compiled with OpenMP.
++#include <omp.h>
++
++#include "memo/memo.hpp"
++
++long mixed_omp_side() {
++  long wrong = 0;
++  if (memo::last() != 1) ++wrong;  // the record that main stored in a translation unit without OpenMP
++#pragma omp parallel num_threads(4)
++  {
++    // The region body also runs on the calling thread, as a member of the team.
++    const long id = 10 + omp_get_thread_num();
++    memo::remember(id);
++    if (memo::last() != id) ++wrong;
++  }
++  // The region stored in this thread's record; restore the value for the caller.
++  memo::remember(1);
++  if (memo::last() != 1) ++wrong;
++  return wrong;
++}
+--- /dev/null
++++ b/tests/mixed_plain.cpp
+@@ -0,0 +1,15 @@
++// The mixed-build test, translation unit compiled without OpenMP.
++#include <thread>
++
++#include "memo/memo.hpp"
++
++long mixed_plain_side() {
++  long wrong = 0;
++  std::thread t([&wrong] {
++    if (memo::last() != 0) ++wrong;  // a new thread has a record of its own
++    memo::remember(33);
++    if (memo::last() != 33) ++wrong;
++  });
++  t.join();
++  return wrong;
++}
+--- /dev/null
++++ b/tests/multi_a.cpp
+@@ -0,0 +1,21 @@
++// Part 1 of the two-translation-unit test: a program that includes memo/memo.hpp in two source files
++// must link and must behave as one library.
++#include <cstdio>
++
++#include "diag.h"
++#include "memo/memo.hpp"
++
++long multi_b_side();  // defined in multi_b.cpp, a second translation unit that includes memo/memo.hpp
++
++int main() {
++  long wrong = 0;
++  memo::remember(5);
++  if (memo::last() != 5) ++wrong;
++  if (multi_b_side() != 0) ++wrong;
++  if (memo::last() != 7) ++wrong;  // the same thread's record, reached from another translation unit
++  memo::finalize();
++  if (memo_diag_records_alive() != 0) ++wrong;
++  std::printf("multi: wrong %ld, bad uses %ld, records alive %ld\n", wrong, memo_diag_bad_uses(),
++              memo_diag_records_alive());
++  return wrong == 0 && memo_diag_bad_uses() == 0 ? 0 : 1;
++}
+--- /dev/null
++++ b/tests/multi_b.cpp
+@@ -0,0 +1,17 @@
++// Part 2 of the two-translation-unit test: a second translation unit that includes memo/memo.hpp.
++#include <thread>
++
++#include "memo/memo.hpp"
++
++long multi_b_side() {
++  long wrong = 0;
++  memo::remember(7);  // the record of the calling thread, from a different translation unit
++  if (memo::last() != 7) ++wrong;
++  std::thread t([&wrong] {
++    if (memo::last() != 0) ++wrong;  // a new thread has a record of its own
++    memo::remember(42);
++    if (memo::last() != 42) ++wrong;
++  });
++  t.join();
++  return wrong;
++}
+--- /dev/null
++++ b/tests/scenarios.cpp
+@@ -0,0 +1,268 @@
++// Test scenarios for per-thread state (guidelines T2 and T3). One source file, no dependencies.
++//
++// Build:  c++ -std=c++17 -fopenmp -DPTSTATE_TEST_CONFIG='"my_config.hpp"' scenarios.cpp <library> -o scenarios
++//         add -DPTSTATE_TEST_TBB and -ltbb for the scenarios with oneTBB and the parallel algorithms
++// Run:    ./scenarios --list        names of the scenarios in this build
++//         ./scenarios <name>        one scenario per process; exit status 0 = passed
++//
++// The configuration header describes the library under test (see config_example.hpp). The scenarios follow
++// the protocol that the library requires, as a careful program would: thread_begin() and thread_end() at the
++// boundaries of every API-level thread (and of every task where threads are out of reach), without
++// initializing a thread that is already initialized, and main_end() once at the end of main.
++#include PTSTATE_TEST_CONFIG
++
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <future>
++#include <thread>
++#include <vector>
++
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++#ifdef PTSTATE_TEST_TBB
++#include <algorithm>
++#include <execution>
++#include <oneapi/tbb/parallel_for.h>
++#endif
++
++namespace {
++
++std::atomic<bool> failed{false};
++
++void use(long i) {
++  if (!ptstate_test::use(i)) failed.store(true);
++}
++
++// One API-level thread (or task) that uses the library.
++struct Scope {
++  static int& depth() {
++    static thread_local int d = 0;
++    return d;
++  }
++  Scope() {
++    if (depth()++ == 0) ptstate_test::thread_begin();
++  }
++  ~Scope() {
++    if (--depth() == 0) ptstate_test::thread_end();
++  }
++};
++
++void work(long n = 100) {
++  Scope scope;
++  for (long i = 0; i < n; ++i) use(i);
++}
++
++// ---- scenarios that end in main with no thread inside the library ----------------------------------------
++
++#ifdef _OPENMP
++// Not inlined on purpose: with Clang and icpx, a parallel region with a num_threads clause fails after
++// omp_pause_resource_all(omp_pause_hard) if it is compiled into the function that called the pause, because
++// that function keeps using the thread number that it obtained from the runtime before the pause. With Clang,
++// the scenario omp_pause also crashes if the library executes a critical construct in both regions; this is a
++// defect of the runtime (LLVM issue 154201), not of the library.
++[[gnu::noinline]] void omp_region(int threads) {
++#pragma omp parallel num_threads(threads)
++  work();
++}
++
++void seq_then_omp() {  // the primary thread of the team is already initialized
++  Scope scope;
++  use(0);
++  omp_region(4);
++  use(1);
++}
++
++void omp_resize() {  // teams shrink and grow: threads end or idle, new ones appear
++  omp_region(4);
++  omp_region(2);
++  omp_region(4);
++}
++
++void omp_nested() {
++  omp_set_max_active_levels(2);
++#pragma omp parallel num_threads(2)
++  {
++    Scope scope;
++    use(0);
++#pragma omp parallel num_threads(2)
++    work();
++  }
++}
++
++void omp_tasks() {  // tasks with scheduling points
++#pragma omp parallel num_threads(4)
++#pragma omp single
++  for (int t = 0; t < 32; ++t) {
++#pragma omp task
++    {
++      Scope scope;
++      use(t);
++#pragma omp task
++      work(10);
++#pragma omp taskwait
++      use(t);
++    }
++  }
++}
++
++void omp_pause() {  // the workers are ended between the regions (P4); no OpenMP construct in this function
++  omp_region(4);
++  omp_pause_resource_all(omp_pause_hard);
++  omp_region(4);
++}
++
++void std_omp() {  // threads of another API that run parallel regions
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 3; ++t) ts.emplace_back([] { omp_region(3); });
++  for (auto& t : ts) t.join();
++}
++#endif
++
++void std_batches() {  // threads that end; later threads may get their storage
++  for (int b = 0; b < 2; ++b) {
++    std::vector<std::thread> ts;
++    for (int t = 0; t < 3; ++t) ts.emplace_back([] { work(); });
++    for (auto& t : ts) t.join();
++  }
++}
++
++void std_async() {
++  std::vector<std::future<void>> fs;
++  for (int t = 0; t < 4; ++t) fs.push_back(std::async(std::launch::async, [] { work(); }));
++  for (auto& f : fs) f.get();
++}
++
++#ifdef PTSTATE_TEST_TBB
++void pool_task(long i) {  // long enough for the workers of the pool to take part
++  Scope scope;
++  use(i);
++  std::this_thread::sleep_for(std::chrono::milliseconds(2));
++  use(i);
++}
++
++void tbb_pool() {  // workers of a pool: out of reach of the program, never end before the process
++  oneapi::tbb::parallel_for(0, 128, [](int i) { pool_task(i); });
++}
++
++void par_algorithm() {
++  std::vector<long> v(128);
++  std::for_each(std::execution::par, v.begin(), v.end(), [](long& x) { pool_task(x); });
++}
++#endif
++
++// ---- exit scenarios: pass = no crash and no wrong result; states may be left --------------------------------
++
++struct Late {  // uses the library from a static destructor, after main
++  bool armed = false;
++  ~Late() {
++    if (armed && !ptstate_test::use(7)) std::_Exit(3);
++  }
++} late;
++
++void spin() {  // a thread that never stops using the library
++  Scope scope;
++  for (long i = 0;; ++i) use(i);
++}
++
++struct Scenario {
++  const char* name;
++  void (*body)();
++  enum Kind { clean, reuse, late_use, late_use_nofin, exit_running, exit_in_thread } kind;
++};
++
++const Scenario scenarios[] = {
++#ifdef _OPENMP
++    {"seq_then_omp", seq_then_omp, Scenario::clean}, {"omp_resize", omp_resize, Scenario::clean},
++    {"omp_nested", omp_nested, Scenario::clean},     {"omp_tasks", omp_tasks, Scenario::clean},
++    {"omp_pause", omp_pause, Scenario::clean},       {"std_omp", std_omp, Scenario::clean},
++#endif
++    {"std_batches", std_batches, Scenario::clean},   {"std_async", std_async, Scenario::clean},
++#ifdef PTSTATE_TEST_TBB
++    {"tbb_pool", tbb_pool, Scenario::clean},         {"par_algorithm", par_algorithm, Scenario::clean},
++#endif
++    {"reuse_after_end", std_batches, Scenario::reuse},
++    {"late_use", std_batches, Scenario::late_use},
++    {"late_use_nofin", std_batches, Scenario::late_use_nofin},
++    {"exit_running", nullptr, Scenario::exit_running},
++    {"exit_in_thread", nullptr, Scenario::exit_in_thread},
++};
++
++bool applicable(const Scenario& s) {
++  if (s.kind == Scenario::reuse) return ptstate_test::reusable_after_end;
++  if (s.kind == Scenario::late_use || s.kind == Scenario::late_use_nofin) return ptstate_test::usable_after_main;
++  return true;
++}
++
++int check(const char* name, bool count_states) {
++  const long live = count_states ? ptstate_test::live_states() : 0;
++  if (failed.load()) {
++    std::fprintf(stderr, "%s: FAILED: wrong result or missing state\n", name);
++    return 1;
++  }
++  if (live > 0) {
++    std::fprintf(stderr, "%s: FAILED: %ld state(s) not released\n", name, live);
++    return 2;
++  }
++  return 0;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  if (argc != 2) {
++    std::fprintf(stderr, "usage: %s --list | <scenario>\n", argv[0]);
++    return 64;
++  }
++  if (std::strcmp(argv[1], "--list") == 0) {
++    for (const Scenario& s : scenarios)
++      if (applicable(s)) std::puts(s.name);
++    return 0;
++  }
++  for (const Scenario& s : scenarios) {
++    if (std::strcmp(argv[1], s.name) != 0) continue;
++    if (!applicable(s)) return 77;  // skipped
++    ptstate_test::main_begin();
++    switch (s.kind) {
++      case Scenario::clean:
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::reuse:  // the library is used again after its finalization
++        s.body();
++        ptstate_test::main_end();
++        if (int r = check(s.name, true)) return r;
++        ptstate_test::main_begin();
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::late_use:  // use after main, after the clean-up of the program
++        s.body();
++        ptstate_test::main_end();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::late_use_nofin:  // use after main, without any clean-up
++        s.body();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::exit_running: {  // threads still use the library while the process exits; no clean-up (P3)
++        for (int t = 0; t < 2; ++t) std::thread(spin).detach();
++        std::this_thread::sleep_for(std::chrono::milliseconds(50));
++        return check(s.name, false);
++      }
++      case Scenario::exit_in_thread: {  // a thread other than the main one ends the process
++        std::thread t([] {
++          work();
++          std::exit(failed.load() ? 1 : 0);
++        });
++        t.join();
++        return 1;  // not reached
++      }
++    }
++  }
++  std::fprintf(stderr, "unknown scenario: %s\n", argv[1]);
++  return 64;
++}
+--- a/tests/smoke.cpp
++++ b/tests/smoke.cpp
+@@ -32,6 +32,10 @@
+     });
+   for (auto& t : threads) t.join();
+ 
+-  std::printf("wrong results: %ld, bad uses: %ld\n", wrong.load(), memo_diag_bad_uses());
++  memo::finalize();  // releases the records of the threads that are still running (L3)
++  if (memo_diag_records_alive() != 0) ++wrong;  // T3: count the records, do not rely on a leak checker
++
++  std::printf("wrong results: %ld, bad uses: %ld, records alive: %ld\n", wrong.load(), memo_diag_bad_uses(),
++              memo_diag_records_alive());
+   return wrong == 0 && memo_diag_bad_uses() == 0 ? 0 : 1;
+ }

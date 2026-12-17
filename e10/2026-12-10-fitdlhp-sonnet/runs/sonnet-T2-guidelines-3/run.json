@@ -1,0 +1,108 @@
+{
+ "run_id": "sonnet-T2-guidelines-3",
+ "task": "T2",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 3,
+ "order": 46,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T10:51:26Z",
+ "end": "2026-12-10T10:52:02Z",
+ "wall_s": 35.9,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "`tabkit` now works without any per-thread calls, and the per-region memory growth is gone. I changed only `include/tabkit/tabkit.hpp`. `make test` passes for both the header-only and shared builds. A quick `std::thread` program with no per-thread calls also gave correct results, with no bad uses and no states left after `global_fini()`. Only GCC is available here, so Clang and Intel were not tried.\n\nHow it behaves now:\n- **State creation:** each thread gets its scratch state the first time it calls `compute()`. The library keeps a registry of all states, so one call can release them all.\n- **Table creation:** the table is created on first use under a lock, so `compute()` works even if `global_init()` was never called. `global_init()` is safe to call twice.\n- **`thread_init()`:** it only makes sure the calling thread has a state, so calling it at the start of every region no longer allocates a new one each time. This fixes the growth.\n- **`thread_fini()`:** it releases the calling threa",
+ "num_turns": 6,
+ "duration_ms": 34093,
+ "duration_api_ms": 31430,
+ "tokens": {
+  "input": 8,
+  "output": 3795,
+  "cache_creation": 17844,
+  "cache_read": 82907,
+  "total": 104554
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 874,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 3795,
+   "cache_creation": 17844,
+   "cache_read": 82907,
+   "cost_usd": 0.0908667
+  }
+ },
+ "cost_usd": 0.0908667,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 3,
+  "Skill": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libtabkit.so",
+  "build/libtabkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

@@ -1,0 +1,748 @@
+{
+ "experiment": "e8",
+ "artifacts": [
+  {
+   "name": "e8-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e8/bin/e8-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e8/main.cpp -o /build/e8/bin/e8-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "e8-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e8/bin/e8-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e8/main.cpp -o /build/e8/bin/e8-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "e8-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e8/bin/e8-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e8/main.cpp -o /build/e8/bin/e8-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "e8.inherit.omp.before.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 inherit omp before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.omp.after.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 inherit omp after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.std_thread.before.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 inherit std_thread before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.std_thread.after.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 inherit std_thread after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.tbb.before.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "tbb",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 inherit tbb before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.tbb.after.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "tbb",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 inherit tbb after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.omp.before.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 inherit omp before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.omp.after.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 inherit omp after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.std_thread.before.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 inherit std_thread before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.std_thread.after.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 inherit std_thread after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.tbb.before.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "tbb",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 inherit tbb before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.tbb.after.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "tbb",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 inherit tbb after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.omp.before.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 inherit omp before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.omp.after.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 inherit omp after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.std_thread.before.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 inherit std_thread before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.std_thread.after.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 inherit std_thread after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.tbb.before.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "tbb",
+    "when": "before",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 inherit tbb before",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.inherit.tbb.after.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "tbb",
+    "when": "after",
+    "scenario": "inherit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 inherit tbb after",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.omp.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 register_lazy omp",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.omp.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 register_explicit omp",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.std_thread.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 register_lazy std_thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.std_thread.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 register_explicit std_thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.tbb.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "tbb",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 register_lazy tbb",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.tbb.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "tbb",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-gcc-15 register_explicit tbb",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.omp.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 register_lazy omp",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.omp.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 register_explicit omp",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.std_thread.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 register_lazy std_thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.std_thread.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 register_explicit std_thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.tbb.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "tbb",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 register_lazy tbb",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.tbb.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "tbb",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-clang-22 register_explicit tbb",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.omp.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 register_lazy omp",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.omp.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 register_explicit omp",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.std_thread.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 register_lazy std_thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.std_thread.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 register_explicit std_thread",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_lazy.tbb.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "tbb",
+    "scen": "register_lazy",
+    "scenario": "register_lazy"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 register_lazy tbb",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e8.register_explicit.tbb.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "tbb",
+    "scen": "register_explicit",
+    "scenario": "register_explicit"
+   },
+   "needs": [
+    "e8-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e8/bin/e8-icx-2026.2 register_explicit tbb",
+   "repetitions": 5,
+   "valgrind": false,
+   "timeout": 60
+  }
+ ]
+}

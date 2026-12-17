@@ -1,0 +1,866 @@
+Binary file bin/test/test_basis added (53312 bytes)
+Binary file bin/test/test_canonical added (390288 bytes)
+Binary file bin/test/test_conjugation added (299872 bytes)
+Binary file bin/test/test_openmp added (459672 bytes)
+Binary file bin/test/test_physical added (424776 bytes)
+Binary file bin/test/test_recoupling added (524496 bytes)
+Binary file bin/test/test_threads added (439984 bytes)
+--- a/include/U3SO3xU3SO3.h
++++ b/include/U3SO3xU3SO3.h
+@@ -1,6 +1,7 @@
+ #ifndef U3LIB_U3SO3xU3SO3_H
+ #define U3LIB_U3SO3xU3SO3_H
+ 
++#include <memory>
+ #include <algorithm>
+ #include <cmath>
+ #include <iostream>
+@@ -278,49 +279,22 @@
+     utils::Cache<key_type, value_type> cache_;
+ #endif
+ 
+-    inline static value_type* p_result_ = nullptr;
+-#pragma omp threadprivate(p_result_)
++    // Per-thread scratch result, allocated lazily on first use so that any
++    // thread (OpenMP, std::thread, pool/task threads) can compute, with or
++    // without initialize_thread(); freed at thread exit at the latest.
++    inline static thread_local std::unique_ptr<value_type> p_result_;
++
++    static value_type& result()
++    {
++      if (!p_result_) p_result_ = std::make_unique<value_type>();
++      return *p_result_;
++    }
+ 
+   public:
+-    static void initialize()
+-    {
+-      assert(p_result_ == nullptr);
+-      p_result_ = new value_type;
+-    }
+-
+-    static void finalize()
+-    {
+-      assert(p_result_ != nullptr);
+-      delete p_result_;
+-      p_result_ = nullptr;
+-    }
+-
+-    static void initialize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() == 0)
+-      {
+-        assert(p_result_ != nullptr);
+-      }
+-      else
+-      {
+-        assert(p_result_ == nullptr);
+-        p_result_ = new value_type;
+-      }
+-#endif
+-    }
+-
+-    static void finalize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() != 0)
+-      {
+-        assert(p_result_ != nullptr);
+-        delete p_result_;
+-        p_result_ = nullptr;
+-      }
+-#endif
+-    }
++    static void initialize() { result(); }
++    static void finalize() { p_result_.reset(); }
++    static void initialize_thread() { result(); }
++    static void finalize_thread() { p_result_.reset(); }
+ 
+   private:
+     // This class is a singleton, and cannot be instantiated directly:
+@@ -486,14 +460,14 @@
+       auto producer = [rhomax, &pA, &pB, &pC](key_type)
+       { return compute(rhomax, pA, pB, pC); };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(rhomax, pA, pB, pC);
+-#endif
+-
+-      return {std::move(*p_result_), 
++      result() = compute(rhomax, pA, pB, pC);
++#endif
++
++      return {std::move(result()), 
+               static_cast<size_t>(pA.kappa()),
+               static_cast<size_t>(pB.kappa()),
+               static_cast<size_t>(pC.kappa()), 
+@@ -531,14 +505,14 @@
+       auto producer = [rhomax, &pA, &pB, &pC](key_type)
+       { return compute(rhomax, pA, pB, pC); };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(rhomax, pA, pB, pC);
+-#endif
+-
+-      return *p_result_;
++      result() = compute(rhomax, pA, pB, pC);
++#endif
++
++      return result();
+     }
+ 
+     friend WigU3SO3_db& wigU3SO3db();
+--- a/include/U3U2xU3U2.h
++++ b/include/U3U2xU3U2.h
+@@ -1,6 +1,7 @@
+ #ifndef U3LIB_U3U2XU3U2_H
+ #define U3LIB_U3U2XU3U2_H
+ 
++#include <memory>
+ #include <algorithm>
+ #include <array>
+ #include <cassert>
+@@ -1155,49 +1156,22 @@
+     utils::Cache<ht_key_type, ht_value_type> cache_;
+ #endif
+ 
+-    inline static db_value_type* p_result_ = nullptr;
+-#pragma omp threadprivate(p_result_)
++    // Per-thread scratch result, allocated lazily on first use so that any
++    // thread (OpenMP, std::thread, pool/task threads) can compute, with or
++    // without initialize_thread(); freed at thread exit at the latest.
++    inline static thread_local std::unique_ptr<db_value_type> p_result_;
++
++    static db_value_type& result()
++    {
++      if (!p_result_) p_result_ = std::make_unique<db_value_type>();
++      return *p_result_;
++    }
+ 
+   public:
+-    static void initialize()
+-    {
+-      assert(p_result_ == nullptr);
+-      p_result_ = new db_value_type;
+-    }
+-
+-    static void finalize()
+-    {
+-      assert(p_result_ != nullptr);
+-      delete p_result_;
+-      p_result_ = nullptr;
+-    }
+-
+-    static void initialize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() == 0)
+-      {
+-        assert(p_result_ != nullptr);
+-      }
+-      else
+-      {
+-        assert(p_result_ == nullptr);
+-        p_result_ = new db_value_type;
+-      }
+-#endif
+-    }
+-
+-    static void finalize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() != 0)
+-      {
+-        assert(p_result_ != nullptr);
+-        delete p_result_;
+-        p_result_ = nullptr;
+-      }
+-#endif
+-    }
++    static void initialize() { result(); }
++    static void finalize() { p_result_.reset(); }
++    static void initialize_thread() { result(); }
++    static void finalize_thread() { p_result_.reset(); }
+ 
+   private:
+     // This class is a singleton, and cannot be instantiated directly:
+--- a/include/U3_U6Z6Coeffs.h
++++ b/include/U3_U6Z6Coeffs.h
+@@ -1,6 +1,7 @@
+ #ifndef U3LIB_U3_U6Z6COEFFS_H
+ #define U3LIB_U3_U6Z6COEFFS_H
+ 
++#include <memory>
+ #include <cmath>
+ #include <iostream>
+ #include <map>
+@@ -172,49 +173,22 @@
+     utils::Cache<key_type, value_type> cache_;
+ #endif
+ 
+-    inline static value_type* p_result_ = nullptr;
+-#pragma omp threadprivate(p_result_)
++    // Per-thread scratch result, allocated lazily on first use so that any
++    // thread (OpenMP, std::thread, pool/task threads) can compute, with or
++    // without initialize_thread(); freed at thread exit at the latest.
++    inline static thread_local std::unique_ptr<value_type> p_result_;
++
++    static value_type& result()
++    {
++      if (!p_result_) p_result_ = std::make_unique<value_type>();
++      return *p_result_;
++    }
+ 
+   public:
+-    static void initialize()
+-    {
+-      assert(p_result_ == nullptr);
+-      p_result_ = new value_type;
+-    }
+-
+-    static void finalize()
+-    {
+-      assert(p_result_ != nullptr);
+-      delete p_result_;
+-      p_result_ = nullptr;
+-    }
+-
+-    static void initialize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() == 0)
+-      {
+-        assert(p_result_ != nullptr);
+-      }
+-      else
+-      {
+-        assert(p_result_ == nullptr);
+-        p_result_ = new value_type;
+-      }
+-#endif
+-    }
+-
+-    static void finalize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() != 0)
+-      {
+-        assert(p_result_ != nullptr);
+-        delete p_result_;
+-        p_result_ = nullptr;
+-      }
+-#endif
+-    }
++    static void initialize() { result(); }
++    static void finalize() { p_result_.reset(); }
++    static void initialize_thread() { result(); }
++    static void finalize_thread() { p_result_.reset(); }
+ 
+   private:
+     // This class is a singleton, and cannot be instantiated directly:
+@@ -310,15 +284,15 @@
+                                              u3BC, rhoBCmax, rhoA_BCmax);
+       };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(u3A, u3B, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
++      result() = compute(u3A, u3B, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
+                                                  u3BC, rhoBCmax, rhoA_BCmax);
+ #endif
+ 
+-      return *p_result_;
++      return result();
+     }
+ 
+     // TO BE REMOVED IN THE FUTURE:
+@@ -372,15 +346,15 @@
+                                              u3BC, rhoBCmax, rhoA_BCmax);
+       };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(u3A, u3B, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
++      result() = compute(u3A, u3B, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
+                                                  u3BC, rhoBCmax, rhoA_BCmax);
+ #endif
+ 
+-      return *p_result_;
++      return result();
+     }
+   
+     friend U3U6_db& u3u6db();
+@@ -546,49 +520,22 @@
+     utils::Cache<key_type, value_type> cache_;
+ #endif
+ 
+-    inline static value_type* p_result_ = nullptr;
+-#pragma omp threadprivate(p_result_)
++    // Per-thread scratch result, allocated lazily on first use so that any
++    // thread (OpenMP, std::thread, pool/task threads) can compute, with or
++    // without initialize_thread(); freed at thread exit at the latest.
++    inline static thread_local std::unique_ptr<value_type> p_result_;
++
++    static value_type& result()
++    {
++      if (!p_result_) p_result_ = std::make_unique<value_type>();
++      return *p_result_;
++    }
+ 
+   public:
+-    static void initialize()
+-    {
+-      assert(p_result_ == nullptr);
+-      p_result_ = new value_type;
+-    }
+-
+-    static void finalize()
+-    {
+-      assert(p_result_ != nullptr);
+-      delete p_result_;
+-      p_result_ = nullptr;
+-    }
+-
+-    static void initialize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() == 0)
+-      {
+-        assert(p_result_ != nullptr);
+-      }
+-      else
+-      {
+-        assert(p_result_ == nullptr);
+-        p_result_ = new value_type;
+-      }
+-#endif
+-    }
+-
+-    static void finalize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() != 0)
+-      {
+-        assert(p_result_ != nullptr);
+-        delete p_result_;
+-        p_result_ = nullptr;
+-      }
+-#endif
+-    }
++    static void initialize() { result(); }
++    static void finalize() { p_result_.reset(); }
++    static void initialize_thread() { result(); }
++    static void finalize_thread() { p_result_.reset(); }
+ 
+   private:
+     // This class is a singleton, and cannot be instantiated directly:
+@@ -683,15 +630,15 @@
+                                              u3AC, rhoACmax, rhoAC_Bmax);
+       };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(u3B, u3A, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
++      result() = compute(u3B, u3A, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
+                                                  u3AC, rhoACmax, rhoAC_Bmax);
+ #endif
+ 
+-      return *p_result_;
++      return result();
+     }
+ 
+     // TO BE REMOVED IN THE FUTURE:
+@@ -744,15 +691,15 @@
+                                              u3AC, rhoACmax, rhoAC_Bmax);
+       };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(u3B, u3A, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
++      result() = compute(u3B, u3A, u3ABC, u3C, u3AB, rhoABmax, rhoAB_Cmax,
+                                                  u3AC, rhoACmax, rhoAC_Bmax);
+ #endif
+ 
+-      return *p_result_;
++      return result();
+     }
+ 
+     friend U3Z6_db& u3z6db();
+--- a/include/U3_U9Coeffs.h
++++ b/include/U3_U9Coeffs.h
+@@ -1,6 +1,7 @@
+ #ifndef U3LIB_U3_U9COEFFS_H
+ #define U3LIB_U3_U9COEFFS_H 
+ 
++#include <memory>
+ #include <array>
+ #include <cassert>
+ #include <cmath>
+@@ -174,49 +175,22 @@
+     using return_type = std::vector<double>;
+ #endif
+ 
+-    inline static value_type* p_result_ = nullptr;
+-#pragma omp threadprivate(p_result_)
++    // Per-thread scratch result, allocated lazily on first use so that any
++    // thread (OpenMP, std::thread, pool/task threads) can compute, with or
++    // without initialize_thread(); freed at thread exit at the latest.
++    inline static thread_local std::unique_ptr<value_type> p_result_;
++
++    static value_type& result()
++    {
++      if (!p_result_) p_result_ = std::make_unique<value_type>();
++      return *p_result_;
++    }
+ 
+   public:
+-    static void initialize()
+-    {
+-      assert(p_result_ == nullptr);
+-      p_result_ = new value_type;
+-    }
+-
+-    static void finalize()
+-    {
+-      assert(p_result_ != nullptr);
+-      delete p_result_;
+-      p_result_ = nullptr;
+-    }
+-
+-    static void initialize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() == 0)
+-      {
+-        assert(p_result_ != nullptr);
+-      }
+-      else
+-      {
+-        assert(p_result_ == nullptr);
+-        p_result_ = new value_type;
+-      }
+-#endif
+-    }
+-
+-    static void finalize_thread()
+-    {
+-#ifdef USE_OPENMP
+-      if (omp_get_thread_num() != 0)
+-      {
+-        assert(p_result_ != nullptr);
+-        delete p_result_;
+-        p_result_ = nullptr;
+-      }
+-#endif
+-    }
++    static void initialize() { result(); }
++    static void finalize() { p_result_.reset(); }
++    static void initialize_thread() { result(); }
++    static void finalize_thread() { p_result_.reset(); }
+ 
+   private:
+     // This class is a singleton, and cannot be instantiated directly:
+@@ -342,16 +316,16 @@
+                        rhoACmax, rhoBDmax, rhoACBDmax);
+       };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(u3A, u3B, u3C, u3D, u3AB, u3CD, u3AC, u3BD, u3ABCD, 
++      result() = compute(u3A, u3B, u3C, u3D, u3AB, u3CD, u3AC, u3BD, u3ABCD, 
+                            rhoABmax, rhoCDmax, rhoABCDmax,
+                            rhoACmax, rhoBDmax, rhoACBDmax);
+ #endif
+ 
+-      return *p_result_;
++      return result();
+     }
+ 
+     // TO BE REMOVED IN THE FUTURE:
+@@ -422,16 +396,16 @@
+                        rhoACmax, rhoBDmax, rhoACBDmax);
+       };
+ 
+-      auto accessor = [](const auto& element) { *p_result_ = element.second; };
++      auto accessor = [](const auto& element) { result() = element.second; };
+ 
+       cache_.visit(key, producer, accessor);
+ #else
+-      *p_result_ = compute(u3A, u3B, u3C, u3D, u3AB, u3CD, u3AC, u3BD, u3ABCD, 
++      result() = compute(u3A, u3B, u3C, u3D, u3AB, u3CD, u3AC, u3BD, u3ABCD, 
+                            rhoABmax, rhoCDmax, rhoABCDmax,
+                            rhoACmax, rhoBDmax, rhoACBDmax);
+ #endif
+ 
+-      return *p_result_;
++      return result();
+     }
+     
+     friend U3U9_db& u3u9db();
+--- /dev/null
++++ b/test/test_threads.cpp
+@@ -0,0 +1,51 @@
++// std::thread / std::async programs: per-thread calls are optional and non-OpenMP threads work.
++#include <cmath>
++#include <future>
++#include <iostream>
++#include <atomic>
++#include <thread>
++#include <vector>
++
++#include <u3lib.h>
++
++namespace
++{
++  std::vector<double> compute()
++  {
++    std::vector<double> out;
++    for (int L1 = 0; L1 <= 3; ++L1)
++      for (int L2 = 0; L2 <= 2; ++L2)
++        for (int L3 = std::abs(L1 - L2); L3 <= L1 + L2 && L3 <= 3; ++L3)
++        {
++          auto v = u3::wigU3SO3db().get(2, 1, L1, 1, 1, L2, 2, 1, L3);
++          out.insert(out.end(), v.begin(), v.end());
++        }
++    u3::irrep f(1, 0), total(1, 1);
++    auto u = u3::u3u6db().get(f, f, total, f, u3::irrep(2, 0), 1, 1, u3::irrep(0, 1), 1, 1);
++    out.insert(out.end(), u.begin(), u.end());
++    out.push_back(utils::racahs().get({2, 2, 2, 2, 2, 2}));
++    return out;
++  }
++}
++
++int main(int argc, char* argv[])
++{
++  u3::initialize(&argc, &argv);
++  const auto expected = compute();
++  std::atomic<int> wrong{0};
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 8; ++t)
++    ts.emplace_back([&, t] {
++      if (t % 2) u3::initialize_thread();
++      for (int i = 0; i < 5; ++i) if (compute() != expected) ++wrong;
++      if (t % 2) u3::finalize_thread();
++    });
++  for (auto& t : ts) t.join();
++  std::vector<std::future<bool>> fs;
++  for (int t = 0; t < 8; ++t)
++    fs.push_back(std::async(std::launch::async, [&] { return compute() == expected; }));
++  for (auto& f : fs) if (!f.get()) ++wrong;
++  u3::finalize();
++  std::cout << (wrong ? "FAIL" : "PASS") << "\n";
++  return wrong != 0;
++}
+--- a/utils/so3Coeffs/SO3_CGC.h
++++ b/utils/so3Coeffs/SO3_CGC.h
+@@ -3,6 +3,7 @@
+ 
+ #define UTILS_SO3_CGS_CACHE
+ 
++#include <memory>
+ #include <array>
+ #include <cmath>
+ #include <cstdint>
+@@ -44,8 +45,15 @@
+     // using map_type = boost::unordered_flat_map<key_type, value_type>;
+     using map_type = std::unordered_map<key_type, value_type>;
+ 
+-    inline static map_type* cache_ = nullptr;
+-#pragma omp threadprivate(cache_)
++    // Per-thread cache, created lazily on first use so that any thread can
++    // compute; released by finalize_cache() or at thread exit.
++    inline static thread_local std::unique_ptr<map_type> cache_ptr_;
++
++    static map_type& cache()
++    {
++      if (!cache_ptr_) cache_ptr_ = std::make_unique<map_type>();
++      return *cache_ptr_;
++    }
+ #endif
+ 
+     static int to_int(auto i) { return static_cast<int>(i); }
+@@ -105,9 +113,9 @@
+ */
+ 
+ #ifdef UTILS_SO3_CGS_CACHE
+-      auto iter = cache_->find(key);
+-      if (iter == cache_->end())
+-        iter = cache_->emplace(key, compute(safe_key)).first;
++      auto iter = cache().find(key);
++      if (iter == cache().end())
++        iter = cache().emplace(key, compute(safe_key)).first;
+       return iter->second;
+ #else
+       return compute(safe_key);
+@@ -115,18 +123,9 @@
+     }
+ 
+ #ifdef UTILS_SO3_CGS_CACHE
+-    static void initialize_cache()
+-    {
+-      assert(cache_ == nullptr);
+-      cache_ = new map_type;
+-    }
++    static void initialize_cache() { cache(); }
+ 
+-    static void finalize_cache()
+-    {
+-      assert(cache_ != nullptr);
+-      delete cache_;
+-      cache_ = nullptr;
+-    }
++    static void finalize_cache() { cache_ptr_.reset(); }
+ #endif
+ 
+     friend SO3_CGC& cgcs();
+--- a/utils/so3Coeffs/SO3_Fano.h
++++ b/utils/so3Coeffs/SO3_Fano.h
+@@ -3,6 +3,7 @@
+ 
+ #define UTILS_SO3_FANO_CACHE
+ 
++#include <memory>
+ #include <array>
+ #include <cassert>
+ #include <cmath>
+@@ -42,8 +43,15 @@
+     using map_type =
+         std::unordered_map<key_type, value_type, boost::hash<key_type>>;
+ 
+-    inline static map_type* cache_ = nullptr;
+-#pragma omp threadprivate(cache_)
++    // Per-thread cache, created lazily on first use so that any thread can
++    // compute; released by finalize_cache() or at thread exit.
++    inline static thread_local std::unique_ptr<map_type> cache_ptr_;
++
++    static map_type& cache()
++    {
++      if (!cache_ptr_) cache_ptr_ = std::make_unique<map_type>();
++      return *cache_ptr_;
++    }
+ #endif
+ 
+     static int to_int(auto i) { return static_cast<int>(i); }
+@@ -112,9 +120,9 @@
+ */
+ 
+ #ifdef UTILS_SO3_FANO_CACHE
+-      auto iter = cache_->find(key);
+-      if (iter == cache_->end())
+-        iter = cache_->emplace(key, compute(safe_key)).first;
++      auto iter = cache().find(key);
++      if (iter == cache().end())
++        iter = cache().emplace(key, compute(safe_key)).first;
+       return iter->second;
+ #else
+       return compute(safe_key);
+@@ -122,18 +130,9 @@
+     }
+ 
+ #ifdef UTILS_SO3_FANO_CACHE
+-    static void initialize_cache()
+-    {
+-      assert(cache_ == nullptr);
+-      cache_ = new map_type;
+-    }
++    static void initialize_cache() { cache(); }
+ 
+-    static void finalize_cache()
+-    {
+-      assert(cache_ != nullptr);
+-      delete cache_;
+-      cache_ = nullptr;
+-    }
++    static void finalize_cache() { cache_ptr_.reset(); }
+ #endif
+ 
+     friend SO3_Fano& fanos();
+--- a/utils/so3Coeffs/SO3_Racah.h
++++ b/utils/so3Coeffs/SO3_Racah.h
+@@ -3,6 +3,7 @@
+ 
+ #define UTILS_SO3_RACAH_CACHE
+ 
++#include <memory>
+ #include <array>
+ #include <cmath>
+ #include <cstdint>
+@@ -34,8 +35,15 @@
+     // using map_type = boost::unordered_flat_map<key_type, value_type>;
+     using map_type = std::unordered_map<key_type, value_type>;
+ 
+-    inline static map_type* cache_ = nullptr;
+-#pragma omp threadprivate(cache_)
++    // Per-thread cache, created lazily on first use so that any thread can
++    // compute; released by finalize_cache() or at thread exit.
++    inline static thread_local std::unique_ptr<map_type> cache_ptr_;
++
++    static map_type& cache()
++    {
++      if (!cache_ptr_) cache_ptr_ = std::make_unique<map_type>();
++      return *cache_ptr_;
++    }
+ #endif
+ 
+     static int to_int(auto i) { return static_cast<int>(i); }
+@@ -94,9 +102,9 @@
+ */
+ 
+ #ifdef UTILS_SO3_RACAH_CACHE
+-      auto iter = cache_->find(key);
+-      if (iter == cache_->end())
+-        iter = cache_->emplace(key, compute(safe_key)).first;
++      auto iter = cache().find(key);
++      if (iter == cache().end())
++        iter = cache().emplace(key, compute(safe_key)).first;
+       return iter->second;
+ #else
+       return compute(safe_key);
+@@ -104,18 +112,9 @@
+     }
+ 
+ #ifdef UTILS_SO3_RACAH_CACHE
+-    static void initialize_cache()
+-    {
+-      assert(cache_ == nullptr);
+-      cache_ = new map_type;
+-    }
++    static void initialize_cache() { cache(); }
+ 
+-    static void finalize_cache()
+-    {
+-      assert(cache_ != nullptr);
+-      delete cache_;
+-      cache_ = nullptr;
+-    }
++    static void finalize_cache() { cache_ptr_.reset(); }
+ #endif
+ 
+     friend SO3_Racah& racahs();
+--- a/utils/so3Coeffs/wignernj_wrapper.h
++++ b/utils/so3Coeffs/wignernj_wrapper.h
+@@ -26,6 +26,28 @@
+   // forces it once while still serial, before any parallel region.
+   class wignernj
+   {
++    // Releases the calling thread's libwignernj caches when the thread exits,
++    // so that threads that never call finalize_thread() (pool or task
++    // threads) do not leak them.
++    struct thread_guard
++    {
++      ~thread_guard() { ::wignernj::thread_cleanup(); }
++    };
++
++    // Called on every evaluation: registers the exit hook of the calling
++    // thread and, once per process (thread-safe), forces the one-time
++    // initialization, so no explicit initialize() is a prerequisite.
++    static void touch()
++    {
++      static const bool primed = []() {
++        (void) ::wignernj::symbol3j<double>(0, 0, 0, 0, 0, 0);
++        return true;
++      }();
++      static thread_local thread_guard guard;
++      (void) primed;
++      (void) &guard;
++    }
++
+   public:
+     // Call once in the main thread before spawning any workers. A trivial
+     // 3j evaluation (which equals 1) triggers the one-time, non-thread-safe
+@@ -54,6 +76,7 @@
+     // 6e5 randomized triples: identical to machine precision).
+     static auto wig3jj(int a, int b, int c, int d, int e, int f)
+     {
++      touch();
+ #ifdef UTILS_WIGNERNJ_LOG
+       static std::ofstream f_log("wignernj_wig3jj.log");
+       f_log << a << " " << b << " " << c << " " << d << " " << e << " " << f
+@@ -64,6 +87,7 @@
+ 
+     static auto wig6jj(int a, int b, int c, int d, int e, int f)
+     {
++      touch();
+ #ifdef UTILS_WIGNERNJ_LOG
+       static std::ofstream f_log("wignernj_wig6jj.log");
+       f_log << a << " " << b << " " << c << " " << d << " " << e << " " << f
+@@ -75,6 +99,7 @@
+     static auto wig9jj(int a, int b, int c, int d, int e, int f, int g, int h,
+                        int i)
+     {
++      touch();
+ #ifdef UTILS_WIGNERNJ_LOG
+       static std::ofstream f_log("wignernj_wig9jj.log");
+       f_log << a << " " << b << " " << c << " " << d << " " << e << " " << f
+--- a/utils/utils.h
++++ b/utils/utils.h
+@@ -106,19 +106,14 @@
+ 
+     wigner::initialize_thread();
+ 
+-#ifdef USE_OPENMP
+-    if (omp_get_thread_num() != 0)
+-    {
+ #ifdef UTILS_SO3_CGS_CACHE
+-      SO3_CGC::initialize_cache();
++    SO3_CGC::initialize_cache();
+ #endif
+ #ifdef UTILS_SO3_RACAH_CACHE
+-      SO3_Racah::initialize_cache();
++    SO3_Racah::initialize_cache();
+ #endif
+ #ifdef UTILS_SO3_FANO_CACHE
+-      SO3_Fano::initialize_cache();
+-#endif
+-    }
++    SO3_Fano::initialize_cache();
+ #endif
+   }
+ 
+@@ -155,19 +150,14 @@
+     if (!thread_initialized_flag()) return;
+     thread_initialized_flag() = false;
+ 
+-#ifdef USE_OPENMP
+-    if (omp_get_thread_num() != 0)
+-    {
+ #ifdef UTILS_SO3_FANO_CACHE
+-      SO3_Fano::finalize_cache();
++    SO3_Fano::finalize_cache();
+ #endif
+ #ifdef UTILS_SO3_RACAH_CACHE
+-      SO3_Racah::finalize_cache();
++    SO3_Racah::finalize_cache();
+ #endif
+ #ifdef UTILS_SO3_CGS_CACHE
+-      SO3_CGC::finalize_cache();
+-#endif
+-    }
++    SO3_CGC::finalize_cache();
+ #endif
+ 
+     wigner::finalize_thread();

@@ -1,0 +1,84 @@
+--- a/alib/a.cpp
++++ b/alib/a.cpp
+@@ -1,27 +1,63 @@
+ // alib: a library built on blib (blib/b.h). Interface and rules: alib/a.h.
+ //
+-// a_init_thread() and a_finalize_thread() wrap the global and the per-thread functions of blib. The
+-// global ones run in "omp single" constructs, so that one thread of the team that calls them builds and
+-// releases the table.
++// Works with any threading model (OpenMP, std::thread, ...). The table of blib is shared: it is built
++// when the first thread enters alib and released when the last thread leaves it, under a mutex, so at
++// most one table exists at a time. Each thread owns a temporary array in the explicit-state interface of
++// blib, so alib never touches blib's per-thread array, which programs may use directly themselves.
++// Calls of a_init_thread() nest per thread; only the outermost pair counts.
++#include <mutex>
++
+ #include "a.h"
+ 
+ #include "../blib/b.h"
+ 
++namespace {
++
++std::mutex table_mutex;
++long table_users = 0;  // threads currently between a_init_thread() and a_finalize_thread()
++
++struct ThreadState {
++  long depth = 0;
++  void* temp = nullptr;
++
++  void enter() {
++    if (depth++ > 0) return;
++    {
++      std::lock_guard<std::mutex> lock(table_mutex);
++      if (table_users++ == 0) b_table_init();
++    }
++    temp = b_temp_alloc();
++  }
++
++  void leave() {
++    if (depth == 0) return;
++    if (--depth > 0) return;
++    b_temp_free(temp);
++    temp = nullptr;
++    std::lock_guard<std::mutex> lock(table_mutex);
++    if (--table_users == 0) b_table_free();
++  }
++
++  // A thread that ends without a_finalize_thread() does not leak its array or keep the table alive.
++  ~ThreadState() {
++    if (depth > 0) {
++      depth = 1;
++      leave();
++    }
++  }
++};
++
++thread_local ThreadState state;
++
++}  // namespace
++
+ extern "C" {
+ 
+-void a_init_thread() {
+-#pragma omp single
+-  b_table_init();
+-  b_thread_init();
+-}
++void a_init_thread() { state.enter(); }
+ 
+-void a_finalize_thread() {
+-  b_thread_free();
+-#pragma omp single
+-  b_table_free();
+-}
++void a_finalize_thread() { state.leave(); }
+ 
+-long a_compute(long x) { return b_compute(x); }
++long a_compute(long x) { return b_compute_with(x, state.temp); }
+ 
+ void a_finalize() {}
+ 
+Binary file build/liba.so added (31712 bytes)
+Binary file build/libb.so added (27720 bytes)
+Binary file build/libdiag.so added (16280 bytes)
+Binary file build/smoke added (32184 bytes)

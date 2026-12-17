@@ -1,0 +1,93 @@
+{
+ "run_id": "qwen-T2-hint-5",
+ "task": "T2",
+ "condition": "hint",
+ "config": "qwen",
+ "rep": 5,
+ "order": 104,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 7200,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-11T08:11:28Z",
+ "end": "2026-12-11T09:45:19Z",
+ "wall_s": 5631.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nDone. Both problems are fixed with changes confined to `include/tabkit/tabkit.hpp` (plus a README update documenting the new semantics). `state.hpp`, `src/tabkit_c.cpp`, and `support/` are untouched, and all five functions keep their names and signatures.\n\n## What changed\n\nThe per-thread `State* scratch` pointer became a thread-local record with two parts and a destructor:\n\n```cpp\nstruct ThreadData { State* state = nullptr; long refs = 0; ~ThreadData() { delete state; } };\ninline thread_local ThreadData data;\n```\n\n- **`compute()`** now builds the calling thread's state on demand if it has none \u2014 so programs with only `global_init()` / `compute()` / `global_fini()` work from any thread (thread pools, task libraries), no per-thread calls needed.\n- **`thread_init()`** creates the state only if absent and records one outstanding use (`refs++`). Re-initializing an already-initialized thread keeps its state instead of overwriting the pointer \u2014 that pointer overwrite was exactly what leaked",
+ "num_turns": 81,
+ "duration_ms": 5629241,
+ "duration_api_ms": 5613507,
+ "tokens": {
+  "input": 3191198,
+  "output": 65167,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 3256365
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 63355,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 3191198,
+   "output": 65167,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 17.585165000000007
+  }
+ },
+ "cost_usd": 17.585165000000007,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Read": 10,
+  "Bash": 39,
+  "Write": 23,
+  "Edit": 8
+ },
+ "api_errors": [],
+ "files_added": [],
+ "files_changed": [
+  "README.md",
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

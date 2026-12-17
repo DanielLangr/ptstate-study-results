@@ -1,0 +1,257 @@
+--- a/include/impl/common.h
++++ b/include/impl/common.h
+@@ -36,6 +36,8 @@
+    static void init(int N)
+    {
+       // nelems: number of (0,0) .... (N,N) binomial numbers
++      v_bino_().clear();
++      v_binv_().clear();
+       const size_t nelems = (N + 1) * (N + 2) / 2;
+       v_bino_().reserve(nelems);
+       v_binv_().reserve(nelems);
+--- a/include/impl/init.h
++++ b/include/impl/init.h
+@@ -15,6 +15,9 @@
+    void finalize();
+    void finalize_thread();
+ 
++   // internal: prepares the calling thread if it did not call init() or init_thread()
++   void ensure_thread_init();
++
+ } // namespace su3
+ 
+ #endif
+Binary file src/common.o added (211352 bytes)
+Binary file src/conmat.o added (3376 bytes)
+--- a/src/dtu3r3.cpp
++++ b/src/dtu3r3.cpp
+@@ -15,12 +15,16 @@
+ 
+ #ifdef DTU3R3_CACHE
+ 
+-static std::unordered_map<uint64_t, double>* cache;
+-#pragma omp threadprivate(cache)
++static thread_local std::unordered_map<uint64_t, double>* cache;
+ 
+-void dtu3r3_cache_init() { cache = new std::unordered_map<uint64_t, double>{}; }
++void dtu3r3_cache_init() {
++   if (!cache) cache = new std::unordered_map<uint64_t, double>{};
++}
+ 
+-void dtu3r3_cache_finalize() { delete cache; }
++void dtu3r3_cache_finalize() {
++   delete cache;
++   cache = nullptr;
++}
+ 
+ #endif
+ 
+@@ -79,6 +83,7 @@
+                   (uint64_t(MLam_2 & 0xFF) << 24) | (uint64_t(Kbar & 0xFF) << 16) |
+                   (uint64_t(L & 0xFF) << 8) | (uint64_t(Mbar & 0xFF));
+ 
++   ensure_thread_init();
+    const auto& temp = cache->insert({key, 0.0});
+    if (temp.second)
+       temp.first->second = dtu3r3_middle(lm, mu, Lam_2, MLam_2, Kbar, L, Mbar, p, q, r);
+Binary file src/dtu3r3.o added (287400 bytes)
+--- a/src/init.cpp
++++ b/src/init.cpp
+@@ -1,6 +1,9 @@
+ extern "C" {
+ #include <wigxjpf.h>
+ }
++
++#include <atomic>
++#include <mutex>
+ 
+ #include <su3.h>
+ 
+@@ -8,81 +11,93 @@
+ // declared in su3/config.h
+ int max_lmmu;
+ 
+-// maximal value (lm + mu) is implicitly set to 100
+-// jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
+-void init(int max_lm_p_mu, int jjmax) {
+-   // internal_init() uses su3::max_lmmu => this needs this to be set here
+-   su3::max_lmmu = max_lm_p_mu;
+-   // max2LM = 2*max(LM) = max(lm + mu);
+-   const int max2LM = su3::max_lmmu;
+-   // su3lib needs 3j and 6j symbols only. However, we expect user to need also 9j symbols as well.
+-   // if jjmax=max(2j)=-1 => set max(2j)=2max(lm + mu) to allow J values up to |L+S|<=2max(lm+mu)
+-   if (jjmax == -1)
+-   {
+-      wig_table_init(2 * max2LM, 9);
+-      wig_temp_init(2 * max2LM);
+-   }
+-   else
+-   {
+-      wig_table_init(jjmax, 9);
+-      wig_temp_init(jjmax);
++namespace {
++
++// The shared data (WIGXJPF factor table, binomial tables, max_lmmu) are built by the first init() /
++// init_thread() call of the process and released by the last matching finalize() / finalize_thread()
++// call. They are protected by a mutex and a counter, so that any number of threads (OpenMP, std::thread,
++// ...) may call the functions in any order.
++std::mutex shared_mutex;
++int shared_users = 0;
++// max(2j) for the WIGXJPF temporary arrays; valid while shared_users > 0
++std::atomic<int> two_jmax{0};
++
++// The per-thread data (WIGXJPF temporary array, cache of dtu3r3) are created either by an explicit
++// init() / init_thread() call or lazily by the first computation of a thread that did not call them (e.g.,
++// a thread of a pool). Lazily created data are released when the thread exits.
++struct ThreadState {
++   bool ready = false;
++   int depth = 0;  // number of explicit init calls without matching finalize call
++
++   void acquire() {
++      if (ready) return;
++      wig_thread_temp_init(two_jmax.load(std::memory_order_acquire));
++#ifdef DTU3R3_CACHE
++      dtu3r3_cache_init();
++#endif
++      ready = true;
+    }
+ 
+-   internal_init();
++   void release() {
++      if (!ready) return;
++      wig_temp_free();
++#ifdef DTU3R3_CACHE
++      dtu3r3_cache_finalize();
++#endif
++      ready = false;
++   }
+ 
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_init();
+-#endif
++   ~ThreadState() { release(); }
++};
++
++thread_local ThreadState thread_state;
++
++void init_impl(int max_lm_p_mu, int jjmax) {
++   {
++      std::lock_guard<std::mutex> lock(shared_mutex);
++      if (shared_users++ == 0) {
++         // internal_init() uses su3::max_lmmu => this needs this to be set here
++         su3::max_lmmu = max_lm_p_mu;
++         // max2LM = 2*max(LM) = max(lm + mu);
++         const int max2LM = su3::max_lmmu;
++         // su3lib needs 3j and 6j symbols only. However, we expect user to need also 9j symbols as well.
++         // if jjmax=max(2j)=-1 => set max(2j)=2max(lm + mu) to allow J values up to |L+S|<=2max(lm+mu)
++         const int two_j = (jjmax == -1) ? 2 * max2LM : jjmax;
++         wig_table_init(two_j, 9);
++         two_jmax.store(two_j, std::memory_order_release);
++         internal_init();
++      }
++   }
++   thread_state.acquire();
++   ++thread_state.depth;
++}
++
++void finalize_impl() {
++   ThreadState& ts = thread_state;
++   if (ts.depth == 0) return;  // no matching init call in this thread
++   if (--ts.depth == 0) ts.release();
++
++   std::lock_guard<std::mutex> lock(shared_mutex);
++   if (--shared_users == 0) wig_table_free();
++}
++
++}  // namespace
++
++// called by computations: prepares the calling thread if it did not call init() or init_thread()
++void ensure_thread_init() {
++   if (!thread_state.ready) thread_state.acquire();
+ }
+ 
+ // maximal value (lm + mu) is implicitly set to 100
+ // jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
+-void init_thread(int max_lm_p_mu, int jjmax) {
+-   // internal_init() needs this to be set
+-   su3::max_lmmu = max_lm_p_mu;
+-   // max2LM = 2*max(LM) = max(lm + mu);
+-   const int max2LM = su3::max_lmmu;
++void init(int max_lm_p_mu, int jjmax) { init_impl(max_lm_p_mu, jjmax); }
+ 
+-   if (jjmax == -1) {
+-// must be called by a single thread only
+-#pragma omp single
+-      wig_table_init(2 * max2LM, 9);
++// maximal value (lm + mu) is implicitly set to 100
++// jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
++void init_thread(int max_lm_p_mu, int jjmax) { init_impl(max_lm_p_mu, jjmax); }
+ 
+-      wig_thread_temp_init(2 * max2LM);
+-   } else {
+-#pragma omp single
+-      wig_table_init(jjmax, 9);
++void finalize() { finalize_impl(); }
+ 
+-      wig_thread_temp_init(jjmax);
+-   }
+-
+-#pragma omp single
+-   internal_init();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_init();
+-#endif
+-}
+-
+-void finalize() {
+-   wig_temp_free();
+-   wig_table_free();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_finalize();
+-#endif
+-}
+-
+-void finalize_thread() {
+-   wig_temp_free();
+-
+-// must be called by a single thread only
+-#pragma omp single
+-   wig_table_free();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_finalize();
+-#endif
+-}
++void finalize_thread() { finalize_impl(); }
+ 
+ }  // namespace su3
+Binary file src/init.o added (7544 bytes)
+Binary file src/libSU3.a added (1538558 bytes)
+--- a/src/su3_so3.cpp
++++ b/src/su3_so3.cpp
+@@ -19,6 +19,7 @@
+ 
+ double dwr3(int jj1, int jj2, int jj3, int mm1, int mm2, int mm3)
+ {
++   ensure_thread_init();
+    int phase = ((-jj1 + jj2 - mm3) % 4) ? -1 : 1;
+    return phase * std::sqrt(jj3 + 1) * wig3jj(jj1, jj2, jj3, mm1, mm2, -mm3);
+ }
+Binary file src/su3_so3.o added (22016 bytes)
+Binary file src/su3_su2u1.o added (418512 bytes)
+--- a/src/su3_u6z6.cpp
++++ b/src/su3_u6z6.cpp
+@@ -18,6 +18,7 @@
+ // Racah W-coefficient
+ double drr3(int jj1, int jj2, int ll2, int ll1, int jj3, int ll3)
+ {
++   ensure_thread_init();
+    int phase = ((jj1 + jj2 + ll1 + ll2) % 4) ? -1 : 1;
+    return phase * wig6jj(jj1, jj2, jj3, ll1, ll2, ll3);
+ }
+Binary file src/su3_u6z6.o added (502608 bytes)
+Binary file src/su3_u9.o added (7944 bytes)
+Binary file src/utils.o added (4456 bytes)
+Binary file tests/smoke added (873120 bytes)

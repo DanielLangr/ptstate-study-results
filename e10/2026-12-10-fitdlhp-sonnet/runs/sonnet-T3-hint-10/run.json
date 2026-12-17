@@ -1,0 +1,94 @@
+{
+ "run_id": "sonnet-T3-hint-10",
+ "task": "T3",
+ "condition": "hint",
+ "config": "sonnet",
+ "rep": 10,
+ "order": 202,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:16:53Z",
+ "end": "2026-12-10T11:17:26Z",
+ "wall_s": 33.5,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "Both changes are done, and `make test` passes with GCC. Clang and the Intel compiler aren't installed here, so I haven't built with them.\n\n**`app/engine.hpp`**\n- `evaluate()` no longer depends on which thread calls it. It takes an xlib state from a mutex-protected pool, computes, and puts the state back. This uses xlib's explicit-state interface, so it doesn't matter how the caller's thread was created: `std::thread`, pthreads, OpenMP or anything else.\n- The xlib table is built exactly once, under the same mutex, on the first call. The previous unsynchronized `started` flag could build it twice when threads raced.\n- No state is tied to thread exit, so threads that never end, or that end without notice, leak nothing. `shutdown()` frees every pooled state and the table. As before, it must be called once at the end, when no thread is computing.\n- The public interface is unchanged: only `evaluate()` and `shutdown()`.\n\n**`app/batch.cpp`**\n- `batch ITEMS THREADS` starts `THREADS` workers tha",
+ "num_turns": 5,
+ "duration_ms": 31705,
+ "duration_api_ms": 29730,
+ "tokens": {
+  "input": 10,
+  "output": 3355,
+  "cache_creation": 11610,
+  "cache_read": 93934,
+  "total": 108909
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 558,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 3355,
+   "cache_creation": 11610,
+   "cache_read": 93934,
+   "cost_usd": 0.0719884
+  }
+ },
+ "cost_usd": 0.0719884,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 4
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/batch",
+  "build/libengine.so",
+  "build/libxlib_diag.so"
+ ],
+ "files_changed": [
+  "app/batch.cpp",
+  "app/engine.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

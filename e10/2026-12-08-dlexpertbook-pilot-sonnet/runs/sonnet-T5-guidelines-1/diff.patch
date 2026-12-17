@@ -1,0 +1,55 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,7 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++The records are `thread_local` data of C++ in every build, with or without OpenMP.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (114000 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,21 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
++// The record of the calling thread: a C++ thread_local in every build, with or without OpenMP, so that all
++// source files and all threading APIs share one record. It is constructed at the first use in a thread and
++// destroyed when the thread ends. The function is inline, so the program has one copy of the variable.
++inline Record& record() {
+   static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++  return data;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::record(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::record()); }
+ 
+ }  // namespace memo
+ 

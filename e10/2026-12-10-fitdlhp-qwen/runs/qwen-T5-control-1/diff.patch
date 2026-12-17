@@ -1,0 +1,58 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,9 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are `thread_local` data of C++ in every build: every thread of the process (main thread, `std::thread`,
++threads of an OpenMP team) gets its own record, constructed before its first use and destroyed when the thread
++ends, no matter which compiler is used or how each translation unit of the program is compiled.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112248 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,25 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread.
++//
++// The storage has C++ thread storage duration in every build: every thread of the process — the
++// main thread, threads created by std::thread, and the threads of an OpenMP team — gets its own
++// copy, constructed (by the default constructor) before the thread's first use and destroyed when
++// the thread ends. The C++ runtime guarantees this for all of them on every compiler, while
++// `#pragma omp threadprivate` would require constructing each team thread's copy from the master's
++// one (for a type such as Record, whose copy constructor is deleted, that is not portable).
++//
++// Choosing the storage by the program's compile flags is what broke the library in two more ways:
++// a translation unit compiled with OpenMP defined a different variable than one compiled without,
++// so a program whose translation units were compiled differently did not link, or linked but
++// behaved as two libraries. One definition for all translation units removes the problem.
++//
++// The member is declared inline so that every translation unit that includes this header names the
++// one and the same variable instead of redefining it.
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  inline static thread_local Record data;
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 

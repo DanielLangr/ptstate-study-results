@@ -1,0 +1,21 @@
+t2: 21 artifacts, 303 configurations, 1212 runs
+build failed: lib-old-clang-22
+build failed: lib-new-clang-22
+build failed: prog-header-old-clang-22
+build failed: prog-header-new-clang-22
+build failed: lib-old-gcc-15
+build failed: lib-new-gcc-15
+build failed: prog-header-old-gcc-15
+build failed: prog-header-new-gcc-15
+build failed: lib-old-icx-2026.2
+build failed: lib-new-icx-2026.2
+build failed: prog-header-old-icx-2026.2
+build failed: prog-header-new-icx-2026.2
+build failed: prog-shared-old-clang-22
+build failed: prog-shared-new-clang-22
+build failed: prog-shared-old-gcc-15
+build failed: prog-shared-new-gcc-15
+build failed: prog-shared-old-icx-2026.2
+build failed: prog-shared-new-icx-2026.2
+checked 303 configurations, 0 runs; configurations failing a criterion: none
+T2: 0 of 303 cells passed; reference set 0/234, portable success: False, local success: False

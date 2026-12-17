@@ -1,0 +1,56 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,9 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++The record is `inline static thread_local` data: exactly one per thread, whichever source files include the
++header and whether or not they are compiled with OpenMP. (OpenMP's `threadprivate` cannot be used: in every
++thread but the main one it is zero-initialized and its constructor never runs.)
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112240 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,23 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread.
++//
++// `inline`: exactly one such object exists in the whole program, whatever the number of
++// translation units that include this header and whatever flags each of them was compiled
++// with. In particular, a file that is compiled with OpenMP and a file that is compiled
++// without it use the very same per-thread record, so the library behaves as one library in
++// mixed builds.
++//
++// `thread_local`: each operating-system thread has its own copy, which the C++ runtime
++// constructs the first time that thread uses it and destroys when the thread ends, for
++// threads of any origin: the main thread, the threads of OpenMP parallel regions,
++// std::thread, std::async, POSIX threads, oneTBB tasks, and the threads of the C++ standard
++// library parallel algorithms. OpenMP's `threadprivate` cannot be used for this purpose:
++// in every thread but the main one it is zero-initialized and its constructor never runs.
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  inline static thread_local Record data;
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 

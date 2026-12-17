@@ -1,0 +1,108 @@
+{
+ "run_id": "sonnet-T1-guidelines-1",
+ "task": "T1",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 1,
+ "order": 5,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:11:05Z",
+ "end": "2026-12-07T23:11:48Z",
+ "wall_s": 43.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I implemented `numkit::compute(long x)` in `include/numkit/numkit.hpp`. `make test` passes with GCC for both the header-only and the shared-library builds. With `NUMKIT_DIAG=1` both runs report 6 states created and 6 destroyed, 1 table created and destroyed, and 0 bad uses.\n\nClang, the Intel compiler, `dlopen`/`dlclose` and the non-OpenMP threading APIs (`std::thread`, `std::async`, TBB, parallel STL) were not tested here. The smoke test only exercises OpenMP.\n\n- **Table:** the library creates it on first use under a lock, so at most one exists at any time.\n- **Scratch state:**\n  - Each thread builds its own state on its first call and reuses it afterwards. A state belongs to one thread, so two threads never share one.\n  - Every state is also kept in a registry, so the library can find and destroy it later.\n- **Ended threads:** when a thread exits, a thread-local destructor destroys its state straight away. This only frees memory early, and nothing else relies on it.\n- **`host_thread_b",
+ "num_turns": 8,
+ "duration_ms": 35915,
+ "duration_api_ms": 34518,
+ "tokens": {
+  "input": 12,
+  "output": 5019,
+  "cache_creation": 19945,
+  "cache_read": 144631,
+  "total": 169607
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 902,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 12,
+   "output": 5019,
+   "cache_creation": 19945,
+   "cache_read": 144631,
+   "cost_usd": 0.1145396
+  }
+ },
+ "cost_usd": 0.1145396,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 4,
+  "Skill": 1,
+  "Write": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libnumkit.so",
+  "build/libnumkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/numkit/numkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

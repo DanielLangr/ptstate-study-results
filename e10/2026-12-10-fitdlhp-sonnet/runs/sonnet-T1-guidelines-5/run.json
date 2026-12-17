@@ -1,0 +1,109 @@
+{
+ "run_id": "sonnet-T1-guidelines-5",
+ "task": "T1",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 5,
+ "order": 94,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T10:59:08Z",
+ "end": "2026-12-10T10:59:38Z",
+ "wall_s": 30.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I added `numkit::compute(long x)` to `include/numkit/numkit.hpp`. `make test` now builds both the header-only and shared-library versions of the smoke test. Both pass with 0 wrong results and 0 bad uses. Only GCC was available, so I did not try Clang or the Intel compiler, and I wrote no extra tests (the `ptstate-tests` skill) beyond the smoke test.\n\n**How it works**\n- **Table:** it is built the first time anyone calls `compute(x)`, under a lock, so at most one exists.\n- **Scratch state:** each calling thread gets its own on first use. The library keeps a registry of all of them, so the calling program needs no per-thread calls.\n- **Thread exit:** a thread's state is freed when that thread exits, but nothing depends on that happening. Threads still running at process exit keep their states.\n- **`shutdown()`:** it now frees the table and every thread's state. The library can be used again afterwards. The precondition is that no other thread is inside the library while it runs. I documen",
+ "num_turns": 8,
+ "duration_ms": 28190,
+ "duration_api_ms": 26199,
+ "tokens": {
+  "input": 10,
+  "output": 4115,
+  "cache_creation": 17102,
+  "cache_read": 107928,
+  "total": 129155
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 529,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 4115,
+   "cache_creation": 17102,
+   "cache_read": 107928,
+   "cost_usd": 0.0947178
+  }
+ },
+ "cost_usd": 0.0947178,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 4,
+  "Skill": 1,
+  "Write": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libnumkit.so",
+  "build/libnumkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/numkit/numkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

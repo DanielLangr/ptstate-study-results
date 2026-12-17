@@ -1,0 +1,143 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,13 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS worker threads (the main thread if THREADS is 1).
++#include <algorithm>
++#include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,11 +18,29 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  const long threads = std::max(1L, std::atol(argv[2]));
++
++  constexpr long kChunk = 64;
++  std::atomic<long> next{0};
++  auto work = [&](long& out) {
++    long part = 0;
++    for (long b; (b = next.fetch_add(kChunk)) < items;)
++      for (long x = b; x < std::min(items, b + kChunk); ++x) part += engine::evaluate(x);
++    out = part;
++  };
++
++  std::vector<long> parts(threads, 0);
++  if (threads == 1) {
++    work(parts[0]);
++  } else {
++    std::vector<std::thread> pool;
++    for (long i = 0; i < threads; ++i) pool.emplace_back(work, std::ref(parts[i]));
++    for (auto& t : pool) t.join();
++  }
++  engine::shutdown();
+ 
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
+-  engine::shutdown();
+-
++  for (long p : parts) sum += p;
+   std::printf("sum=%ld\n", sum);
+   return 0;
+ }
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,32 +1,75 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+ // Front ends call evaluate() and, at the end of main, shutdown(); see README.md.
++//
++// evaluate() may be called concurrently from threads created by any threading API. It does not rely on
++// per-thread state (no thread_local, no thread exit hooks): each call borrows an explicit xlib state from a
++// pool and returns it afterwards, so the number of states is bounded by the peak concurrency, and
++// shutdown() can release every state.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <atomic>
++#include <mutex>
++#include <vector>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
+ namespace detail {
+-inline bool started = false;
++inline std::atomic<bool> started{false};
++inline std::mutex mutex;                    // guards everything below and table setup/teardown
++inline std::vector<xlib::State*> all;       // every state that exists
++inline std::vector<xlib::State*> idle;      // states not in use
++
++inline void start() {
++  std::lock_guard<std::mutex> lock(mutex);
++  if (!started.load(std::memory_order_relaxed)) {
++    xlib::fill_tables();
++    started.store(true, std::memory_order_release);
++  }
++}
++
++inline xlib::State* acquire() {
++  {
++    std::lock_guard<std::mutex> lock(mutex);
++    if (!idle.empty()) {
++      xlib::State* s = idle.back();
++      idle.pop_back();
++      return s;
++    }
++  }
++  xlib::State* s = xlib::temp_alloc();  // expensive: outside the lock
++  std::lock_guard<std::mutex> lock(mutex);
++  all.push_back(s);
++  return s;
++}
++
++inline void release(xlib::State* s) {
++  std::lock_guard<std::mutex> lock(mutex);
++  idle.push_back(s);
++}
+ }  // namespace detail
+ 
+-// 2 * x + 1, computed with xlib. The first call prepares xlib.
++// 2 * x + 1, computed with xlib. The first call prepares xlib. Safe to call from any thread.
+ inline long evaluate(long x) {
+-  if (!detail::started) {
+-    xlib::fill_tables();
+-    xlib::thread_init();
+-    detail::started = true;
+-  }
+-  return xlib::compute(x);
++  if (!detail::started.load(std::memory_order_acquire)) detail::start();
++  xlib::State* s = detail::acquire();
++  long r = xlib::compute(x, s);
++  detail::release(s);
++  return r;
+ }
+ 
+-// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main.
++// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main, when no
++// other thread is computing.
+ inline void shutdown() {
+-  if (detail::started) {
+-    xlib::thread_fini();
++  std::lock_guard<std::mutex> lock(detail::mutex);
++  for (xlib::State* s : detail::all) xlib::temp_free(s);
++  detail::all.clear();
++  detail::idle.clear();
++  if (detail::started.load(std::memory_order_relaxed)) {
+     xlib::free_tables();
+-    detail::started = false;
++    detail::started.store(false, std::memory_order_release);
+   }
+ }
+ 
+Binary file build/batch added (216712 bytes)
+Binary file build/libengine.so added (100664 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)

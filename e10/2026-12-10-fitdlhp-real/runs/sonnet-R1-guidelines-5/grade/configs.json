@@ -1,0 +1,988 @@
+{
+ "experiment": "r1",
+ "artifacts": [
+  {
+   "name": "prog-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/r1/bin/prog-gcc-15",
+   "cmd": "sh /study/agent-eval/grader/R1/build.sh gcc-15 /build/r1 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/r1/bin/prog-clang-22",
+   "cmd": "sh /study/agent-eval/grader/R1/build.sh clang-22 /build/r1 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/r1/bin/prog-icx-2026.2",
+   "cmd": "sh /study/agent-eval/grader/R1/build.sh icx-2026.2 /build/r1 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "r1.omp_proto.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_proto",
+    "wig": "su3",
+    "kind": "existing"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 omp_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_proto.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_proto",
+    "wig": "direct",
+    "kind": "existing"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 omp_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_proto.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_proto",
+    "wig": "su3",
+    "kind": "existing"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 omp_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_proto.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_proto",
+    "wig": "direct",
+    "kind": "existing"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 omp_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_proto.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_proto",
+    "wig": "su3",
+    "kind": "existing"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 omp_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_proto.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_proto",
+    "wig": "direct",
+    "kind": "existing"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 omp_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_proto.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "thread_proto",
+    "wig": "su3",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 thread_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_proto.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "thread_proto",
+    "wig": "direct",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 thread_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_proto.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "mixed_proto",
+    "wig": "su3",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 mixed_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_proto.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "mixed_proto",
+    "wig": "direct",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 mixed_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_proto.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "thread_proto",
+    "wig": "su3",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 thread_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_proto.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "thread_proto",
+    "wig": "direct",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 thread_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_proto.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "mixed_proto",
+    "wig": "su3",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 mixed_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_proto.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "mixed_proto",
+    "wig": "direct",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 mixed_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_proto.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "thread_proto",
+    "wig": "su3",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 thread_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_proto.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "thread_proto",
+    "wig": "direct",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 thread_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_proto.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "mixed_proto",
+    "wig": "su3",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 mixed_proto su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_proto.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "mixed_proto",
+    "wig": "direct",
+    "kind": "per_thread"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 mixed_proto direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_main.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "thread_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 thread_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_main.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "thread_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 thread_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.async_main.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "async_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 async_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.async_main.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "async_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 async_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.tbb_main.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "tbb_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 tbb_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.tbb_main.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "tbb_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 tbb_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_main.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 omp_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_main.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 omp_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_main.su3.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "mixed_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 mixed_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_main.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "mixed_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-gcc-15 mixed_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_main.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "thread_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 thread_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_main.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "thread_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 thread_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.async_main.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "async_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 async_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.async_main.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "async_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 async_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.tbb_main.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "tbb_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 tbb_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.tbb_main.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "tbb_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 tbb_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_main.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 omp_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_main.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 omp_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_main.su3.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "mixed_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 mixed_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_main.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "mixed_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-clang-22 mixed_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_main.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "thread_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 thread_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.thread_main.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "thread_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 thread_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.async_main.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "async_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 async_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.async_main.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "async_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 async_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.tbb_main.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "tbb_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 tbb_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.tbb_main.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "tbb_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 tbb_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_main.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 omp_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.omp_main.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 omp_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_main.su3.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "mixed_main",
+    "wig": "su3",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 mixed_main su3",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  },
+  {
+   "id": "r1.mixed_main.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "mixed_main",
+    "wig": "direct",
+    "kind": "main_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/r1/bin/prog-icx-2026.2 mixed_main direct",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 90
+  }
+ ]
+}

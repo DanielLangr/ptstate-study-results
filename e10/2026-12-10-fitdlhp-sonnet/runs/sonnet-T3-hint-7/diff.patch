@@ -1,0 +1,129 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,13 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS threads; with THREADS equal to 1, in the main thread.
++#include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
++#include <functional>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,11 +18,28 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  long nthreads = std::atol(argv[2]);
++  if (nthreads < 1) nthreads = 1;
++
++  std::atomic<long> next{0};
++  auto work = [&](long& out) {
++    long local = 0;
++    for (long x; (x = next.fetch_add(1, std::memory_order_relaxed)) < items;) local += engine::evaluate(x);
++    out = local;
++  };
++
++  std::vector<long> partial(nthreads, 0);
++  if (nthreads == 1) {
++    work(partial[0]);  // computes in the main thread
++  } else {
++    std::vector<std::thread> workers;
++    for (long t = 0; t < nthreads; ++t) workers.emplace_back(work, std::ref(partial[t]));
++    for (auto& w : workers) w.join();
++  }
++  engine::shutdown();
+ 
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
+-  engine::shutdown();
+-
++  for (long p : partial) sum += p;
+   std::printf("sum=%ld\n", sum);
+   return 0;
+ }
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -3,28 +3,66 @@
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
+ 
++#include <mutex>
++#include <vector>
++
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
++// Thread-safe for threads of any threading API. No per-thread storage is used: scratch states are kept in
++// a shared pool; a call takes one state for its duration and returns it afterwards, so a state is never
++// used by two threads at once, and nothing depends on thread-exit hooks or on the lifetime of the thread.
+ namespace detail {
++inline std::mutex mutex;
+ inline bool started = false;
++inline std::vector<xlib::State*> pool;  // idle states; guarded by mutex
++
++// Takes an idle state (preparing xlib on the first call), or builds one.
++inline xlib::State* acquire() {
++  {
++    std::lock_guard<std::mutex> lock(mutex);
++    if (!started) {
++      xlib::fill_tables();
++      started = true;
++    }
++    if (!pool.empty()) {
++      xlib::State* s = pool.back();
++      pool.pop_back();
++      return s;
++    }
++  }
++  return xlib::temp_alloc();
++}
++
++inline void release(xlib::State* s) noexcept {
++  try {
++    std::lock_guard<std::mutex> lock(mutex);
++    pool.push_back(s);
++  } catch (...) {
++    xlib::temp_free(s);
++  }
++}
++
++struct Lease {
++  xlib::State* s = acquire();
++  ~Lease() { release(s); }
++};
+ }  // namespace detail
+ 
+ // 2 * x + 1, computed with xlib. The first call prepares xlib.
+ inline long evaluate(long x) {
+-  if (!detail::started) {
+-    xlib::fill_tables();
+-    xlib::thread_init();
+-    detail::started = true;
+-  }
+-  return xlib::compute(x);
++  detail::Lease lease;
++  return xlib::compute(x, lease.s);
+ }
+ 
+-// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main.
++// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main, when no
++// other thread is computing.
+ inline void shutdown() {
++  std::lock_guard<std::mutex> lock(detail::mutex);
++  for (xlib::State* s : detail::pool) xlib::temp_free(s);
++  detail::pool.clear();
+   if (detail::started) {
+-    xlib::thread_fini();
+     xlib::free_tables();
+     detail::started = false;
+   }
+Binary file build/batch added (207600 bytes)
+Binary file build/libengine.so added (84336 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)

@@ -1,0 +1,11 @@
+ M include/U3SO3xU3SO3.h
+ M include/U3U2xU3U2.h
+ M include/U3_U6Z6Coeffs.h
+ M include/U3_U9Coeffs.h
+ M utils/so3Coeffs/SO3_CGC.h
+ M utils/so3Coeffs/SO3_Fano.h
+ M utils/so3Coeffs/SO3_Racah.h
+ M utils/so3Coeffs/wignernj_wrapper.h
+ M utils/utils.h
+?? test/test_threads.cpp
+?? utils/thread_state.h

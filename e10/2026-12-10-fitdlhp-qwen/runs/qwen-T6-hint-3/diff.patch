@@ -1,0 +1,27 @@
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -29,7 +29,10 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // Copy the value out by value. lookup() returns a reference into the calling thread's cache, but the four
++  // child tasks run lookup() too -- typically on this same thread -- and would overwrite that cache entry
++  // before the taskwait finishes, so a reference would read a child's value, not the item's.
++  long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+ #pragma omp task
+     {
+@@ -50,8 +53,11 @@
+ 
+ // The work of one thread of a parallel program: a thread of an OpenMP parallel region, a thread that the
+ // program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+-// the partial sum of this thread or task.
++// the partial sum of this call. A thread or task may call unit() several times over its life (one call in
++// every parallel region it belongs to, one per task), so the per-thread accumulator is reset for each call;
++// without that, later calls return a running total that includes earlier calls' values.
+ inline long unit(long first, long count) {
++  partial = 0;
+   for (long k = 0; k < count; ++k) accumulate(first + k);
+   return partial;
+ }

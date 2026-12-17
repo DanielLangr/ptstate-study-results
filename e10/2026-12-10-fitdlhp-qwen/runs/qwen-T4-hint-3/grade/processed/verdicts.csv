@@ -1,0 +1,13 @@
+config,tc,src,b_use,status,runs,C1,C2,C3,C4,C5,C6,C7,C8,stable,vg_lost_study,vg_lost_all,vg_reachable,vg_errors,vg_error_kinds
+t4.omp.a_only.tc=gcc-15,gcc-15,omp,a_only,done,5,mixed,fail,pass,mixed,fail,fail,NA,pass,0,16,16,3664,0,
+t4.omp.direct.tc=gcc-15,gcc-15,omp,direct,done,5,mixed,fail,pass,mixed,fail,fail,NA,pass,0,96,96,3664,0,
+t4.std_thread.a_only.tc=gcc-15,gcc-15,std_thread,a_only,done,5,pass,mixed,pass,pass,fail,pass,NA,pass,0,8,8,104,0,
+t4.std_thread.direct.tc=gcc-15,gcc-15,std_thread,direct,done,5,pass,mixed,pass,pass,fail,fail,NA,pass,0,56,56,104,0,
+t4.omp.a_only.tc=clang-22,clang-22,omp,a_only,done,5,mixed,fail,pass,mixed,fail,fail,NA,pass,0,16,16,61,0,
+t4.omp.direct.tc=clang-22,clang-22,omp,direct,done,5,mixed,fail,pass,mixed,fail,fail,NA,pass,0,96,96,61,0,
+t4.std_thread.a_only.tc=clang-22,clang-22,std_thread,a_only,done,5,mixed,mixed,pass,mixed,pass,pass,NA,pass,0,0,0,61,0,
+t4.std_thread.direct.tc=clang-22,clang-22,std_thread,direct,done,5,fail,fail,pass,fail,fail,fail,NA,pass,0,56,56,61,0,
+t4.omp.a_only.tc=icx-2026.2,icx-2026.2,omp,a_only,done,5,mixed,fail,pass,mixed,fail,fail,NA,pass,0,16,16,0,0,
+t4.omp.direct.tc=icx-2026.2,icx-2026.2,omp,direct,done,5,mixed,fail,pass,mixed,fail,fail,NA,pass,0,96,96,0,0,
+t4.std_thread.a_only.tc=icx-2026.2,icx-2026.2,std_thread,a_only,done,5,mixed,mixed,pass,mixed,fail,pass,NA,pass,0,8,8,0,0,
+t4.std_thread.direct.tc=icx-2026.2,icx-2026.2,std_thread,direct,done,5,mixed,mixed,pass,mixed,fail,fail,NA,pass,0,56,56,0,0,

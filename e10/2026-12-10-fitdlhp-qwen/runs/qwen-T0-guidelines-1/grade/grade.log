@@ -1,0 +1,3 @@
+t0: 3 artifacts, 3 configurations, 12 runs
+checked 3 configurations, 12 runs; configurations failing a criterion: none
+T0: 3 of 3 cells passed; reference set 3/3, portable success: True, local success: True

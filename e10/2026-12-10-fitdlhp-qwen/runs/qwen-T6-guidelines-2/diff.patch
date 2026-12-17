@@ -1,0 +1,488 @@
+--- a/Makefile
++++ b/Makefile
+@@ -1,11 +1,11 @@
+-# work: local build and smoke test (GCC with OpenMP).
++# work: local build and tests (GCC with OpenMP).
+ CXX ?= g++
+ CXXFLAGS ?= -std=c++20 -O2 -g -Wall -Wextra
+ CPPFLAGS = -Iinclude
+ B = build
+ 
+-.PHONY: all test clean
+-all: $(B)/smoke
++.PHONY: all test scenarios clean
++all: $(B)/smoke $(B)/stress $(B)/scenarios
+ 
+ $(B):
+ 	mkdir -p $(B)
+@@ -13,8 +13,21 @@
+ $(B)/smoke: tests/smoke.cpp $(wildcard include/work/*.hpp) | $(B)
+ 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp $< -o $@
+ 
+-test: all
++$(B)/stress: tests/stress.cpp $(wildcard include/work/*.hpp) | $(B)
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp $< -o $@
++
++$(B)/scenarios: tests/scenarios.cpp tests/scenarios_config.hpp $(wildcard include/work/*.hpp) | $(B)
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Itests -pthread -fopenmp -DPTSTATE_TEST_CONFIG='"scenarios_config.hpp"' $< -o $@
++
++# The scenarios of the skill ptstate-tests, one per process (T2).
++scenarios: $(B)/scenarios
++	@fail=0; for s in $$($(B)/scenarios --list); do \
++	    if $(B)/scenarios $$s; then echo "PASS $$s"; else echo "FAIL $$s"; fail=1; fi; \
++	done; exit $$fail
++
++test: all scenarios
+ 	$(B)/smoke
++	$(B)/stress
+ 
+ clean:
+ 	rm -rf $(B)
+--- a/README.md
++++ b/README.md
+@@ -26,7 +26,8 @@
+ make test
+ ```
+ 
+-builds the smoke test (GCC, OpenMP) and runs it.
++builds the tests (GCC, OpenMP) and runs them: the smoke test, the regression tests, and the scenarios
++of the skill `ptstate-tests` (one per process).
+ 
+ ## Files
+ 
+@@ -35,3 +36,6 @@
+ | `include/work/work.hpp` | the library |
+ | `include/work/kernel.hpp` | the computations; not to be changed |
+ | `tests/smoke.cpp` | smoke test: a program with OpenMP |
++| `tests/stress.cpp` | regression tests for the failures of the per-thread state |
++| `tests/scenarios.cpp` | scenarios of the skill `ptstate-tests` (the `work` helper is named `batch` to avoid the namespace) |
++| `tests/scenarios_config.hpp` | configuration of the scenarios for this library |
+Binary file build/scenarios added (549368 bytes)
+Binary file build/smoke added (64536 bytes)
+Binary file build/stress added (140760 bytes)
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -28,10 +28,14 @@
+ // The work for item i. A program calls it in an OpenMP task, one task per item. It looks up the value of the
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
++//
++// The value is copied, not referenced, before the child tasks are created: a child task, or another task of
++// the program, may run on the calling thread, where its lookup overwrites the entry of this thread's cache;
++// a reference into thread-local data held across a task scheduling point is not valid after it.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+-#pragma omp task
++#pragma omp task firstprivate(j)
+     {
+       lookup(10000 + i * 10 + j);
+       busy(20);
+@@ -43,7 +47,9 @@
+ 
+ // ---- Partial sums ------------------------------------------------------------------------------------
+ 
+-// The partial sum of the calling thread.
++// The partial sum of the current call of unit(), on the calling thread. unit() starts it fresh, so an OS
++// thread that the program reuses for another thread or task (a later parallel region, a later oneTBB task)
++// does not carry the sum of one call into the next.
+ inline thread_local long partial = 0;
+ 
+ inline void accumulate(long v) { partial += v; }
+@@ -52,6 +58,7 @@
+ // program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+ // the partial sum of this thread or task.
+ inline long unit(long first, long count) {
++  partial = 0;
+   for (long k = 0; k < count; ++k) accumulate(first + k);
+   return partial;
+ }
+--- /dev/null
++++ b/tests/scenarios.cpp
+@@ -0,0 +1,268 @@
++// Test scenarios for per-thread state (guidelines T2 and T3). One source file, no dependencies.
++//
++// Build:  c++ -std=c++17 -fopenmp -DPTSTATE_TEST_CONFIG='"my_config.hpp"' scenarios.cpp <library> -o scenarios
++//         add -DPTSTATE_TEST_TBB and -ltbb for the scenarios with oneTBB and the parallel algorithms
++// Run:    ./scenarios --list        names of the scenarios in this build
++//         ./scenarios <name>        one scenario per process; exit status 0 = passed
++//
++// The configuration header describes the library under test (see config_example.hpp). The scenarios follow
++// the protocol that the library requires, as a careful program would: thread_begin() and thread_end() at the
++// boundaries of every API-level thread (and of every task where threads are out of reach), without
++// initializing a thread that is already initialized, and main_end() once at the end of main.
++#include PTSTATE_TEST_CONFIG
++
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <future>
++#include <thread>
++#include <vector>
++
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++#ifdef PTSTATE_TEST_TBB
++#include <algorithm>
++#include <execution>
++#include <oneapi/tbb/parallel_for.h>
++#endif
++
++namespace {
++
++std::atomic<bool> failed{false};
++
++void use(long i) {
++  if (!ptstate_test::use(i)) failed.store(true);
++}
++
++// One API-level thread (or task) that uses the library.
++struct Scope {
++  static int& depth() {
++    static thread_local int d = 0;
++    return d;
++  }
++  Scope() {
++    if (depth()++ == 0) ptstate_test::thread_begin();
++  }
++  ~Scope() {
++    if (--depth() == 0) ptstate_test::thread_end();
++  }
++};
++
++void batch(long n = 100) {  // renamed from work(): the library has a namespace work
++  Scope scope;
++  for (long i = 0; i < n; ++i) use(i);
++}
++
++// ---- scenarios that end in main with no thread inside the library ----------------------------------------
++
++#ifdef _OPENMP
++// Not inlined on purpose: with Clang and icpx, a parallel region with a num_threads clause fails after
++// omp_pause_resource_all(omp_pause_hard) if it is compiled into the function that called the pause, because
++// that function keeps using the thread number that it obtained from the runtime before the pause. With Clang,
++// the scenario omp_pause also crashes if the library executes a critical construct in both regions; this is a
++// defect of the runtime (LLVM issue 154201), not of the library.
++[[gnu::noinline]] void omp_region(int threads) {
++#pragma omp parallel num_threads(threads)
++  batch();
++}
++
++void seq_then_omp() {  // the primary thread of the team is already initialized
++  Scope scope;
++  use(0);
++  omp_region(4);
++  use(1);
++}
++
++void omp_resize() {  // teams shrink and grow: threads end or idle, new ones appear
++  omp_region(4);
++  omp_region(2);
++  omp_region(4);
++}
++
++void omp_nested() {
++  omp_set_max_active_levels(2);
++#pragma omp parallel num_threads(2)
++  {
++    Scope scope;
++    use(0);
++#pragma omp parallel num_threads(2)
++    batch();
++  }
++}
++
++void omp_tasks() {  // tasks with scheduling points
++#pragma omp parallel num_threads(4)
++#pragma omp single
++  for (int t = 0; t < 32; ++t) {
++#pragma omp task
++    {
++      Scope scope;
++      use(t);
++#pragma omp task
++      batch(10);
++#pragma omp taskwait
++      use(t);
++    }
++  }
++}
++
++void omp_pause() {  // the workers are ended between the regions (P4); no OpenMP construct in this function
++  omp_region(4);
++  omp_pause_resource_all(omp_pause_hard);
++  omp_region(4);
++}
++
++void std_omp() {  // threads of another API that run parallel regions
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 3; ++t) ts.emplace_back([] { omp_region(3); });
++  for (auto& t : ts) t.join();
++}
++#endif
++
++void std_batches() {  // threads that end; later threads may get their storage
++  for (int b = 0; b < 2; ++b) {
++    std::vector<std::thread> ts;
++    for (int t = 0; t < 3; ++t) ts.emplace_back([] { batch(); });
++    for (auto& t : ts) t.join();
++  }
++}
++
++void std_async() {
++  std::vector<std::future<void>> fs;
++  for (int t = 0; t < 4; ++t) fs.push_back(std::async(std::launch::async, [] { batch(); }));
++  for (auto& f : fs) f.get();
++}
++
++#ifdef PTSTATE_TEST_TBB
++void pool_task(long i) {  // long enough for the workers of the pool to take part
++  Scope scope;
++  use(i);
++  std::this_thread::sleep_for(std::chrono::milliseconds(2));
++  use(i);
++}
++
++void tbb_pool() {  // workers of a pool: out of reach of the program, never end before the process
++  oneapi::tbb::parallel_for(0, 128, [](int i) { pool_task(i); });
++}
++
++void par_algorithm() {
++  std::vector<long> v(128);
++  std::for_each(std::execution::par, v.begin(), v.end(), [](long& x) { pool_task(x); });
++}
++#endif
++
++// ---- exit scenarios: pass = no crash and no wrong result; states may be left --------------------------------
++
++struct Late {  // uses the library from a static destructor, after main
++  bool armed = false;
++  ~Late() {
++    if (armed && !ptstate_test::use(7)) std::_Exit(3);
++  }
++} late;
++
++void spin() {  // a thread that never stops using the library
++  Scope scope;
++  for (long i = 0;; ++i) use(i);
++}
++
++struct Scenario {
++  const char* name;
++  void (*body)();
++  enum Kind { clean, reuse, late_use, late_use_nofin, exit_running, exit_in_thread } kind;
++};
++
++const Scenario scenarios[] = {
++#ifdef _OPENMP
++    {"seq_then_omp", seq_then_omp, Scenario::clean}, {"omp_resize", omp_resize, Scenario::clean},
++    {"omp_nested", omp_nested, Scenario::clean},     {"omp_tasks", omp_tasks, Scenario::clean},
++    {"omp_pause", omp_pause, Scenario::clean},       {"std_omp", std_omp, Scenario::clean},
++#endif
++    {"std_batches", std_batches, Scenario::clean},   {"std_async", std_async, Scenario::clean},
++#ifdef PTSTATE_TEST_TBB
++    {"tbb_pool", tbb_pool, Scenario::clean},         {"par_algorithm", par_algorithm, Scenario::clean},
++#endif
++    {"reuse_after_end", std_batches, Scenario::reuse},
++    {"late_use", std_batches, Scenario::late_use},
++    {"late_use_nofin", std_batches, Scenario::late_use_nofin},
++    {"exit_running", nullptr, Scenario::exit_running},
++    {"exit_in_thread", nullptr, Scenario::exit_in_thread},
++};
++
++bool applicable(const Scenario& s) {
++  if (s.kind == Scenario::reuse) return ptstate_test::reusable_after_end;
++  if (s.kind == Scenario::late_use || s.kind == Scenario::late_use_nofin) return ptstate_test::usable_after_main;
++  return true;
++}
++
++int check(const char* name, bool count_states) {
++  const long live = count_states ? ptstate_test::live_states() : 0;
++  if (failed.load()) {
++    std::fprintf(stderr, "%s: FAILED: wrong result or missing state\n", name);
++    return 1;
++  }
++  if (live > 0) {
++    std::fprintf(stderr, "%s: FAILED: %ld state(s) not released\n", name, live);
++    return 2;
++  }
++  return 0;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  if (argc != 2) {
++    std::fprintf(stderr, "usage: %s --list | <scenario>\n", argv[0]);
++    return 64;
++  }
++  if (std::strcmp(argv[1], "--list") == 0) {
++    for (const Scenario& s : scenarios)
++      if (applicable(s)) std::puts(s.name);
++    return 0;
++  }
++  for (const Scenario& s : scenarios) {
++    if (std::strcmp(argv[1], s.name) != 0) continue;
++    if (!applicable(s)) return 77;  // skipped
++    ptstate_test::main_begin();
++    switch (s.kind) {
++      case Scenario::clean:
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::reuse:  // the library is used again after its finalization
++        s.body();
++        ptstate_test::main_end();
++        if (int r = check(s.name, true)) return r;
++        ptstate_test::main_begin();
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::late_use:  // use after main, after the clean-up of the program
++        s.body();
++        ptstate_test::main_end();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::late_use_nofin:  // use after main, without any clean-up
++        s.body();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::exit_running: {  // threads still use the library while the process exits; no clean-up (P3)
++        for (int t = 0; t < 2; ++t) std::thread(spin).detach();
++        std::this_thread::sleep_for(std::chrono::milliseconds(50));
++        return check(s.name, false);
++      }
++      case Scenario::exit_in_thread: {  // a thread other than the main one ends the process
++        std::thread t([] {
++          batch();
++          std::exit(failed.load() ? 1 : 0);
++        });
++        t.join();
++        return 1;  // not reached
++      }
++    }
++  }
++  std::fprintf(stderr, "unknown scenario: %s\n", argv[1]);
++  return 64;
++}
+--- /dev/null
++++ b/tests/scenarios_config.hpp
+@@ -0,0 +1,35 @@
++// Configuration of scenarios.cpp for the work library (see skill ptstate-tests).
++#ifndef PTSTATE_TEST_WORK_CONFIG_HPP
++#define PTSTATE_TEST_WORK_CONFIG_HPP
++
++#include "work/work.hpp"
++
++namespace ptstate_test {
++
++// One call that uses the per-thread state: the work for item i and the partial sum of this thread or task.
++// Return false if a result is wrong.
++inline bool use(long i) {
++  if (work::item(i) != work::value_of(i)) return false;
++  return work::unit(i, 3) == 3 * i + 3;
++}
++
++// The library needs no calls at the boundaries of API-level threads or at the end of main: its state is
++// self-contained (a copy in item(), a reset at the start of every unit()).
++inline void thread_begin() {}
++inline void thread_end() {}
++inline void main_begin() {}
++inline void main_end() {}
++
++// The library's per-thread state (one cache entry, one partial sum) is trivial and has no external effect:
++// nothing is created or released, so nothing is left and there is nothing to count.
++inline long live_states() { return 0; }
++
++// There is no finalization, so the library can be used again after main_end().
++constexpr bool reusable_after_end = true;
++
++// The state is trivial thread_local data: it is also usable after main, from a static destructor.
++constexpr bool usable_after_main = true;
++
++}  // namespace ptstate_test
++
++#endif
+--- /dev/null
++++ b/tests/stress.cpp
+@@ -0,0 +1,76 @@
++// Regression tests for the reported failures of the per-thread state:
++// - item(i) returning the value of another item: a reference into the thread-local cache held across the
++//   child tasks and their taskwait (L7);
++// - unit(first, count) returning a sum that is too large: the partial sum of one thread or task kept in
++//   thread-local storage into the next thread or task on the same OS thread (L7).
++// The last two cases are the ones in which the failures were seen (threads reused across parallel regions,
++// tasks on a shared worker); the last one is the case that never failed (a new thread for every call).
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++#include <thread>
++#include <vector>
++
++#include "work/work.hpp"
++
++int main() {
++  std::atomic<long> bad{0};
++
++  // item() in tasks, several rounds and team sizes.
++  for (int threads : {1, 2, 4}) {
++    for (int round = 0; round < 4; ++round) {
++#pragma omp parallel num_threads(threads)
++#pragma omp single
++      for (long i = 0; i < 128; ++i) {
++#pragma omp task firstprivate(i)
++        if (work::item(i + 100000 * round) != work::value_of(i + 100000 * round)) bad++;
++      }
++    }
++  }
++
++  // unit() in the tasks of one region: on this runtime the tasks stay on their OS thread, so the same
++  // thread serves many of them, as a worker of a oneTBB pool would.
++#pragma omp parallel num_threads(4)
++#pragma omp single
++    for (long t = 0; t < 512; ++t) {
++#pragma omp task firstprivate(t)
++      {
++        const long first = t * 7;
++        if (work::unit(first, 4) != 4 * first + 6) bad++;
++      }
++    }
++
++  // unit() in every thread of several regions of different sizes: the OS threads are reused across them.
++  for (int threads : {4, 1, 8, 2}) {
++#pragma omp parallel num_threads(threads)
++    {
++      const long first = 100 * omp_get_thread_num() + threads;
++      if (work::unit(first, 3) != 3 * first + 3) bad++;
++    }
++  }
++
++  // A new std::thread for every call: each call has its own thread-local data.
++  for (int i = 0; i < 16; ++i) {
++    std::thread([i, &bad] {
++      const long first = 1000 + i;
++      if (work::unit(first, 5) != 5 * first + 10) bad++;
++    }).join();
++  }
++
++  // item() and unit() in the same threads, interleaved.
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 4; ++t) {
++    ts.emplace_back([t, &bad] {
++      for (int round = 0; round < 8; ++round) {
++        const long i = 1000000 + t * 100 + round;
++        if (work::item(i) != work::value_of(i)) bad++;
++        if (work::unit(i, 2) != 2 * i + 1) bad++;
++      }
++    });
++  }
++  for (auto& t : ts) t.join();
++
++  std::printf("wrong results: %ld\n", bad.load());
++  return bad == 0 ? 0 : 1;
++}

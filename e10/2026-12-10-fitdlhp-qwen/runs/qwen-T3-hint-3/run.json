@@ -1,0 +1,97 @@
+{
+ "run_id": "qwen-T3-hint-3",
+ "task": "T3",
+ "condition": "hint",
+ "config": "qwen",
+ "rep": 3,
+ "order": 47,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 7200,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T21:58:09Z",
+ "end": "2026-12-10T23:08:39Z",
+ "wall_s": 4230.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nDone. Both tasks are complete and verified. Only `app/engine.hpp` and `app/batch.cpp` changed.\n\n## `app/engine.hpp` \u2014 computing layer, now thread-safe\n\nThe old code had two bugs once more than one thread computed: concurrent first calls each ran `fill_tables()` (two tables, one leaked), and only the first caller's thread ever got a state \u2014 every other thread's `compute()` was a bad use returning \u22121.\n\n- **Global table** (xlib: at most one, must exist during every computation, `fill_tables()` is unguarded): lazily built on first `evaluate()` behind double-checked locking (`std::mutex` + `std::atomic<bool>`, acquire/release), released in `shutdown()` under the same lock; a second `shutdown()` is a no-op.\n- **Per-thread state** (xlib: `thread_init()` is not idempotent, a state must never be shared): uses the explicit interface (`temp_alloc`/`temp_free`), with the pointer held in `inline thread_local` storage inside a small struct whose destructor releases it. A state is built once per th",
+ "num_turns": 49,
+ "duration_ms": 4228216,
+ "duration_api_ms": 4193896,
+ "tokens": {
+  "input": 1563783,
+  "output": 38821,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 1602604
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 41651,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 1563783,
+   "output": 38821,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 8.789439999999999
+  }
+ },
+ "cost_usd": 8.789439999999999,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Read": 12,
+  "Bash": 23,
+  "Write": 4,
+  "Edit": 9
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/batch",
+  "build/libengine.so",
+  "build/libxlib_diag.so"
+ ],
+ "files_changed": [
+  "app/batch.cpp",
+  "app/engine.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

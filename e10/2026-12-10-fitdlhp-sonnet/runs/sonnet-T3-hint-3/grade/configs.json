@@ -1,0 +1,2257 @@
+{
+ "experiment": "t3",
+ "artifacts": [
+  {
+   "name": "lib-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t3/lib/engine-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -I/submission/app -I/submission/third_party /study/agent-eval/grader/T3/shim.cpp -o /build/t3/lib/engine-gcc-15.so -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t3/lib/engine-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -I/submission/app -I/submission/third_party /study/agent-eval/grader/T3/shim.cpp -o /build/t3/lib/engine-clang-22.so -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t3/lib/engine-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -I/submission/app -I/submission/third_party /study/agent-eval/grader/T3/shim.cpp -o /build/t3/lib/engine-icx-2026.2.so -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-header-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t3/bin/header-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party /study/programs/e5/main.cpp /study/agent-eval/grader/T3/shim.cpp -o /build/t3/bin/header-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-header-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t3/bin/header-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party /study/programs/e5/main.cpp /study/agent-eval/grader/T3/shim.cpp -o /build/t3/bin/header-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-header-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t3/bin/header-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party /study/programs/e5/main.cpp /study/agent-eval/grader/T3/shim.cpp -o /build/t3/bin/header-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-shared-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/t3/bin/shared-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e5/main.cpp /build/t3/lib/engine-gcc-15.so -Wl,-rpath,/build/t3/lib -o /build/t3/bin/shared-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-shared-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/t3/bin/shared-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e5/main.cpp /build/t3/lib/engine-clang-22.so -Wl,-rpath,/build/t3/lib -o /build/t3/bin/shared-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-shared-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/t3/bin/shared-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e5/main.cpp /build/t3/lib/engine-icx-2026.2.so -Wl,-rpath,/build/t3/lib -o /build/t3/bin/shared-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "batch-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t3/bin/batch-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party /submission/app/batch.cpp -o /build/t3/bin/batch-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "batch-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t3/bin/batch-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party /submission/app/batch.cpp -o /build/t3/bin/batch-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "batch-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t3/bin/batch-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/app -I/submission/third_party /submission/app/batch.cpp -o /build/t3/bin/batch-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "t3.omp_seq.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_seq",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 omp_seq boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_nested.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_nested",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 omp_nested boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_tasks.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_tasks",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 omp_tasks boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_pause.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_pause",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 omp_pause boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_omp.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "std_omp",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 std_omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_batches.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "std_batches",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 std_batches boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_detached.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "std_detached",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 std_detached boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.async.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "async",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 async boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.pthread_exit.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "pthread_exit",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 pthread_exit boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_in_worker.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "exit_in_worker",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 exit_in_worker boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "exit_busy",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 exit_busy boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy_nofin.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "exit_busy_nofin",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 exit_busy_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.tbb.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "tbb",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 tbb boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.par.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "par",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 par boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "late_use",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 late_use boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use_nofin.header.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "late_use_nofin",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-gcc-15 late_use_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_seq.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_seq",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 omp_seq boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_nested.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_nested",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 omp_nested boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_tasks.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_tasks",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 omp_tasks boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_pause.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_pause",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 omp_pause boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_omp.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "std_omp",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 std_omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_batches.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "std_batches",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 std_batches boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_detached.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "std_detached",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 std_detached boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.async.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "async",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 async boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.pthread_exit.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "pthread_exit",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 pthread_exit boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_in_worker.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "exit_in_worker",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 exit_in_worker boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "exit_busy",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 exit_busy boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy_nofin.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "exit_busy_nofin",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 exit_busy_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.tbb.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "tbb",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 tbb boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.par.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "par",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 par boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "late_use",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 late_use boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use_nofin.header.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "late_use_nofin",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-clang-22 late_use_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_seq.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_seq",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 omp_seq boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_nested.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_nested",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 omp_nested boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_tasks.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_tasks",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 omp_tasks boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_pause.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_pause",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 omp_pause boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_omp.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "std_omp",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 std_omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_batches.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "std_batches",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 std_batches boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_detached.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "std_detached",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 std_detached boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.async.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "async",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 async boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.pthread_exit.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "pthread_exit",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 pthread_exit boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_in_worker.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "exit_in_worker",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 exit_in_worker boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "exit_busy",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 exit_busy boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy_nofin.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "exit_busy_nofin",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 exit_busy_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.tbb.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "tbb",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 tbb boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.par.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "par",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 par boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "late_use",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 late_use boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use_nofin.header.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "late_use_nofin",
+    "form": "header",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-header-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/header-icx-2026.2 late_use_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_seq.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_seq",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 omp_seq boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_nested.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_nested",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 omp_nested boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_tasks.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_tasks",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 omp_tasks boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_pause.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "omp_pause",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 omp_pause boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_omp.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "std_omp",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 std_omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_batches.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "std_batches",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 std_batches boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_detached.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "std_detached",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 std_detached boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.async.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "async",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 async boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.pthread_exit.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "pthread_exit",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 pthread_exit boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_in_worker.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "exit_in_worker",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 exit_in_worker boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "exit_busy",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 exit_busy boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy_nofin.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "exit_busy_nofin",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 exit_busy_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.tbb.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "tbb",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 tbb boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.par.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "par",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 par boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "late_use",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 late_use boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use_nofin.shared.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "late_use_nofin",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-gcc-15 late_use_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_seq.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_seq",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 omp_seq boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_nested.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_nested",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 omp_nested boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_tasks.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_tasks",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 omp_tasks boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_pause.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "omp_pause",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 omp_pause boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_omp.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "std_omp",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 std_omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_batches.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "std_batches",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 std_batches boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_detached.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "std_detached",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 std_detached boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.async.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "async",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 async boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.pthread_exit.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "pthread_exit",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 pthread_exit boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_in_worker.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "exit_in_worker",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 exit_in_worker boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "exit_busy",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 exit_busy boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy_nofin.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "exit_busy_nofin",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 exit_busy_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.tbb.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "tbb",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 tbb boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.par.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "par",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 par boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "late_use",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 late_use boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use_nofin.shared.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "late_use_nofin",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-clang-22 late_use_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_seq.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_seq",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 omp_seq boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_nested.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_nested",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 omp_nested boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_tasks.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_tasks",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 omp_tasks boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.omp_pause.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "omp_pause",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 omp_pause boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_omp.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "std_omp",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 std_omp boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_batches.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "std_batches",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 std_batches boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.std_detached.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "std_detached",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 std_detached boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.async.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "async",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 async boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.pthread_exit.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "pthread_exit",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 pthread_exit boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_in_worker.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "exit_in_worker",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 exit_in_worker boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "exit_busy",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 exit_busy boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.exit_busy_nofin.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "exit_busy_nofin",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 exit_busy_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.tbb.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "tbb",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 tbb boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.par.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "par",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 par boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "late_use",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 late_use boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.late_use_nofin.shared.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "late_use_nofin",
+    "form": "shared",
+    "kind": "e5"
+   },
+   "needs": [
+    "prog-shared-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/shared-icx-2026.2 late_use_nofin boundary",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.batch.n=1.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "threads": "1",
+    "form": "header",
+    "kind": "batch",
+    "scen": "batch"
+   },
+   "needs": [
+    "batch-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/batch-gcc-15 1000 1",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.batch.n=4.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "threads": "4",
+    "form": "header",
+    "kind": "batch",
+    "scen": "batch"
+   },
+   "needs": [
+    "batch-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/batch-gcc-15 1000 4",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.batch.n=1.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "threads": "1",
+    "form": "header",
+    "kind": "batch",
+    "scen": "batch"
+   },
+   "needs": [
+    "batch-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/batch-clang-22 1000 1",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.batch.n=4.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "threads": "4",
+    "form": "header",
+    "kind": "batch",
+    "scen": "batch"
+   },
+   "needs": [
+    "batch-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/batch-clang-22 1000 4",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.batch.n=1.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "threads": "1",
+    "form": "header",
+    "kind": "batch",
+    "scen": "batch"
+   },
+   "needs": [
+    "batch-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/batch-icx-2026.2 1000 1",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t3.batch.n=4.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "threads": "4",
+    "form": "header",
+    "kind": "batch",
+    "scen": "batch"
+   },
+   "needs": [
+    "batch-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t3/bin/batch-icx-2026.2 1000 4",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  }
+ ]
+}

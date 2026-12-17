@@ -1,0 +1,93 @@
+{
+ "run_id": "qwen-T5-hint-1",
+ "task": "T5",
+ "condition": "hint",
+ "config": "qwen",
+ "rep": 1,
+ "order": 13,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 3600,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "43631a2da1ff07901bafa361512e5120ef497d11",
+ "start": "2026-12-08T00:50:10Z",
+ "end": "2026-12-08T01:16:23Z",
+ "wall_s": 1573.5,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nDone. The fix is in `include/memo/memo.hpp` (plus a README update to match); `record.hpp` and `support/` are untouched.\n\n## Root causes\n\nThe old header kept the per-thread record in `Holder::data`, a storage whose kind and definition depended on `_OPENMP`:\n\n1. **Intel compiler** \u2014 with OpenMP, the storage was `#pragma omp threadprivate`. The OpenMP spec only initializes the *master* thread's copy normally; copies in all other threads are merely zero-initialized. `libiomp5` honors this, so the record's constructor never ran in workers (`magic` stayed 0 \u2192 every use reported as unconstructed). GCC/Clang \"worked\" only because `libgomp`/`libomp` happen to copy the master's value into workers \u2014 behavior that depends on the OpenMP implementation, not the language.\n2. **Multiple source files** \u2014 `Record Holder::data;` at namespace scope in the header is a *definition*, so each including TU produced one \u2192 multiple-definition link errors (reproduced locally against the old header).\n3. **Mixed ",
+ "num_turns": 28,
+ "duration_ms": 1559885,
+ "duration_api_ms": 1555636,
+ "tokens": {
+  "input": 621214,
+  "output": 22569,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 643783
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 21151,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 621214,
+   "output": 22569,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 3.6702950000000003
+  }
+ },
+ "cost_usd": 3.6702950000000003,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 15,
+  "Read": 8,
+  "Write": 2,
+  "Edit": 2
+ },
+ "api_errors": [],
+ "files_added": [],
+ "files_changed": [
+  "README.md",
+  "include/memo/memo.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

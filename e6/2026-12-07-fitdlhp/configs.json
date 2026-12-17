@@ -1,0 +1,592 @@
+{
+ "experiment": "e6",
+ "artifacts": [
+  {
+   "name": "b-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e6/lib/libb-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared /study/libs/e6/b.cpp -o /build/e6/lib/libb-gcc-15.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "b-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e6/lib/libb-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared /study/libs/e6/b.cpp -o /build/e6/lib/libb-clang-22.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "b-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e6/lib/libb-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared /study/libs/e6/b.cpp -o /build/e6/lib/libb-icx-2026.2.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-single-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e6/lib/liba-single-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo single | tr a-z A-Z) /study/libs/e6/a.cpp /build/e6/lib/libb-gcc-15.so -Wl,-rpath,/build/e6/lib -o /build/e6/lib/liba-single-gcc-15.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-adapter-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e6/lib/liba-adapter-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo adapter | tr a-z A-Z) /study/libs/e6/a.cpp /build/e6/lib/libb-gcc-15.so -Wl,-rpath,/build/e6/lib -o /build/e6/lib/liba-adapter-gcc-15.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-single-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e6/lib/liba-single-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo single | tr a-z A-Z) /study/libs/e6/a.cpp /build/e6/lib/libb-clang-22.so -Wl,-rpath,/build/e6/lib -o /build/e6/lib/liba-single-clang-22.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-adapter-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e6/lib/liba-adapter-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo adapter | tr a-z A-Z) /study/libs/e6/a.cpp /build/e6/lib/libb-clang-22.so -Wl,-rpath,/build/e6/lib -o /build/e6/lib/liba-adapter-clang-22.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-single-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e6/lib/liba-single-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo single | tr a-z A-Z) /study/libs/e6/a.cpp /build/e6/lib/libb-icx-2026.2.so -Wl,-rpath,/build/e6/lib -o /build/e6/lib/liba-single-icx-2026.2.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-adapter-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e6/lib/liba-adapter-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_A_$(echo adapter | tr a-z A-Z) /study/libs/e6/a.cpp /build/e6/lib/libb-icx-2026.2.so -Wl,-rpath,/build/e6/lib -o /build/e6/lib/liba-adapter-icx-2026.2.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-single-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 3,
+   "out": "/build/e6/bin/single-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/e6/lib/liba-single-gcc-15.so /build/e6/lib/libb-gcc-15.so -Wl,-rpath,/build/e6/lib -o /build/e6/bin/single-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-adapter-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 3,
+   "out": "/build/e6/bin/adapter-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/e6/lib/liba-adapter-gcc-15.so /build/e6/lib/libb-gcc-15.so -Wl,-rpath,/build/e6/lib -o /build/e6/bin/adapter-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-single-clang-22",
+   "toolchain": "clang-22",
+   "stage": 3,
+   "out": "/build/e6/bin/single-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/e6/lib/liba-single-clang-22.so /build/e6/lib/libb-clang-22.so -Wl,-rpath,/build/e6/lib -o /build/e6/bin/single-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-adapter-clang-22",
+   "toolchain": "clang-22",
+   "stage": 3,
+   "out": "/build/e6/bin/adapter-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/e6/lib/liba-adapter-clang-22.so /build/e6/lib/libb-clang-22.so -Wl,-rpath,/build/e6/lib -o /build/e6/bin/adapter-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-single-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 3,
+   "out": "/build/e6/bin/single-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/e6/lib/liba-single-icx-2026.2.so /build/e6/lib/libb-icx-2026.2.so -Wl,-rpath,/build/e6/lib -o /build/e6/bin/single-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-adapter-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 3,
+   "out": "/build/e6/bin/adapter-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/e6/lib/liba-adapter-icx-2026.2.so /build/e6/lib/libb-icx-2026.2.so -Wl,-rpath,/build/e6/lib -o /build/e6/bin/adapter-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "e6.single.omp.a_only.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "single",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-single-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-gcc-15 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.omp.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "single",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-single-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-gcc-15 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.std_thread.a_only.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "single",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-single-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-gcc-15 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.std_thread.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "single",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-single-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-gcc-15 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.omp.a_only.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "adapter",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-adapter-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-gcc-15 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.omp.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "adapter",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-adapter-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-gcc-15 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.std_thread.a_only.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "adapter",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-adapter-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-gcc-15 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.std_thread.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "variant": "adapter",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-adapter-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-gcc-15 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.omp.a_only.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "single",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-single-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-clang-22 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.omp.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "single",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-single-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-clang-22 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.std_thread.a_only.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "single",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-single-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-clang-22 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.std_thread.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "single",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-single-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-clang-22 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.omp.a_only.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "adapter",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-adapter-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-clang-22 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.omp.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "adapter",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-adapter-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-clang-22 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.std_thread.a_only.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "adapter",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-adapter-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-clang-22 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.std_thread.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "variant": "adapter",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-adapter-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-clang-22 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.omp.a_only.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "single",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-single-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-icx-2026.2 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.omp.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "single",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-single-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-icx-2026.2 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.std_thread.a_only.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "single",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-single-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-icx-2026.2 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.single.std_thread.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "single",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-single-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/single-icx-2026.2 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.omp.a_only.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "adapter",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-adapter-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-icx-2026.2 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.omp.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "adapter",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-adapter-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-icx-2026.2 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.std_thread.a_only.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "adapter",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-adapter-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-icx-2026.2 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "e6.adapter.std_thread.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "variant": "adapter",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-adapter-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e6/bin/adapter-icx-2026.2 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  }
+ ]
+}

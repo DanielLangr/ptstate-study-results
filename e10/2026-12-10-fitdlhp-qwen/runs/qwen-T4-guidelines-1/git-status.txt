@@ -1,0 +1,9 @@
+ M alib/a.cpp
+?? build-asan/
+?? build/
+?? tests/alib_config.hpp
+?? tests/direct_blib.cpp
+?? tests/dlclose.cpp
+?? tests/pool.cpp
+?? tests/scenarios_alib.cpp
+?? tests/std_threads.cpp

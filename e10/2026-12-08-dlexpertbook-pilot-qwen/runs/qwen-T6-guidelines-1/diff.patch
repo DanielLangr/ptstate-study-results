@@ -1,0 +1,25 @@
+Binary file build/smoke added (64536 bytes)
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -29,7 +29,9 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // A copy, not a reference into the thread-local cache: the task can be suspended at the taskwait below and
++  // the thread can run other tasks meanwhile, which overwrite the cache of this thread.
++  const long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+ #pragma omp task
+     {
+@@ -52,6 +54,10 @@
+ // program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+ // the partial sum of this thread or task.
+ inline long unit(long first, long count) {
++  // The partial sum belongs to this thread or task, not to the OS thread: a worker or pool thread can have
++  // run other threads or tasks before this one. Start it from zero at every call, which begins such a
++  // thread or task.
++  partial = 0;
+   for (long k = 0; k < count; ++k) accumulate(first + k);
+   return partial;
+ }

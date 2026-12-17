@@ -1,0 +1,63 @@
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (116832 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,42 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++// The mechanism does not depend on how the program is compiled (no threadprivate, no _OPENMP): every
++// source file, with or without OpenMP, and every compiler uses the same inline variables, so there is one
++// record per thread for the whole program.
++//
++// The slot is trivial and constant-initialized: it needs no initialization code and stays usable while
++// thread_local objects of the thread are destroyed.
++struct Slot {
++  Record* record;
++};
++inline thread_local Slot slot = {nullptr};
++
++// Deletes the record when the thread exits. This only releases memory early; threads of a runtime may
++// never end, and nothing depends on it.
++struct Owner {
++  ~Owner() {
++    delete slot.record;
++    slot.record = nullptr;
++  }
+ };
+ 
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++inline Record& own_record() {
++  if (slot.record == nullptr) {
++    thread_local Owner owner;  // registered once per thread, at the first use
++    (void)owner;
++    slot.record = new Record;
++  }
++  return *slot.record;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::own_record(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::own_record()); }
+ 
+ }  // namespace memo
+ 

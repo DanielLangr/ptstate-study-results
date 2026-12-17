@@ -1,0 +1,93 @@
+{
+ "run_id": "sonnet-T4-hint-1",
+ "task": "T4",
+ "condition": "hint",
+ "config": "sonnet",
+ "rep": 1,
+ "order": 4,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:10:59Z",
+ "end": "2026-12-07T23:11:30Z",
+ "wall_s": 31.2,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I rewrote `alib/a.cpp` so it works from threads of any origin. `make test` passes with 0 wrong results and 0 bad uses. With `BLIB_DIAG=1`, blib reports 1 table built and released, and 8 arrays built and released. I did not write or run a `std::thread` test, so that path is untested. I also could only build with GCC, so Clang and the Intel compiler are unchecked.\n\nThe old code used `omp single` and blib's per-thread array. That is why `std::thread` programs crashed and the OpenMP runs built more than one table.\n\n- **No OpenMP in alib:** the `omp single` constructs are gone.\n- **Table:** a mutex-protected count of threads currently using alib. The first thread to call `a_init_thread()` builds the table, and the last `a_finalize_thread()` releases it. That keeps it to one table at a time, never built while another exists.\n- **Arrays:** each thread gets its own array from `b_temp_alloc()` and computes with `b_compute_with()`, so no two threads share an array. A per-thread nesting depth let",
+ "num_turns": 4,
+ "duration_ms": 27116,
+ "duration_api_ms": 26487,
+ "tokens": {
+  "input": 8,
+  "output": 3217,
+  "cache_creation": 11375,
+  "cache_read": 71309,
+  "total": 85909
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 1339,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 3217,
+   "cache_creation": 11375,
+   "cache_read": 71309,
+   "cost_usd": 0.06775439999999999
+  }
+ },
+ "cost_usd": 0.06775439999999999,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 3
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/liba.so",
+  "build/libb.so",
+  "build/libdiag.so",
+  "build/smoke"
+ ],
+ "files_changed": [
+  "alib/a.cpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

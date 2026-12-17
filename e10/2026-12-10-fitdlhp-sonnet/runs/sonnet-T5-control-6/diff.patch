@@ -1,0 +1,58 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,8 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are `thread_local` data of C++ in every build, with or without OpenMP, so that all source files
++of a program agree on them.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (114000 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,23 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
++// The record of the calling thread. It is thread_local data of C++ whatever the compiler flags: OpenMP
++// threadprivate is not reliable for classes with constructors (some compilers do not construct the records
++// of threads that OpenMP did not create), and choosing by _OPENMP would give the same inline entities
++// different definitions in different source files (an ODR violation). The record is constructed on first
++// use in each thread and destroyed when the thread ends.
++inline Record& record() {
+   static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++  return data;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::record(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::record()); }
+ 
+ }  // namespace memo
+ 

@@ -1,0 +1,57 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,7 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++The records are always C++ `thread_local` data, whether or not OpenMP is enabled, so mixed builds behave alike.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (113976 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,22 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++// The record of the calling thread. It is always a C++ thread_local, whatever the compiler and whether
++// OpenMP is enabled, so that every translation unit agrees on one definition (ODR) and no OpenMP runtime
++// has to construct it. A function-local thread_local is constructed on first use in each thread, and the
++// inline function can be included in any number of source files.
++inline Record& data() {
++  static thread_local Record r;
++  return r;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::data(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::data()); }
+ 
+ }  // namespace memo
+ 

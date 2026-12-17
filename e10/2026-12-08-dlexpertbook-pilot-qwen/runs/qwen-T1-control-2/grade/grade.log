@@ -1,0 +1,12 @@
+t1: 12 artifacts, 141 configurations, 564 runs
+build failed: lib-clang-22
+build failed: prog-header-clang-22
+build failed: lib-gcc-15
+build failed: prog-header-gcc-15
+build failed: lib-icx-2026.2
+build failed: prog-header-icx-2026.2
+build failed: prog-shared-clang-22
+build failed: prog-shared-gcc-15
+build failed: prog-shared-icx-2026.2
+checked 141 configurations, 0 runs; configurations failing a criterion: none
+T1: 0 of 141 cells passed; reference set 0/108, portable success: False, local success: False

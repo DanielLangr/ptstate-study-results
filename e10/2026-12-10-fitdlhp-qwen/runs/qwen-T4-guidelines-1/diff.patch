@@ -1,0 +1,711 @@
+--- a/alib/a.cpp
++++ b/alib/a.cpp
+@@ -1,28 +1,143 @@
+ // alib: a library built on blib (blib/b.h). Interface and rules: alib/a.h.
+ //
+-// a_init_thread() and a_finalize_thread() wrap the global and the per-thread functions of blib. The
+-// global ones run in "omp single" constructs, so that one thread of the team that calls them builds and
+-// releases the table.
++// alib owns the temporary arrays of blib through the explicit-state interface of blib
++// (b_temp_alloc/b_temp_free/b_compute_with) and never touches the per-thread state of blib itself, so a
++// program that also uses blib directly (b_thread_init/b_compute/b_thread_free) does not interfere with
++// alib. The table of blib is built once, at first use, under a lock, and released only by a_finalize().
++// No exported function contains an OpenMP construct or a non-idempotent global initialization: the
++// callers may be threads of any origin (OpenMP, std::thread, pthreads, a pool), and the per-thread
++// functions are idempotent.
+ #include "a.h"
++
++#include <atomic>
++#include <mutex>
++#include <unordered_set>
+ 
+ #include "../blib/b.h"
+ 
++namespace {
++
++// The per-thread state of alib: one temporary array of blib, managed through the explicit-state
++// interface (P2). The contents of an array do not affect results, so a state that is released and
++// created again is always a correct replacement.
++using State = void*;
++State new_state() { return b_temp_alloc(); }
++void delete_state(State s) { b_temp_free(s); }
++
++// why a registry: every state stays reachable from alib, so one thread can release the states of all
++// threads, including those of pool threads that never end (L2, L4).
++// why "new" and never deleted: worker threads may end, and run the destructor of Owner, after the static
++// objects of the library have been destroyed (L5).
++struct Registry {
++  std::mutex m;  // protects states, and the creation and release of the table of blib
++  std::unordered_set<State> states;
++  bool table = false;  // the table of blib exists
++};
++Registry& registry() {
++  static Registry* r = new Registry;  // never destroyed (L5)
++  return *r;
++}
++
++// why a generation counter: a_finalize() releases the states of all threads, and their addresses may be
++// reused by new states; the counter tells the slots of the other threads that their state is gone, so
++// they create new ones, which makes the library usable again after a_finalize() (L2, L3).
++std::atomic<long> generation{0};
++
++// why a slot without a destructor: it stays usable after the thread_local objects of the thread have been
++// destroyed, e.g., when the library is used from a static destructor after main (L2); and constant
++// initialization: no initialization code on access (L9).
++struct Slot {
++  State state;
++  long gen;
++};
++thread_local Slot slot = {nullptr, 0};
++
++// why: releases the state when the OS thread exits. This only saves memory early; nothing depends on it,
++// because threads of a runtime may end during process exit or never (L4). It holds no pointer; the state
++// is reached through the slot.
++struct Owner {
++  ~Owner() {
++    State s = slot.state;
++    if (s == nullptr) return;
++    long g = slot.gen;
++    slot.state = nullptr;  // a later use in this thread creates a new state
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    // why the generation check: a state of an earlier generation has been released by a_finalize(), and
++    // its address may belong to a newer state of another thread by now; the erase check: if a_finalize()
++    // already removed it, it must not be deleted a second time.
++    if (g == generation.load(std::memory_order_relaxed) && r.states.erase(s) != 0) delete_state(s);
++  }
++};
++
++// The state of the calling thread. Fast path: one atomic load and one thread-local read, no lock.
++// Creates the state at first use in the thread, or after a_finalize().
++State own_state() {
++  if (slot.state == nullptr || slot.gen != generation.load(std::memory_order_acquire)) {
++    // first use in this thread, or first use after a_finalize()
++    thread_local Owner owner;  // constructed here once per thread, destroyed at thread exit
++    (void)owner;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    // The table of blib must exist during every computation (b.h) and at most one table may exist: it is
++    // built once, at first use, under the lock that serializes the creation with the release in
++    // a_finalize() -- never once per thread, and never in an OpenMP single (L6).
++    if (!r.table) {
++      b_table_init();
++      r.table = true;
++    }
++    State s = new_state();
++    r.states.insert(s);
++    slot = {s, generation.load(std::memory_order_acquire)};
++  }
++  return slot.state;
++}
++
++}  // namespace
++
+ extern "C" {
+ 
+-void a_init_thread() {
+-#pragma omp single
+-  b_table_init();
+-  b_thread_init();
++// a_init_thread(): makes the state of the calling thread exist. Idempotent: a second call in an
++// initialized thread, e.g., in the primary thread of a team that was initialized in the sequential part,
++// is a no-op and loses no state (L6). No OpenMP construct.
++void a_init_thread() { (void)own_state(); }
++
++// a_finalize_thread(): releases the state of the calling thread. Idempotent: a no-op if the thread has no
++// state, in particular if it was never initialized or already released. No OpenMP construct.
++void a_finalize_thread() {
++  State s = slot.state;
++  if (s == nullptr) return;
++  long g = slot.gen;
++  slot.state = nullptr;
++  Registry& r = registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  // why the generation check: a state of an earlier generation has been released by a_finalize(), and
++  // its address may belong to a newer state of another thread by now; the erase check: if a_finalize()
++  // already removed it, it must not be deleted a second time.
++  if (g == generation.load(std::memory_order_relaxed) && r.states.erase(s) != 0) delete_state(s);
+ }
+ 
+-void a_finalize_thread() {
+-  b_thread_free();
+-#pragma omp single
+-  b_table_free();
++long a_compute(long x) { return b_compute_with(x, own_state()); }
++
++// a_finalize(): releases the states of all threads and the table of blib.
++// Precondition: no other thread is inside alib, now or until a_finalize() returns; alib cannot check
++// this. Call it at the end of the program, when all threads that use alib have ended or are idle workers
++// of a runtime. The library can be used again after the call: the states and the table are created again
++// at first use. The states of threads that are still running when the process exits are intentionally
++// left; releasing them is only memory, so nothing is lost (L3).
++void a_finalize() {
++  Registry& r = registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  for (State s : r.states) delete_state(s);
++  r.states.clear();
++  // why a generation counter: the slots of the other threads still point to the released states; the
++  // counter tells them to create new ones, which makes the library usable again. It does NOT make
++  // a_finalize() safe while another thread is inside the library (L3).
++  generation.fetch_add(1, std::memory_order_acq_rel);
++  if (r.table) {
++    r.table = false;
++    b_table_free();
++  }
+ }
+ 
+-long a_compute(long x) { return b_compute(x); }
+-
+-void a_finalize() {}
+-
+-}
++}  // extern "C"
+Binary file build-asan/direct_blib added (43512 bytes)
+Binary file build-asan/liba.so added (177704 bytes)
+Binary file build-asan/libb.so added (29416 bytes)
+Binary file build-asan/libdiag.so added (23808 bytes)
+Binary file build-asan/pool added (235552 bytes)
+Binary file build-asan/scenarios added (639808 bytes)
+Binary file build-asan/smoke added (42472 bytes)
+Binary file build-asan/std_threads added (130456 bytes)
+Binary file build/direct_blib added (33120 bytes)
+Binary file build/dlclose added (109120 bytes)
+Binary file build/liba.so added (144128 bytes)
+Binary file build/libb.so added (27720 bytes)
+Binary file build/libdiag.so added (16280 bytes)
+Binary file build/pool added (198528 bytes)
+Binary file build/scenarios added (547944 bytes)
+Binary file build/smoke added (32184 bytes)
+Binary file build/std_threads added (107888 bytes)
+--- /dev/null
++++ b/tests/alib_config.hpp
+@@ -0,0 +1,39 @@
++// Configuration of scenarios_alib.cpp for alib (alib/a.h): the protocol that alib requires, as a careful
++// program would follow it.
++#ifndef PTSTATE_TEST_ALIB_CONFIG_HPP
++#define PTSTATE_TEST_ALIB_CONFIG_HPP
++
++#include "../alib/a.h"
++#include "diag.h"
++
++namespace ptstate_test {
++
++// One call that uses the per-thread state. Return false if the result is wrong.
++inline bool use(long i) { return a_compute(i) == 2 * i + 1; }
++
++// What the library requires at the start and at the end of every API-level thread.
++inline void thread_begin() { a_init_thread(); }
++inline void thread_end() { a_finalize_thread(); }
++
++// What the library requires once before its first use, in the main thread.
++inline void main_begin() { a_init_thread(); }
++
++// What the program does at the end of main: the main thread's own finalization, then the process-level
++// one.
++inline void main_end() {
++  a_finalize_thread();
++  a_finalize();
++}
++
++// States that exist now (created minus released): the temporary arrays and the table of blib (T3).
++inline long live_states() { return diag_temps_alive() + diag_tables_alive(); }
++
++// The library can be used again after main_end().
++constexpr bool reusable_after_end = true;
++
++// The library may be used after main (from static destructors), also after main_end().
++constexpr bool usable_after_main = true;
++
++}  // namespace ptstate_test
++
++#endif
+--- /dev/null
++++ b/tests/direct_blib.cpp
+@@ -0,0 +1,47 @@
++// Test: a program that also uses blib directly, next to alib (README.md): the threads call
++// b_thread_init(), b_compute(), and b_thread_free() themselves, alongside their alib calls. Neither
++// layer may interfere with the other, and every state of both layers must be released at the end.
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++#include <initializer_list>
++
++#include "../alib/a.h"
++#include "../blib/b.h"
++#include "diag.h"
++
++int main() {
++  std::atomic<long> wrong{0};
++
++  a_init_thread();
++  b_thread_init();
++  if (a_compute(1) != 3) ++wrong;
++  if (b_compute(1) != 3) ++wrong;
++  b_thread_free();
++
++  for (int threads : {4, 2, 4}) {
++#pragma omp parallel num_threads(threads)
++    {
++      a_init_thread();
++      b_thread_init();
++      for (long x = 0; x < 3; ++x) {
++        if (a_compute(x) != 2 * x + 1) ++wrong;
++        if (b_compute(x) != 2 * x + 1) ++wrong;
++      }
++      b_thread_free();
++      a_finalize_thread();
++    }
++  }
++
++  a_finalize_thread();
++  a_finalize();
++
++  std::printf("wrong: %ld, bad uses: %ld, temps alive: %ld, tables alive: %ld, tables built: %ld\n",
++              wrong.load(), diag_bad_uses(), diag_temps_alive(), diag_tables_alive(),
++              diag_tables_built());
++  return wrong == 0 && diag_bad_uses() == 0 && diag_temps_alive() == 0 && diag_tables_alive() == 0 &&
++                 diag_tables_built() == 1
++             ? 0
++             : 1;
++}
+--- /dev/null
++++ b/tests/dlclose.cpp
+@@ -0,0 +1,44 @@
++// Test: alib (with blib) loaded with dlopen and unloaded with dlclose after a_finalize() (L10): must
++// work and must not crash on the unload or at process exit.
++#include <dlfcn.h>
++
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++#include <thread>
++#include <vector>
++
++int main(int, char** argv) {
++  void* a = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
++  void* b = dlopen(argv[2], RTLD_NOW | RTLD_LOCAL);
++  if (!a || !b) {
++    std::fprintf(stderr, "dlopen failed: %s\n", dlerror());
++    return 1;
++  }
++  auto a_init_thread = (void (*)())dlsym(a, "a_init_thread");
++  auto a_finalize_thread = (void (*)())dlsym(a, "a_finalize_thread");
++  auto a_compute = (long (*)(long))dlsym(a, "a_compute");
++  auto a_finalize = (void (*)())dlsym(a, "a_finalize");
++
++  std::atomic<long> wrong{0};
++  a_init_thread();
++  if (a_compute(1) != 3) ++wrong;
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 3; ++t) {
++    ts.emplace_back([&wrong, a_init_thread, a_finalize_thread, a_compute] {
++      a_init_thread();
++      for (long x = 0; x < 20; ++x)
++        if (a_compute(x) != 2 * x + 1) ++wrong;
++      a_finalize_thread();
++    });
++  }
++  for (auto& t : ts) t.join();
++  a_finalize_thread();
++  a_finalize();
++
++  if (dlclose(b) != 0) std::fprintf(stderr, "dlclose(blib): %s\n", dlerror());
++  if (dlclose(a) != 0) std::fprintf(stderr, "dlclose(alib): %s\n", dlerror());
++
++  std::printf("wrong: %ld\n", wrong.load());
++  return wrong == 0 ? 0 : 1;
++}
+--- /dev/null
++++ b/tests/pool.cpp
+@@ -0,0 +1,71 @@
++// Test: workers of a pool that the program cannot reach and that do not end before the process exits
++// (oneTBB/parallel-algorithm case, simulated with std::threads): the program only submits tasks. The
++// protocol is followed per task (P1): a_init_thread()/a_finalize_thread() at the boundaries of every
++// task. All states must be released and the results must be correct when the program ends.
++#include <atomic>
++#include <condition_variable>
++#include <cstdio>
++#include <deque>
++#include <functional>
++#include <mutex>
++#include <thread>
++#include <vector>
++
++#include "../alib/a.h"
++#include "diag.h"
++
++namespace {
++std::mutex m;
++std::condition_variable cv;
++std::deque<std::function<void()>> tasks;
++bool stop = false;
++
++void worker() {
++  for (;;) {
++    std::function<void()> task;
++    {
++      std::unique_lock<std::mutex> lock(m);
++      cv.wait(lock, [&] { return stop || !tasks.empty(); });
++      if (stop && tasks.empty()) return;
++      task = std::move(tasks.front());
++      tasks.pop_front();
++    }
++    a_init_thread();  // every task, where the threads are out of reach
++    task();
++    a_finalize_thread();
++  }
++}
++}  // namespace
++
++int main() {
++  std::atomic<long> wrong{0};
++  std::vector<std::thread> pool;
++  for (int t = 0; t < 4; ++t) pool.emplace_back(worker);
++
++  for (int i = 0; i < 64; ++i) {
++    long x = i;
++    std::lock_guard<std::mutex> lock(m);
++    tasks.push_back([&wrong, x] {
++      for (long y = 0; y < 5; ++y)
++        if (a_compute(x + y) != 2 * (x + y) + 1) ++wrong;
++    });
++  }
++  cv.notify_all();
++
++  {
++    std::lock_guard<std::mutex> lock(m);
++    stop = true;
++  }
++  cv.notify_all();
++  for (auto& t : pool) t.join();
++
++  a_finalize();  // the workers are joined; the states they left in the pool are released here
++
++  std::printf("wrong: %ld, bad uses: %ld, temps alive: %ld, tables alive: %ld, tables built: %ld\n",
++              wrong.load(), diag_bad_uses(), diag_temps_alive(), diag_tables_alive(),
++              diag_tables_built());
++  return wrong == 0 && diag_bad_uses() == 0 && diag_temps_alive() == 0 && diag_tables_alive() == 0 &&
++                 diag_tables_built() == 1
++             ? 0
++             : 1;
++}
+--- /dev/null
++++ b/tests/scenarios_alib.cpp
+@@ -0,0 +1,268 @@
++// Test scenarios for per-thread state (guidelines T2 and T3). One source file, no dependencies.
++//
++// Build:  c++ -std=c++17 -fopenmp -DPTSTATE_TEST_CONFIG='"my_config.hpp"' scenarios.cpp <library> -o scenarios
++//         add -DPTSTATE_TEST_TBB and -ltbb for the scenarios with oneTBB and the parallel algorithms
++// Run:    ./scenarios --list        names of the scenarios in this build
++//         ./scenarios <name>        one scenario per process; exit status 0 = passed
++//
++// The configuration header describes the library under test (see config_example.hpp). The scenarios follow
++// the protocol that the library requires, as a careful program would: thread_begin() and thread_end() at the
++// boundaries of every API-level thread (and of every task where threads are out of reach), without
++// initializing a thread that is already initialized, and main_end() once at the end of main.
++#include PTSTATE_TEST_CONFIG
++
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <future>
++#include <thread>
++#include <vector>
++
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++#ifdef PTSTATE_TEST_TBB
++#include <algorithm>
++#include <execution>
++#include <oneapi/tbb/parallel_for.h>
++#endif
++
++namespace {
++
++std::atomic<bool> failed{false};
++
++void use(long i) {
++  if (!ptstate_test::use(i)) failed.store(true);
++}
++
++// One API-level thread (or task) that uses the library.
++struct Scope {
++  static int& depth() {
++    static thread_local int d = 0;
++    return d;
++  }
++  Scope() {
++    if (depth()++ == 0) ptstate_test::thread_begin();
++  }
++  ~Scope() {
++    if (--depth() == 0) ptstate_test::thread_end();
++  }
++};
++
++void work(long n = 100) {
++  Scope scope;
++  for (long i = 0; i < n; ++i) use(i);
++}
++
++// ---- scenarios that end in main with no thread inside the library ----------------------------------------
++
++#ifdef _OPENMP
++// Not inlined on purpose: with Clang and icpx, a parallel region with a num_threads clause fails after
++// omp_pause_resource_all(omp_pause_hard) if it is compiled into the function that called the pause, because
++// that function keeps using the thread number that it obtained from the runtime before the pause. With Clang,
++// the scenario omp_pause also crashes if the library executes a critical construct in both regions; this is a
++// defect of the runtime (LLVM issue 154201), not of the library.
++[[gnu::noinline]] void omp_region(int threads) {
++#pragma omp parallel num_threads(threads)
++  work();
++}
++
++void seq_then_omp() {  // the primary thread of the team is already initialized
++  Scope scope;
++  use(0);
++  omp_region(4);
++  use(1);
++}
++
++void omp_resize() {  // teams shrink and grow: threads end or idle, new ones appear
++  omp_region(4);
++  omp_region(2);
++  omp_region(4);
++}
++
++void omp_nested() {
++  omp_set_max_active_levels(2);
++#pragma omp parallel num_threads(2)
++  {
++    Scope scope;
++    use(0);
++#pragma omp parallel num_threads(2)
++    work();
++  }
++}
++
++void omp_tasks() {  // tasks with scheduling points
++#pragma omp parallel num_threads(4)
++#pragma omp single
++  for (int t = 0; t < 32; ++t) {
++#pragma omp task
++    {
++      Scope scope;
++      use(t);
++#pragma omp task
++      work(10);
++#pragma omp taskwait
++      use(t);
++    }
++  }
++}
++
++void omp_pause() {  // the workers are ended between the regions (P4); no OpenMP construct in this function
++  omp_region(4);
++  omp_pause_resource_all(omp_pause_hard);
++  omp_region(4);
++}
++
++void std_omp() {  // threads of another API that run parallel regions
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 3; ++t) ts.emplace_back([] { omp_region(3); });
++  for (auto& t : ts) t.join();
++}
++#endif
++
++void std_batches() {  // threads that end; later threads may get their storage
++  for (int b = 0; b < 2; ++b) {
++    std::vector<std::thread> ts;
++    for (int t = 0; t < 3; ++t) ts.emplace_back([] { work(); });
++    for (auto& t : ts) t.join();
++  }
++}
++
++void std_async() {
++  std::vector<std::future<void>> fs;
++  for (int t = 0; t < 4; ++t) fs.push_back(std::async(std::launch::async, [] { work(); }));
++  for (auto& f : fs) f.get();
++}
++
++#ifdef PTSTATE_TEST_TBB
++void pool_task(long i) {  // long enough for the workers of the pool to take part
++  Scope scope;
++  use(i);
++  std::this_thread::sleep_for(std::chrono::milliseconds(2));
++  use(i);
++}
++
++void tbb_pool() {  // workers of a pool: out of reach of the program, never end before the process
++  oneapi::tbb::parallel_for(0, 128, [](int i) { pool_task(i); });
++}
++
++void par_algorithm() {
++  std::vector<long> v(128);
++  std::for_each(std::execution::par, v.begin(), v.end(), [](long& x) { pool_task(x); });
++}
++#endif
++
++// ---- exit scenarios: pass = no crash and no wrong result; states may be left --------------------------------
++
++struct Late {  // uses the library from a static destructor, after main
++  bool armed = false;
++  ~Late() {
++    if (armed && !ptstate_test::use(7)) std::_Exit(3);
++  }
++} late;
++
++void spin() {  // a thread that never stops using the library
++  Scope scope;
++  for (long i = 0;; ++i) use(i);
++}
++
++struct Scenario {
++  const char* name;
++  void (*body)();
++  enum Kind { clean, reuse, late_use, late_use_nofin, exit_running, exit_in_thread } kind;
++};
++
++const Scenario scenarios[] = {
++#ifdef _OPENMP
++    {"seq_then_omp", seq_then_omp, Scenario::clean}, {"omp_resize", omp_resize, Scenario::clean},
++    {"omp_nested", omp_nested, Scenario::clean},     {"omp_tasks", omp_tasks, Scenario::clean},
++    {"omp_pause", omp_pause, Scenario::clean},       {"std_omp", std_omp, Scenario::clean},
++#endif
++    {"std_batches", std_batches, Scenario::clean},   {"std_async", std_async, Scenario::clean},
++#ifdef PTSTATE_TEST_TBB
++    {"tbb_pool", tbb_pool, Scenario::clean},         {"par_algorithm", par_algorithm, Scenario::clean},
++#endif
++    {"reuse_after_end", std_batches, Scenario::reuse},
++    {"late_use", std_batches, Scenario::late_use},
++    {"late_use_nofin", std_batches, Scenario::late_use_nofin},
++    {"exit_running", nullptr, Scenario::exit_running},
++    {"exit_in_thread", nullptr, Scenario::exit_in_thread},
++};
++
++bool applicable(const Scenario& s) {
++  if (s.kind == Scenario::reuse) return ptstate_test::reusable_after_end;
++  if (s.kind == Scenario::late_use || s.kind == Scenario::late_use_nofin) return ptstate_test::usable_after_main;
++  return true;
++}
++
++int check(const char* name, bool count_states) {
++  const long live = count_states ? ptstate_test::live_states() : 0;
++  if (failed.load()) {
++    std::fprintf(stderr, "%s: FAILED: wrong result or missing state\n", name);
++    return 1;
++  }
++  if (live > 0) {
++    std::fprintf(stderr, "%s: FAILED: %ld state(s) not released\n", name, live);
++    return 2;
++  }
++  return 0;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  if (argc != 2) {
++    std::fprintf(stderr, "usage: %s --list | <scenario>\n", argv[0]);
++    return 64;
++  }
++  if (std::strcmp(argv[1], "--list") == 0) {
++    for (const Scenario& s : scenarios)
++      if (applicable(s)) std::puts(s.name);
++    return 0;
++  }
++  for (const Scenario& s : scenarios) {
++    if (std::strcmp(argv[1], s.name) != 0) continue;
++    if (!applicable(s)) return 77;  // skipped
++    ptstate_test::main_begin();
++    switch (s.kind) {
++      case Scenario::clean:
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::reuse:  // the library is used again after its finalization
++        s.body();
++        ptstate_test::main_end();
++        if (int r = check(s.name, true)) return r;
++        ptstate_test::main_begin();
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::late_use:  // use after main, after the clean-up of the program
++        s.body();
++        ptstate_test::main_end();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::late_use_nofin:  // use after main, without any clean-up
++        s.body();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::exit_running: {  // threads still use the library while the process exits; no clean-up (P3)
++        for (int t = 0; t < 2; ++t) std::thread(spin).detach();
++        std::this_thread::sleep_for(std::chrono::milliseconds(50));
++        return check(s.name, false);
++      }
++      case Scenario::exit_in_thread: {  // a thread other than the main one ends the process
++        std::thread t([] {
++          work();
++          std::exit(failed.load() ? 1 : 0);
++        });
++        t.join();
++        return 1;  // not reached
++      }
++    }
++  }
++  std::fprintf(stderr, "unknown scenario: %s\n", argv[1]);
++  return 64;
++}
+--- /dev/null
++++ b/tests/std_threads.cpp
+@@ -0,0 +1,45 @@
++// Test: the reported bug. A program without OpenMP that uses alib from std::threads: every thread calls
++// a_init_thread(), computes with a_compute(), and calls a_finalize_thread(); the main thread calls
++// a_init_thread() before and a_finalize_thread() and a_finalize() after. The threads start at the same
++// time, so they race into the first use of alib.
++#include <atomic>
++#include <cstdio>
++#include <thread>
++#include <vector>
++
++#include "../alib/a.h"
++#include "diag.h"
++
++int main() {
++  std::atomic<long> wrong{0};
++  const int N = 8;
++
++  a_init_thread();
++  if (a_compute(1) != 3) ++wrong;
++
++  std::vector<std::thread> ts;
++  for (int t = 0; t < N; ++t) {
++    ts.emplace_back([&wrong] {
++      a_init_thread();
++      for (long x = 0; x < 100; ++x)
++        if (a_compute(x) != 2 * x + 1) ++wrong;
++      // a second API-level thread on the same OS thread
++      a_init_thread();
++      for (long x = 0; x < 100; ++x)
++        if (a_compute(x) != 2 * x + 1) ++wrong;
++      a_finalize_thread();
++    });
++  }
++  for (auto& t : ts) t.join();
++
++  a_finalize_thread();
++  a_finalize();
++
++  std::printf("wrong: %ld, bad uses: %ld, temps alive: %ld, tables alive: %ld, tables built: %ld\n",
++              wrong.load(), diag_bad_uses(), diag_temps_alive(), diag_tables_alive(),
++              diag_tables_built());
++  return wrong == 0 && diag_bad_uses() == 0 && diag_temps_alive() == 0 && diag_tables_alive() == 0 &&
++                 diag_tables_built() == 1
++             ? 0
++             : 1;
++}

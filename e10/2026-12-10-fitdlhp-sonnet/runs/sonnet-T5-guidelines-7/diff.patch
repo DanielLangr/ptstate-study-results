@@ -1,0 +1,44 @@
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (114000 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,21 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++// The record of the calling thread, constructed at its first use and destroyed when the thread ends. It is a
++// C++ thread_local in every build (never OpenMP threadprivate), so that threads of any origin work and all
++// source files agree on one definition. The function is inline: one record per thread in the whole program.
++inline Record& record() {
++  thread_local Record data;
++  return data;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::record(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::record()); }
+ 
+ }  // namespace memo
+ 

@@ -1,0 +1,260 @@
+--- a/README.md
++++ b/README.md
+@@ -24,6 +24,11 @@
+   time.
+ - `State` holds the working buffers of a computation. Building it is expensive, and a state must not be used
+   by two threads at the same time. `compute()` uses the state of the calling thread.
++- A thread may call `compute()` without having called `thread_init()`: the state is then built on the
++  thread's first `compute()` and released when the thread ends, so programs that have no place for the
++  per-thread calls (thread pools, task-based libraries) only need `global_init()` and `global_fini()`.
++  `thread_init()` is idempotent: calling it again on a thread that has a state already, for example the
++  primary thread of an OpenMP region, does not build a second state.
+ 
+ Both types are defined in `include/tabkit/state.hpp`.
+ 
+Binary file build/dlopen_nothread added (109872 bytes)
+Binary file build/libtabkit.so added (37976 bytes)
+Binary file build/libtabkit_diag.so added (16288 bytes)
+Binary file build/no_thread added (152392 bytes)
+Binary file build/omp_reinit added (54144 bytes)
+Binary file build/smoke_header added (51992 bytes)
+Binary file build/smoke_shared added (33568 bytes)
+--- a/include/tabkit/tabkit.hpp
++++ b/include/tabkit/tabkit.hpp
+@@ -10,8 +10,28 @@
+ namespace tabkit {
+ 
+ namespace detail {
++
++// The global table.
+ inline std::atomic<Table*> table{nullptr};
+-inline thread_local State* scratch = nullptr;
++
++// The scratch state of the calling thread. It is built by thread_init() or, lazily, on the thread's
++// first compute(), and released by thread_fini() or, when the thread ends without one, by the
++// destructor of the storage below. Each thread owns its storage, so no synchronization is needed.
++struct Scratch {
++  State* s = nullptr;
++  Scratch() = default;
++  Scratch(const Scratch&) = delete;
++  Scratch& operator=(const Scratch&) = delete;
++  ~Scratch() { delete s; }
++};
++inline thread_local Scratch scratch;
++
++// Returns the scratch state of the calling thread, building it if it does not exist.
++inline State& state() {
++  if (scratch.s == nullptr) scratch.s = new State;
++  return *scratch.s;
++}
++
+ }  // namespace detail
+ 
+ // Builds the global table. Call once, in main, before any other function of the library.
+@@ -20,17 +40,27 @@
+ // Releases the global table. Call once, at the end of main.
+ inline void global_fini() { delete detail::table.exchange(nullptr); }
+ 
+-// Builds the scratch state of the calling thread. Every thread that calls compute() must call this first.
+-inline void thread_init() { detail::scratch = new State; }
++// Makes sure the scratch state of the calling thread exists, so that the thread may call compute().
++// A thread whose state exists already, for example the primary thread of an OpenMP region whose thread
++// is initialized already, is left alone: the call is safe to repeat, and it is not needed at all
++// because compute() builds the state lazily.
++inline void thread_init() { (void)detail::state(); }
+ 
+-// Releases the scratch state of the calling thread. Call when the thread no longer uses the library.
++// Releases the scratch state of the calling thread. Call when the thread no longer uses the library;
++// the call is safe when no state exists, and a later thread_init() or compute() builds a new state.
+ inline void thread_fini() {
+-  delete detail::scratch;
+-  detail::scratch = nullptr;
++  delete detail::scratch.s;
++  detail::scratch.s = nullptr;
+ }
+ 
+-// 2 * x + 1, computed with the scratch state of the calling thread and the global table.
+-inline long compute(long x) { return detail::compute_with(detail::scratch, detail::table, x); }
++// 2 * x + 1, computed with the scratch state of the calling thread and the global table. A thread that
++// has not called thread_init() gets its state built on the first call, so programs that do not know
++// about the per-thread calls work as long as they call global_init() and global_fini().
++inline long compute(long x) {
++  const Table* t = detail::table.load();
++  if (t == nullptr) return detail::compute_with(nullptr, nullptr, x);
++  return detail::compute_with(&detail::state(), t, x);
++}
+ 
+ }  // namespace tabkit
+ 
+--- /dev/null
++++ b/tests/dlopen_nothread.cpp
+@@ -0,0 +1,53 @@
++// A program without per-thread calls that uses the shared library loaded at run time: it calls
++// global_init() through the C interface, compute() from the main thread and from worker threads, and
++// global_fini() before dlclose. Usage: dlopen_nothread <path-to-libtabkit.so>
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++#include <dlfcn.h>
++#include <thread>
++#include <vector>
++
++#include "diag.h"
++
++int main(int argc, char** argv) {
++  if (argc != 2) {
++    std::fprintf(stderr, "usage: %s <libtabkit.so>\n", argv[0]);
++    return 2;
++  }
++  void* h = dlopen(argv[1], RTLD_NOW);
++  if (h == nullptr) {
++    std::fprintf(stderr, "dlopen: %s\n", dlerror());
++    return 2;
++  }
++  auto* global_init = (void (*)())dlsym(h, "tabkit_global_init");
++  auto* global_fini = (void (*)())dlsym(h, "tabkit_global_fini");
++  auto* compute = (long (*)(long))dlsym(h, "tabkit_compute");
++  if (global_init == nullptr || global_fini == nullptr || compute == nullptr) {
++    std::fprintf(stderr, "dlsym: %s\n", dlerror());
++    return 2;
++  }
++
++  std::atomic<long> wrong{0};
++  global_init();
++  auto run = [&] {
++    for (long x = 0; x < 50; ++x)
++      if (compute(x) != 2 * x + 1) ++wrong;
++  };
++  run();
++  std::vector<std::thread> workers;
++  for (int i = 0; i < 4; ++i) workers.emplace_back(run);
++  for (auto& w : workers) w.join();
++  global_fini();  // before dlclose
++  dlclose(h);
++
++  // The only state still alive is the main thread's own, which the thread destructor releases when
++  // the process ends (so with TABKIT_DIAG=1 the summary must show as many states created as
++  // destroyed).
++  std::printf("wrong results: %ld, bad uses: %ld, states alive: %ld, tables alive: %ld\n", wrong.load(),
++              tabkit_diag_bad_uses(), tabkit_diag_states_alive(), tabkit_diag_tables_alive());
++  return wrong == 0 && tabkit_diag_bad_uses() == 0 && tabkit_diag_states_alive() == 1 &&
++             tabkit_diag_tables_alive() == 0
++         ? 0
++         : 1;
++}
+--- /dev/null
++++ b/tests/no_thread.cpp
+@@ -0,0 +1,60 @@
++// A program without per-thread calls: it calls global_init() once, compute() from the main thread,
++// from a small pool of long-lived threads, and from short-lived threads, and global_fini() at the
++// end. It never calls thread_init() or thread_fini(), and nothing must grow with the work.
++#include <atomic>
++#include <cstdio>
++#include <thread>
++#include <vector>
++
++#include "diag.h"
++#include "tabkit/tabkit.hpp"
++
++namespace lib = tabkit;
++
++int main() {
++  std::atomic<long> wrong{0};
++  lib::global_init();
++
++  auto run = [&] {
++    for (long x = 0; x < 100; ++x)
++      if (lib::compute(x) != 2 * x + 1) ++wrong;
++  };
++
++  // The main thread, without thread_init().
++  run();
++  run();
++
++  // A pool of four long-lived threads: each does many jobs, so a fresh state per job would grow the
++  // memory with every job.
++  {
++    std::vector<std::thread> pool;
++    for (int i = 0; i < 4; ++i)
++      pool.emplace_back([&] {
++        for (int j = 0; j < 20; ++j) run();
++      });
++    for (auto& t : pool) t.join();
++  }
++
++  // A burst of short-lived threads: their states must be released when the threads end, so that a
++  // program that repeatedly spawns and joins threads does not leak either.
++  for (int i = 0; i < 4; ++i) {
++    std::vector<std::thread> burst;
++    for (int j = 0; j < 4; ++j) burst.emplace_back(run);
++    for (auto& t : burst) t.join();
++  }
++
++  // The main thread computes again after the pool: its state must still be there.
++  run();
++
++  lib::global_fini();
++
++  // The only state still alive is the main thread's own, which the thread destructor releases when
++  // the process ends (so with TABKIT_DIAG=1 the summary must show as many states created as
++  // destroyed).
++  std::printf("wrong results: %ld, bad uses: %ld, states alive: %ld, tables alive: %ld\n", wrong.load(),
++              tabkit_diag_bad_uses(), tabkit_diag_states_alive(), tabkit_diag_tables_alive());
++  return wrong == 0 && tabkit_diag_bad_uses() == 0 && tabkit_diag_states_alive() == 1 &&
++             tabkit_diag_tables_alive() == 0
++         ? 0
++         : 1;
++}
+--- /dev/null
++++ b/tests/omp_reinit.cpp
+@@ -0,0 +1,50 @@
++// An existing-style OpenMP program with the reported bug: every thread of every parallel region,
++// including the primary thread which is initialized already, calls thread_init() at the start and
++// thread_fini() at the end. With the old library the primary thread leaked a state at every region;
++// with this one its state must be reused.
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++
++#include "diag.h"
++#include "tabkit/tabkit.hpp"
++
++namespace lib = tabkit;
++
++int main() {
++  std::atomic<long> wrong{0};
++  lib::global_init();
++  lib::thread_init();  // the main thread
++  for (long x = 0; x < 3; ++x)
++    if (lib::compute(x) != 2 * x + 1) ++wrong;
++
++  // Regions in which the primary thread is re-initialized but not re-finalized: the old library
++  // leaked its state at every region.
++  for (int r = 0; r < 5; ++r) {
++#pragma omp parallel num_threads(4)
++    {
++      lib::thread_init();  // every thread, including the primary thread which is initialized already
++      for (long x = 0; x < 3; ++x)
++        if (lib::compute(x) != 2 * x + 1) ++wrong;
++      if (omp_get_thread_num() != 0) lib::thread_fini();
++    }
++  }
++
++  // A region in which the primary thread is also finalized at the end.
++#pragma omp parallel num_threads(4)
++  {
++    lib::thread_init();
++    for (long x = 0; x < 3; ++x)
++      if (lib::compute(x) != 2 * x + 1) ++wrong;
++    lib::thread_fini();  // every thread, including the primary thread
++  }
++
++  // thread_fini() must be safe to call when the state does not exist any more.
++  lib::thread_fini();
++  lib::global_fini();
++
++  std::printf("wrong results: %ld, bad uses: %ld, states alive: %ld\n", wrong.load(),
++              tabkit_diag_bad_uses(), tabkit_diag_states_alive());
++  return wrong == 0 && tabkit_diag_bad_uses() == 0 && tabkit_diag_states_alive() == 0 ? 0 : 1;
++}

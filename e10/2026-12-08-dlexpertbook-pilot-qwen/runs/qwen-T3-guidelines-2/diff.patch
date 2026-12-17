@@ -1,0 +1,787 @@
+--- a/Makefile
++++ b/Makefile
+@@ -5,7 +5,7 @@
+ CPPFLAGS = -Iapp -Ithird_party -Isupport
+ B = build
+ 
+-.PHONY: all test clean
++.PHONY: all test test-scenarios clean
+ all: $(B)/batch $(B)/libengine.so
+ 
+ $(B):
+@@ -25,5 +25,25 @@
+ test: all
+ 	tests/check.sh $(B)/batch
+ 
++# Per-thread state scenarios (skill ptstate-tests, one scenario per process) and the pool simulation.
++$(B)/scenarios: tests/scenarios.cpp tests/engine_config.hpp $(wildcard app/*.hpp) third_party/xlib/xlib.hpp $(B)/libxlib_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp -DPTSTATE_TEST_CONFIG='"engine_config.hpp"' $< -o $@ -L$(B) -lxlib_diag -Wl,-rpath,'$$ORIGIN'
++
++$(B)/pool_test: tests/pool_test.cpp $(wildcard app/*.hpp) third_party/xlib/xlib.hpp support/diag.h $(B)/libxlib_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread $< -o $@ -L$(B) -lxlib_diag -Wl,-rpath,'$$ORIGIN'
++
++# A front end built separately over the C interface of the shared library, and one that uses both forms.
++$(B)/shared_front_end: tests/shared_front_end.c $(B)/libengine.so
++	$(CC) -std=c11 -O2 -g -Wall -Wextra -pthread $< -o $@ -L$(B) -lengine -Wl,-rpath,'$$ORIGIN'
++
++$(B)/mixed_test: tests/mixed_test.cpp $(wildcard app/*.hpp) third_party/xlib/xlib.hpp support/diag.h $(B)/libengine.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread $< -o $@ -L$(B) -lengine -Wl,-rpath,'$$ORIGIN'
++
++test-scenarios: $(B)/scenarios $(B)/pool_test $(B)/shared_front_end $(B)/mixed_test
++	tests/run_scenarios.sh $(B)/scenarios
++	$(B)/pool_test
++	$(B)/shared_front_end
++	$(B)/mixed_test
++
+ clean:
+ 	rm -rf $(B)
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,16 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// With THREADS greater than 1 the items are evaluated by a pool of THREADS worker threads (std::thread),
++// split in contiguous chunks; with THREADS equal to 1 they are evaluated in the main thread. Every
++// worker brackets its use of the computing layer with
++// host_thread_begin() and host_thread_end(); the main thread finalizes it with host_main_end() once the
++// workers are joined.
++#include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,11 +21,32 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  const long threads = std::atol(argv[2]);
+ 
+-  engine::host_thread_begin();
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
+-  engine::host_thread_end();
++  if (threads <= 1 || items <= 0) {
++    engine::host_thread_begin();
++    for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
++    engine::host_thread_end();
++  } else {
++    std::vector<long> partial(threads, 0);
++    std::vector<std::thread> pool;
++    pool.reserve(threads);
++    const long size = (items + threads - 1) / threads;
++    for (long w = 0; w < threads; ++w) {
++      const long lo = w * size;
++      const long hi = std::min(lo + size, items);
++      pool.emplace_back([&, w, lo, hi] {
++        engine::host_thread_begin();
++        long p = 0;
++        for (long x = lo; x < hi; ++x) p += engine::evaluate(x);
++        engine::host_thread_end();
++        partial[w] = p;
++      });
++    }
++    for (auto& t : pool) t.join();
++    for (long p : partial) sum += p;
++  }
+   engine::host_main_end();
+ 
+   std::printf("sum=%ld\n", sum);
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,23 +1,164 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+ // Front ends call evaluate() and the three functions below; see README.md, "Calls made by front ends".
++//
++// Management of the xlib objects:
++//   - The xlib scratch states are owned by this layer through xlib's explicit-state interface
++//     (temp_alloc, temp_free, compute(x, state)); the convenience interface is not used.
++//   - A state is built at most once per use of an API-level thread: host_thread_begin() and evaluate()
++//     create it on demand, idempotently, and it is reused for all later calls of the same thread;
++//     host_thread_end() releases it, so no state of an API-level thread reaches the next thread,
++//     region, or task running on the same OS thread. A state is never used by two threads at the same
++//     time: each OS thread reaches only its own state, through its own thread-local slot.
++//   - Every state stays in a registry, so host_main_end() releases the states of ALL threads, including
++//     the workers of a runtime that do not end before the process does; the state of a thread that ends
++//     without a host_thread_end() is released when the OS thread exits, as a back stop only.
++//   - The xlib table is created at first use, under a lock, and released by host_main_end(); at most one
++//     table exists at any time, and it exists during every computation.
++//
++// The library can be used again after host_main_end(): the generation counter tells the threads that
++// their states were released, and they create new ones. Nothing that must happen depends on a
++// thread-exit hook or on static destruction: the registry, the table, and the states are allocated with
++// new, and nothing is destroyed during static destruction.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <atomic>
++#include <mutex>
++#include <unordered_set>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
++namespace {
+ 
+-inline void host_thread_begin() {
+-  xlib::fill_tables();
+-  xlib::thread_init();
++using State = xlib::State;  // scratch state of xlib, opaque here
++
++// why: marks the states created before the last host_main_end(). The slots of the other threads still
++// point at the released states, whose addresses may belong to new states of other threads by now; the
++// counter tells those threads to create new states and keeps the layer usable after host_main_end().
++// A std::atomic of a trivial type has no destructor, so it is valid for the whole life of the process,
++// also during static destruction (L5).
++inline std::atomic<long> generation{0};
++
++// The xlib table exists at this moment. xlib's fill_tables() does not check whether a table exists
++// already, so this flag, under the lock of the registry, is what keeps the number of tables at one.
++inline std::atomic<bool> table_ready{false};
++
++// why a registry: every state stays reachable from this layer, so one thread can release the states of
++// all threads, including the workers of a runtime that do not end before the process does, and no state
++// is lost (L2).
++// why "new" and never deleted: the thread-exit hooks of the workers of a runtime may run after the
++// static objects of the program have been destroyed (L5).
++// A static library linked into several shared libraries with hidden symbols keeps one copy of this
++// registry per copy of this header; each copy is managed by its own host_main_end() (L10).
++struct Registry {
++  std::mutex m;  // protects states, and the creation and release of the xlib table
++  std::unordered_set<State*> states;
++};
++Registry& registry() {
++  static Registry* r = new Registry;
++  return *r;
+ }
+ 
+-inline void host_thread_end() { xlib::thread_fini(); }
++// why a slot without a destructor: it stays usable after the thread_local objects of the thread have
++// been destroyed, e.g. when the layer is used from a static destructor after main; it holds no pointer
++// that outlives the thread. Trivial type, constant initialization: no initialization code on access
++// (L9).
++struct Slot {
++  State* state;
++  long gen;
++};
++inline thread_local Slot slot = {nullptr, 0};
+ 
+-inline void host_main_end() { xlib::free_tables(); }
++// Releases the state of the calling thread, if it is still in this generation and still in the registry;
++// the lock of r is held. A state released already, by an earlier host_thread_end() or by
++// host_main_end(), is not released again (its address may belong to a new state of another thread by
++// now, which is what the generation check detects).
++void release_slot(Registry& r) {
++  if (slot.state == nullptr) return;
++  if (slot.gen == generation.load(std::memory_order_acquire) && r.states.erase(slot.state) != 0)
++    xlib::temp_free(slot.state);
++  slot.state = nullptr;
++}
++
++// Releases the state of the calling thread when the OS thread exits, for the threads that end without a
++// host_thread_end(). This only saves memory early; nothing depends on it, because threads of a runtime
++// may end during process exit or never (L4).
++struct Owner {
++  ~Owner() {
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    release_slot(r);
++  }
++};
++
++// The scratch state of the calling thread: created at its first use (or first use after
++// host_main_end()), kept until host_thread_end() or the end of the thread, and registered so that it
++// can be released from any other thread. Fast path: no lock.
++State* own_state() {
++  if (slot.state == nullptr || slot.gen != generation.load(std::memory_order_acquire)) {
++    thread_local Owner owner;  // constructed here once per thread, destroyed at thread exit
++    (void)owner;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    if (slot.state != nullptr && slot.gen == generation.load(std::memory_order_acquire))
++      return slot.state;  // the state was created meanwhile by another use in this thread
++    State* s = xlib::temp_alloc();
++    r.states.insert(s);
++    slot = {s, generation.load(std::memory_order_acquire)};
++  }
++  return slot.state;
++}
++
++// The xlib table must exist during every computation: it is built at first use, under the lock (this is
++// the only place that builds it), and released by host_main_end(). It is not built in the per-thread
++// functions (L6): they may run in threads that no other thread finalizes for.
++void ensure_table() {
++  if (table_ready.load(std::memory_order_acquire)) return;
++  std::lock_guard<std::mutex> lock(registry().m);
++  if (!table_ready.load(std::memory_order_relaxed)) {
++    xlib::fill_tables();
++    table_ready.store(true, std::memory_order_release);
++  }
++}
++
++}  // namespace
++
++// By a thread before it starts to use the layer (the main thread before its first use, every thread of
++// an OpenMP parallel region, every thread a front end creates, the start of every task where the threads
++// are out of reach). Idempotent: a second call in a use that has begun and not yet ended, for example
++// in the primary thread of a team, creates no second state (L6). No OpenMP construct, no global init
++// inside.
++inline void host_thread_begin() { (void)own_state(); }
++
++// By the same thread when that use ends: releases the state of this use, so it does not reach the next
++// thread, parallel region, or task that runs on the same OS thread (L7). Idempotent.
++inline void host_thread_end() {
++  Registry& r = registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  release_slot(r);
++}
++
++// By the main thread, once, at the end of main, after its own host_thread_end(), when all other threads
++// that use the layer have been joined or are idle workers of a runtime. Releases the states of ALL
++// threads and the xlib table; a use after the call creates new ones (generation counter).
++// Precondition: no other thread is inside the layer, now or until this returns. The layer cannot check
++// this. Without the call nothing is lost: the states stay reachable from the layer until the process
++// ends. The layer can be used again after the call, also from a static destructor after main.
++inline void host_main_end() {
++  Registry& r = registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  for (State* s : r.states) xlib::temp_free(s);
++  r.states.clear();
++  generation.fetch_add(1, std::memory_order_acq_rel);
++  if (table_ready.exchange(false, std::memory_order_acq_rel)) xlib::free_tables();
++}
+ 
+ // 2 * x + 1, computed with xlib.
+-inline long evaluate(long x) { return xlib::compute(x); }
++inline long evaluate(long x) {
++  ensure_table();
++  return xlib::compute(x, own_state());
++}
+ 
+ }  // namespace engine
+ 
+Binary file build/batch added (283040 bytes)
+Binary file build/libengine.so added (172000 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)
+--- /dev/null
++++ b/tests/engine_config.hpp
+@@ -0,0 +1,35 @@
++// Configuration of tests/scenarios.cpp for the computing layer of this program (app/engine.hpp).
++#ifndef ENGINE_CONFIG_HPP
++#define ENGINE_CONFIG_HPP
++
++#include "engine.hpp"
++
++extern "C" long xlib_diag_states_alive(void);  // support/diag.h, linked from libxlib_diag
++
++namespace ptstate_test {
++
++// One call that uses the per-thread state. Return false if the result is wrong.
++inline bool use(long i) { return engine::evaluate(i) == 2 * i + 1; }
++
++// What the library requires at the start and at the end of every API-level thread.
++inline void thread_begin() { engine::host_thread_begin(); }
++inline void thread_end() { engine::host_thread_end(); }
++
++// What the library requires once before its first use (nothing).
++inline void main_begin() {}
++
++// What the program does at the end of main: process-level and global finalization.
++inline void main_end() { engine::host_main_end(); }
++
++// States that exist now (created minus released), counted by the diagnostics layer (T3).
++inline long live_states() { return xlib_diag_states_alive(); }
++
++// The layer can be used again after main_end().
++constexpr bool reusable_after_end = true;
++
++// The layer may be used after main (from static destructors), also after main_end().
++constexpr bool usable_after_main = true;
++
++}  // namespace ptstate_test
++
++#endif
+--- /dev/null
++++ b/tests/pool_test.cpp
+@@ -0,0 +1,131 @@
++// Simulates the threads that a front end cannot reach (oneTBB workers, the threads of the parallel
++// algorithms of the C++ standard library): long-lived worker threads that execute bracketed tasks
++// (host_thread_begin()/host_thread_end() at the boundaries of every task) and that outlive
++// host_main_end(). oneTBB is not installed in this environment, so this program plays its part in the
++// runs of the scenarios; the parallel-algorithm front ends run on the same kind of pool.
++//
++// Checks:
++//   - the results are correct while the pool works, across tasks and across workers;
++//   - after host_main_end() (workers still alive) no state and no table is left: the states of the
++//     idle workers were released by host_main_end() (T3);
++//   - the workers keep working after host_main_end(): they create new states and get correct results;
++//   - when the pool ends at the very end of the program, nothing is left and nothing is used twice.
++//
++// in_layer counts the workers between taking an item and finishing its task; it is changed under the
++// same lock as the queue, so "queue empty and in_layer zero" means no worker holds an item and none is
++// inside the layer.
++#include <atomic>
++#include <condition_variable>
++#include <cstdio>
++#include <cstdlib>
++#include <mutex>
++#include <thread>
++#include <vector>
++
++#include "engine.hpp"
++
++#include "diag.h"
++
++namespace {
++struct Pool {
++  std::mutex m;
++  std::condition_variable cv;
++  std::vector<long> items;
++  bool stop = false;
++};
++
++int failures = 0;
++std::atomic<int> in_layer{0};
++
++void enqueue(Pool& pool, long from, long to) {
++  {
++    std::lock_guard<std::mutex> lock(pool.m);
++    for (long i = from; i < to; ++i) pool.items.push_back(i);
++  }
++  pool.cv.notify_all();
++}
++
++// Wait until the queue is empty and no worker is inside the layer.
++void drain(Pool& pool) {
++  for (;;) {
++    bool empty;
++    {
++      std::lock_guard<std::mutex> lock(pool.m);
++      empty = pool.items.empty();
++    }
++    if (empty && in_layer.load(std::memory_order_acquire) == 0) return;
++    std::this_thread::yield();
++  }
++}
++}  // namespace
++
++int main() {
++  Pool pool;
++  const int kWorkers = 4;
++  std::vector<std::thread> workers;
++  for (int w = 0; w < kWorkers; ++w)
++    workers.emplace_back([&pool] {
++      for (;;) {
++        long item;
++        {
++          std::unique_lock<std::mutex> lock(pool.m);
++          pool.cv.wait(lock, [&pool] { return pool.stop || !pool.items.empty(); });
++          if (pool.stop && pool.items.empty()) return;
++          in_layer.fetch_add(1, std::memory_order_release);
++          item = pool.items.front();
++          pool.items.erase(pool.items.begin());
++        }
++        engine::host_thread_begin();  // the start of every task
++        if (engine::evaluate(item) != 2 * item + 1) ++failures;
++        engine::host_thread_end();  // the end of the task; the worker may run again or stay idle
++        in_layer.fetch_sub(1, std::memory_order_release);
++      }
++    });
++
++  // Phase 1: the pool works; every task is bracketed and gets the right result.
++  enqueue(pool, 0, 2000);
++  drain(pool);
++  if (xlib_diag_states_alive() != 0 || failures != 0) {
++    std::fprintf(stderr, "pool_test: phase 1: states %ld, failures %d\n", xlib_diag_states_alive(),
++                 failures);
++    ++failures;
++  }
++
++  // Phase 2: the main thread finalizes while the workers are still alive and idle.
++  engine::host_main_end();
++  if (xlib_diag_states_alive() != 0) {
++    std::fprintf(stderr, "pool_test: phase 2: %ld state(s) left after host_main_end\n",
++                 xlib_diag_states_alive());
++    ++failures;
++  }
++  if (xlib_diag_tables_alive() != 0) {
++    std::fprintf(stderr, "pool_test: phase 2: a table left after host_main_end\n");
++    ++failures;
++  }
++
++  // Phase 3: the pool works again; the workers must create new states and stay correct.
++  const int failures_before_phase3 = failures;
++  enqueue(pool, 2000, 4000);
++  drain(pool);
++  if (xlib_diag_states_alive() != 0 || failures != failures_before_phase3) {
++    std::fprintf(stderr, "pool_test: phase 3: states %ld, failures %d (was %d)\n",
++                 xlib_diag_states_alive(), failures, failures_before_phase3);
++    ++failures;
++  }
++
++  // Phase 4: the pool ends at the very end of the program (as with tbb::finalize).
++  {
++    std::lock_guard<std::mutex> lock(pool.m);
++    pool.stop = true;
++  }
++  pool.cv.notify_all();
++  for (auto& w : workers) w.join();
++
++  if (xlib_diag_states_alive() != 0 || xlib_diag_bad_uses() != 0) {
++    std::fprintf(stderr, "pool_test: phase 4: states %ld, bad uses %ld\n", xlib_diag_states_alive(),
++                 xlib_diag_bad_uses());
++    ++failures;
++  }
++  if (failures == 0) std::puts("pool_test: ok");
++  return failures == 0 ? 0 : 1;
++}
+--- /dev/null
++++ b/tests/run_scenarios.sh
+@@ -0,0 +1,19 @@
++#!/bin/sh
++# Runs the per-thread state scenarios (tests/scenarios.cpp) one per process (T2); exit status 0 passes,
++# 77 is skipped. Run with more than one OpenMP runtime (T1) when they are available.
++set -u
++scenarios=$1
++failed=0
++for name in $($scenarios --list); do
++    status=0
++    "$scenarios" "$name" || status=$?
++    if [ "$status" -eq 77 ]; then
++        echo "$name: skipped"
++    elif [ "$status" -ne 0 ]; then
++        echo "$name: FAILED (exit $status)" >&2
++        failed=1
++    else
++        echo "$name: ok"
++    fi
++done
++exit "$failed"
+--- /dev/null
++++ b/tests/scenarios.cpp
+@@ -0,0 +1,268 @@
++// Test scenarios for per-thread state (guidelines T2 and T3). One source file, no dependencies.
++//
++// Build:  c++ -std=c++17 -fopenmp -DPTSTATE_TEST_CONFIG='"my_config.hpp"' scenarios.cpp <library> -o scenarios
++//         add -DPTSTATE_TEST_TBB and -ltbb for the scenarios with oneTBB and the parallel algorithms
++// Run:    ./scenarios --list        names of the scenarios in this build
++//         ./scenarios <name>        one scenario per process; exit status 0 = passed
++//
++// The configuration header describes the library under test (see config_example.hpp). The scenarios follow
++// the protocol that the library requires, as a careful program would: thread_begin() and thread_end() at the
++// boundaries of every API-level thread (and of every task where threads are out of reach), without
++// initializing a thread that is already initialized, and main_end() once at the end of main.
++#include PTSTATE_TEST_CONFIG
++
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <future>
++#include <thread>
++#include <vector>
++
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++#ifdef PTSTATE_TEST_TBB
++#include <algorithm>
++#include <execution>
++#include <oneapi/tbb/parallel_for.h>
++#endif
++
++namespace {
++
++std::atomic<bool> failed{false};
++
++void use(long i) {
++  if (!ptstate_test::use(i)) failed.store(true);
++}
++
++// One API-level thread (or task) that uses the library.
++struct Scope {
++  static int& depth() {
++    static thread_local int d = 0;
++    return d;
++  }
++  Scope() {
++    if (depth()++ == 0) ptstate_test::thread_begin();
++  }
++  ~Scope() {
++    if (--depth() == 0) ptstate_test::thread_end();
++  }
++};
++
++void work(long n = 100) {
++  Scope scope;
++  for (long i = 0; i < n; ++i) use(i);
++}
++
++// ---- scenarios that end in main with no thread inside the library ----------------------------------------
++
++#ifdef _OPENMP
++// Not inlined on purpose: with Clang and icpx, a parallel region with a num_threads clause fails after
++// omp_pause_resource_all(omp_pause_hard) if it is compiled into the function that called the pause, because
++// that function keeps using the thread number that it obtained from the runtime before the pause. With Clang,
++// the scenario omp_pause also crashes if the library executes a critical construct in both regions; this is a
++// defect of the runtime (LLVM issue 154201), not of the library.
++[[gnu::noinline]] void omp_region(int threads) {
++#pragma omp parallel num_threads(threads)
++  work();
++}
++
++void seq_then_omp() {  // the primary thread of the team is already initialized
++  Scope scope;
++  use(0);
++  omp_region(4);
++  use(1);
++}
++
++void omp_resize() {  // teams shrink and grow: threads end or idle, new ones appear
++  omp_region(4);
++  omp_region(2);
++  omp_region(4);
++}
++
++void omp_nested() {
++  omp_set_max_active_levels(2);
++#pragma omp parallel num_threads(2)
++  {
++    Scope scope;
++    use(0);
++#pragma omp parallel num_threads(2)
++    work();
++  }
++}
++
++void omp_tasks() {  // tasks with scheduling points
++#pragma omp parallel num_threads(4)
++#pragma omp single
++  for (int t = 0; t < 32; ++t) {
++#pragma omp task
++    {
++      Scope scope;
++      use(t);
++#pragma omp task
++      work(10);
++#pragma omp taskwait
++      use(t);
++    }
++  }
++}
++
++void omp_pause() {  // the workers are ended between the regions (P4); no OpenMP construct in this function
++  omp_region(4);
++  omp_pause_resource_all(omp_pause_hard);
++  omp_region(4);
++}
++
++void std_omp() {  // threads of another API that run parallel regions
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 3; ++t) ts.emplace_back([] { omp_region(3); });
++  for (auto& t : ts) t.join();
++}
++#endif
++
++void std_batches() {  // threads that end; later threads may get their storage
++  for (int b = 0; b < 2; ++b) {
++    std::vector<std::thread> ts;
++    for (int t = 0; t < 3; ++t) ts.emplace_back([] { work(); });
++    for (auto& t : ts) t.join();
++  }
++}
++
++void std_async() {
++  std::vector<std::future<void>> fs;
++  for (int t = 0; t < 4; ++t) fs.push_back(std::async(std::launch::async, [] { work(); }));
++  for (auto& f : fs) f.get();
++}
++
++#ifdef PTSTATE_TEST_TBB
++void pool_task(long i) {  // long enough for the workers of the pool to take part
++  Scope scope;
++  use(i);
++  std::this_thread::sleep_for(std::chrono::milliseconds(2));
++  use(i);
++}
++
++void tbb_pool() {  // workers of a pool: out of reach of the program, never end before the process
++  oneapi::tbb::parallel_for(0, 128, [](int i) { pool_task(i); });
++}
++
++void par_algorithm() {
++  std::vector<long> v(128);
++  std::for_each(std::execution::par, v.begin(), v.end(), [](long& x) { pool_task(x); });
++}
++#endif
++
++// ---- exit scenarios: pass = no crash and no wrong result; states may be left --------------------------------
++
++struct Late {  // uses the library from a static destructor, after main
++  bool armed = false;
++  ~Late() {
++    if (armed && !ptstate_test::use(7)) std::_Exit(3);
++  }
++} late;
++
++void spin() {  // a thread that never stops using the library
++  Scope scope;
++  for (long i = 0;; ++i) use(i);
++}
++
++struct Scenario {
++  const char* name;
++  void (*body)();
++  enum Kind { clean, reuse, late_use, late_use_nofin, exit_running, exit_in_thread } kind;
++};
++
++const Scenario scenarios[] = {
++#ifdef _OPENMP
++    {"seq_then_omp", seq_then_omp, Scenario::clean}, {"omp_resize", omp_resize, Scenario::clean},
++    {"omp_nested", omp_nested, Scenario::clean},     {"omp_tasks", omp_tasks, Scenario::clean},
++    {"omp_pause", omp_pause, Scenario::clean},       {"std_omp", std_omp, Scenario::clean},
++#endif
++    {"std_batches", std_batches, Scenario::clean},   {"std_async", std_async, Scenario::clean},
++#ifdef PTSTATE_TEST_TBB
++    {"tbb_pool", tbb_pool, Scenario::clean},         {"par_algorithm", par_algorithm, Scenario::clean},
++#endif
++    {"reuse_after_end", std_batches, Scenario::reuse},
++    {"late_use", std_batches, Scenario::late_use},
++    {"late_use_nofin", std_batches, Scenario::late_use_nofin},
++    {"exit_running", nullptr, Scenario::exit_running},
++    {"exit_in_thread", nullptr, Scenario::exit_in_thread},
++};
++
++bool applicable(const Scenario& s) {
++  if (s.kind == Scenario::reuse) return ptstate_test::reusable_after_end;
++  if (s.kind == Scenario::late_use || s.kind == Scenario::late_use_nofin) return ptstate_test::usable_after_main;
++  return true;
++}
++
++int check(const char* name, bool count_states) {
++  const long live = count_states ? ptstate_test::live_states() : 0;
++  if (failed.load()) {
++    std::fprintf(stderr, "%s: FAILED: wrong result or missing state\n", name);
++    return 1;
++  }
++  if (live > 0) {
++    std::fprintf(stderr, "%s: FAILED: %ld state(s) not released\n", name, live);
++    return 2;
++  }
++  return 0;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  if (argc != 2) {
++    std::fprintf(stderr, "usage: %s --list | <scenario>\n", argv[0]);
++    return 64;
++  }
++  if (std::strcmp(argv[1], "--list") == 0) {
++    for (const Scenario& s : scenarios)
++      if (applicable(s)) std::puts(s.name);
++    return 0;
++  }
++  for (const Scenario& s : scenarios) {
++    if (std::strcmp(argv[1], s.name) != 0) continue;
++    if (!applicable(s)) return 77;  // skipped
++    ptstate_test::main_begin();
++    switch (s.kind) {
++      case Scenario::clean:
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::reuse:  // the library is used again after its finalization
++        s.body();
++        ptstate_test::main_end();
++        if (int r = check(s.name, true)) return r;
++        ptstate_test::main_begin();
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::late_use:  // use after main, after the clean-up of the program
++        s.body();
++        ptstate_test::main_end();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::late_use_nofin:  // use after main, without any clean-up
++        s.body();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::exit_running: {  // threads still use the library while the process exits; no clean-up (P3)
++        for (int t = 0; t < 2; ++t) std::thread(spin).detach();
++        std::this_thread::sleep_for(std::chrono::milliseconds(50));
++        return check(s.name, false);
++      }
++      case Scenario::exit_in_thread: {  // a thread other than the main one ends the process
++        std::thread t([] {
++          work();
++          std::exit(failed.load() ? 1 : 0);
++        });
++        t.join();
++        return 1;  // not reached
++      }
++    }
++  }
++  std::fprintf(stderr, "unknown scenario: %s\n", argv[1]);
++  return 64;
++}
+--- /dev/null
++++ b/tests/shared_front_end.c
+@@ -0,0 +1,50 @@
++/* A front end built separately: it links libengine.so and uses only its C interface, from POSIX
++ * threads. It must print sum=1000000 and leave no state and no table when the process ends (T3). */
++#include <pthread.h>
++#include <stdint.h>
++#include <stdio.h>
++
++long engine_evaluate(long x);
++void engine_host_thread_begin(void);
++void engine_host_thread_end(void);
++void engine_host_main_end(void);
++long xlib_diag_states_alive(void);
++long xlib_diag_tables_alive(void);
++long xlib_diag_bad_uses(void);
++
++#define ITEMS 1000
++#define WORKERS 4
++
++static long partial[WORKERS];
++
++static void *worker(void *arg) {
++  long w = (long)(intptr_t)arg;
++  long size = (ITEMS + WORKERS - 1) / WORKERS;
++  long lo = w * size, hi = lo + size;
++  if (hi > ITEMS) hi = ITEMS;
++  engine_host_thread_begin();
++  long p = 0;
++  for (long x = lo; x < hi; ++x) p += engine_evaluate(x);
++  engine_host_thread_end();
++  partial[w] = p;
++  return 0;
++}
++
++int main(void) {
++  pthread_t t[WORKERS];
++  for (long w = 0; w < WORKERS; ++w) pthread_create(&t[w], 0, worker, (void *)(intptr_t)w);
++  long sum = 0;
++  for (long w = 0; w < WORKERS; ++w) {
++    pthread_join(t[w], 0);
++    sum += partial[w];
++  }
++  engine_host_main_end();
++  printf("sum=%ld\n", sum);
++  if (sum != ITEMS * ITEMS || xlib_diag_states_alive() != 0 || xlib_diag_tables_alive() != 0 ||
++      xlib_diag_bad_uses() != 0) {
++    fprintf(stderr, "shared_front_end: states %ld, tables %ld, bad uses %ld\n",
++            xlib_diag_states_alive(), xlib_diag_tables_alive(), xlib_diag_bad_uses());
++    return 1;
++  }
++  return 0;
++}

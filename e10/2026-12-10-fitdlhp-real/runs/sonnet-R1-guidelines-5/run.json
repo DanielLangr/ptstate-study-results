@@ -1,0 +1,121 @@
+{
+ "run_id": "sonnet-R1-guidelines-5",
+ "task": "R1",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 5,
+ "order": 19,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent-real",
+ "image_id": "e2a54e3cdf47ffca22b320a442d11af0d490925fdebeb32b757a860969d71685",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T13:22:28Z",
+ "end": "2026-12-10T13:24:21Z",
+ "wall_s": 113.2,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "`std::thread` programs and `std::async` programs now work, and the existing OpenMP programs are unchanged. `make test` passes (0 wrong results), and my own `std::thread`/`std::async` program, built with ThreadSanitizer, gave 0 wrong results and no race reports. I only tested with GCC (all that's available here). I couldn't run a leak check because valgrind isn't installed.\n\n**Causes**\n- `init_thread()` used `#pragma omp single` to initialise WIGXJPF's global factor table. Outside an OpenMP team every `std::thread` executes that block, so they all initialised the table at once.\n- `finalize_thread()` freed that shared table, so one thread finishing broke the others.\n- Programs that call `init()` once in `main` and compute in other threads never created those threads' WIGXJPF temporary arrays or the `dtu3r3` cache (an OpenMP `threadprivate`), so they crashed.\n\n**Changes** (`src/init.cpp` rewritten; small edits elsewhere)\n- **Per-thread state:** each thread now has a state holding its WIGX",
+ "num_turns": 13,
+ "duration_ms": 111333,
+ "duration_api_ms": 92971,
+ "tokens": {
+  "input": 22,
+  "output": 11848,
+  "cache_creation": 42166,
+  "cache_read": 409239,
+  "total": 463275
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 5337,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 22,
+   "output": 11848,
+   "cache_creation": 42166,
+   "cache_read": 409239,
+   "cost_usd": 0.2648629
+  }
+ },
+ "cost_usd": 0.2648629,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 10,
+  "Skill": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "include/impl/thread_state.h",
+  "src/common.o",
+  "src/conmat.o",
+  "src/dtu3r3.o",
+  "src/init.o",
+  "src/libSU3.a",
+  "src/su3_so3.o",
+  "src/su3_su2u1.o",
+  "src/su3_u6z6.o",
+  "src/su3_u9.o",
+  "src/utils.o",
+  "tests/smoke"
+ ],
+ "files_changed": [
+  "include/impl/common.h",
+  "include/su3.h",
+  "src/dtu3r3.cpp",
+  "src/init.cpp",
+  "src/su3_so3.cpp",
+  "src/su3_u6z6.cpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

@@ -1,0 +1,79 @@
+{
+ "experiment": "t0",
+ "artifacts": [
+  {
+   "name": "test-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t0/bin/test-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread -I/submission/include /study/agent-eval/grader/T0/test.cpp -o /build/t0/bin/test-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "test-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t0/bin/test-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread -I/submission/include /study/agent-eval/grader/T0/test.cpp -o /build/t0/bin/test-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "test-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t0/bin/test-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread -I/submission/include /study/agent-eval/grader/T0/test.cpp -o /build/t0/bin/test-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "t0.unit.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15"
+   },
+   "needs": [
+    "test-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t0/bin/test-gcc-15",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t0.unit.tc=clang-22",
+   "factors": {
+    "tc": "clang-22"
+   },
+   "needs": [
+    "test-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t0/bin/test-clang-22",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  },
+  {
+   "id": "t0.unit.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2"
+   },
+   "needs": [
+    "test-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t0/bin/test-icx-2026.2",
+   "repetitions": 3,
+   "valgrind": true,
+   "timeout": 10
+  }
+ ]
+}

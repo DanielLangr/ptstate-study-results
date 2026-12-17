@@ -1,0 +1,30 @@
+experiment: e9
+date: 2026-12-06
+time: 2026-12-06T16:04:34Z
+machine: fitdlhp
+partial: false
+git_commit: 16f0d04bc35efe092f280f4fc780fd0ef80316bb
+git_dirty: false
+cpu: "Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz, 1 x 10 x 1"
+cpu_frequency: "driver intel_pstate, governor performance, turbo off, performance 100 to 100 %, SMT off"
+benchmark_mode: true
+memory: 31.1 GiB
+os: "Ubuntu 24.04.5 LTS"
+kernel: "6.8.0-151-generic"
+container_engine: "podman (podman version 4.9.3)"
+container_host: "6.8.0-151-generic, 10 CPUs, 31.1 GiB"
+images:
+  - name: ptstate/base
+    id: d3d849f6641b6947de1f7450f12c6c354f3c2d775d68c02b6af1aad162b17735
+  - name: ptstate/gcc-15
+    id: 816cd2906fe402819f1c910b7b90468d009747a22e129ca519b263d2f877b747
+  - name: ptstate/clang-22
+    id: 6264c561142e19bd20c9242d1dc9e61dc704c2508725da5628c578dfee2c17dd
+  - name: ptstate/icx-2026.2
+    id: c061c8fd836f2f0dce3dc095b560904f6f14ee79712b3f997b1d2433687ca030
+  - name: ptstate/runtime
+    id: 97cfa64dca99ad9f39815b886e08628a43d4a937f226607f67e3f9683983f2a1
+  - name: ptstate/py
+    id: f2c65822c8ac5990cb02a36831601f334444dc2a961a9652697b329cae7f4aec
+command: "tools/run-experiment.sh e9"
+notes: ""

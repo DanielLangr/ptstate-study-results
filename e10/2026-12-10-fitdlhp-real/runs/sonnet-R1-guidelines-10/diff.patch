@@ -1,0 +1,394 @@
+--- a/include/impl/dtu3r3.h
++++ b/include/impl/dtu3r3.h
+@@ -11,11 +11,6 @@
+ 
+ namespace su3
+ {
+-
+-#ifdef DTU3R3_CACHE
+-void dtu3r3_cache_init();
+-void dtu3r3_cache_finalize();
+-#endif
+ 
+ double dtu3r3(int I, int J, int lm, int mu, int eps, int Lam_2, int MLam_2, int K, int L,
+               int M);
+--- a/include/impl/init.h
++++ b/include/impl/init.h
+@@ -1,5 +1,10 @@
+ #ifndef SU3_INIT_H
+ #define SU3_INIT_H
++
++#ifdef DTU3R3_CACHE
++#include <cstdint>
++#include <unordered_map>
++#endif
+ 
+ namespace su3
+ {
+@@ -12,8 +17,28 @@
+    // if jjmax == -1 ==> set jjmax = 2*max(lm + mu)
+    void init_thread(int max_lm_p_mu = 100, int jjmax = -1);
+ 
++   // Per-thread calls are optional: every function of SU3lib prepares the calling thread (of any
++   // origin) on first use, and the state is released at thread exit or by finalize().
++   // init_thread() only makes the preparation of the calling thread early (idempotent);
++   // finalize_thread() releases the state of the calling thread early (idempotent, too).
++   //
++   // finalize() releases the global tables and the states of ALL threads. It is optional (the
++   // states are only memory). Precondition: no other thread is inside SU3lib or WIGXJPF until it
++   // returns. SU3lib can be initialized and used again afterwards.
+    void finalize();
+    void finalize_thread();
++
++   namespace detail
++   {
++      // Prepares the calling thread (WIGXJPF temporary array, cache); cheap if already done.
++      void ensure_thread();
++#ifdef DTU3R3_CACHE
++      // cache of dtu3r3 of the calling thread
++      std::unordered_map<uint64_t, double>& dtu3r3_cache();
++#endif
++      // number of thread states that exist (for tests)
++      long live_thread_states();
++   }
+ 
+ } // namespace su3
+ 
+Binary file src/common.o added (206224 bytes)
+Binary file src/conmat.o added (3376 bytes)
+--- a/src/dtu3r3.cpp
++++ b/src/dtu3r3.cpp
+@@ -15,12 +15,6 @@
+ 
+ #ifdef DTU3R3_CACHE
+ 
+-static std::unordered_map<uint64_t, double>* cache;
+-#pragma omp threadprivate(cache)
+-
+-void dtu3r3_cache_init() { cache = new std::unordered_map<uint64_t, double>{}; }
+-
+-void dtu3r3_cache_finalize() { delete cache; }
+ 
+ #endif
+ 
+@@ -79,7 +73,7 @@
+                   (uint64_t(MLam_2 & 0xFF) << 24) | (uint64_t(Kbar & 0xFF) << 16) |
+                   (uint64_t(L & 0xFF) << 8) | (uint64_t(Mbar & 0xFF));
+ 
+-   const auto& temp = cache->insert({key, 0.0});
++   const auto& temp = detail::dtu3r3_cache().insert({key, 0.0});
+    if (temp.second)
+       temp.first->second = dtu3r3_middle(lm, mu, Lam_2, MLam_2, Kbar, L, Mbar, p, q, r);
+    double res = temp.first->second;
+Binary file src/dtu3r3.o added (286192 bytes)
+--- a/src/init.cpp
++++ b/src/init.cpp
+@@ -2,87 +2,171 @@
+ #include <wigxjpf.h>
+ }
+ 
++#include <atomic>
++#include <memory>
++#include <mutex>
++#include <unordered_set>
++
+ #include <su3.h>
++
++// WIGXJPF keeps its temporary array in a __thread variable of its own; it is set by wig_temp_init() in the
++// thread that calls it (the variable is not declared in wigxjpf.h).
++extern "C" __thread struct wigxjpf_temp *wigxjpf_global_temp;
+ 
+ namespace su3 {
+ // declared in su3/config.h
+ int max_lmmu;
+ 
++namespace {
++
++// State of one thread: reusable data only (WIGXJPF temporary array, cache of dtu3r3).
++struct State {
++   wigxjpf_temp *temp = nullptr;
++#ifdef DTU3R3_CACHE
++   std::unordered_map<uint64_t, double> cache;
++#endif
++   std::atomic<long> *counter;
++   explicit State(std::atomic<long> *c) : counter(c) { counter->fetch_add(1); }
++   ~State() {
++      wigxjpf_temp_free(temp);
++      counter->fetch_sub(1);
++   }
++};
++
++std::atomic<long> n_states{0};
++// incremented by finalize(); states of an earlier generation have been released
++std::atomic<long> generation{0};
++
++// Never destroyed: threads may end after static destruction (L5).
++struct Registry {
++   std::mutex m;  // protects states and the global initialization
++   std::unordered_set<State *> states;
++   bool initialized = false;
++   int max_lm_p_mu = 100;
++   int jjmax = -1;
++};
++Registry &registry() {
++   static Registry *r = new Registry;
++   return *r;
++}
++
++// trivial type with constant initialization: usable at any time in the life of the thread
++struct Slot {
++   State *state;
++   long gen;
++};
++thread_local Slot slot = {nullptr, 0};
++
++// Releases the state when the thread exits; nothing depends on it (it only saves memory early).
++struct Owner {
++   ~Owner() {
++      if (slot.state == nullptr) return;
++      Registry &r = registry();
++      std::lock_guard<std::mutex> lock(r.m);
++      if (slot.gen == generation.load(std::memory_order_acquire) && r.states.erase(slot.state) != 0) {
++         delete slot.state;
++      }
++      slot.state = nullptr;
++   }
++};
++
++// 2*max(2j) for WIGXJPF
++int temp_two_j(const Registry &r) { return r.jjmax == -1 ? 2 * r.max_lm_p_mu : r.jjmax; }
++
++// requires the lock
++void release_all_locked(Registry &r) {
++   for (State *s : r.states) delete s;
++   r.states.clear();
++   generation.fetch_add(1, std::memory_order_acq_rel);
++   // the __thread pointer of the calling thread refers to a released array now
++   wigxjpf_global_temp = nullptr;
++   if (r.initialized) wig_table_free();
++   r.initialized = false;
++}
++
++// requires the lock
++void global_init_locked(Registry &r, int max_lm_p_mu, int jjmax) {
++   if (r.initialized && (r.max_lm_p_mu != max_lm_p_mu || r.jjmax != jjmax)) release_all_locked(r);
++   if (r.initialized) return;
++   r.max_lm_p_mu = max_lm_p_mu;
++   r.jjmax = jjmax;
++   // internal_init() uses su3::max_lmmu
++   su3::max_lmmu = max_lm_p_mu;
++   // su3lib needs 3j and 6j symbols only. However, we expect user to need also 9j symbols as well.
++   // if jjmax=max(2j)=-1 => set max(2j)=2max(lm + mu) to allow J values up to |L+S|<=2max(lm + mu)
++   wig_table_init(temp_two_j(r), 9);
++   internal_init();
++   r.initialized = true;
++}
++
++// Creates the state of the calling thread; initializes the library globally if needed.
++void create_state() {
++   thread_local Owner owner;  // constructed once per thread, destroyed at thread exit
++   (void)owner;
++   Registry &r = registry();
++   std::lock_guard<std::mutex> lock(r.m);
++   global_init_locked(r, r.max_lm_p_mu, r.jjmax);
++   std::unique_ptr<State> s(new State(&n_states));
++   wig_temp_init(temp_two_j(r));
++   s->temp = wigxjpf_global_temp;
++   r.states.insert(s.get());
++   slot = {s.release(), generation.load(std::memory_order_acquire)};
++}
++
++void release_own_state() {
++   if (slot.state == nullptr) return;
++   Registry &r = registry();
++   std::lock_guard<std::mutex> lock(r.m);
++   if (slot.gen == generation.load(std::memory_order_acquire) && r.states.erase(slot.state) != 0) {
++      delete slot.state;
++   }
++   slot.state = nullptr;
++   wigxjpf_global_temp = nullptr;
++}
++
++}  // namespace
++
++namespace detail {
++
++void ensure_thread() {
++   if (slot.state == nullptr || slot.gen != generation.load(std::memory_order_acquire)) create_state();
++   // a program may have released the WIGXJPF array of this thread by itself
++   else if (wigxjpf_global_temp == nullptr) {
++      wig_temp_init(temp_two_j(registry()));
++      slot.state->temp = wigxjpf_global_temp;
++   }
++}
++
++#ifdef DTU3R3_CACHE
++std::unordered_map<uint64_t, double> &dtu3r3_cache() {
++   ensure_thread();
++   return slot.state->cache;
++}
++#endif
++
++long live_thread_states() { return n_states.load(); }
++
++}  // namespace detail
++
+ // maximal value (lm + mu) is implicitly set to 100
+ // jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
+ void init(int max_lm_p_mu, int jjmax) {
+-   // internal_init() uses su3::max_lmmu => this needs this to be set here
+-   su3::max_lmmu = max_lm_p_mu;
+-   // max2LM = 2*max(LM) = max(lm + mu);
+-   const int max2LM = su3::max_lmmu;
+-   // su3lib needs 3j and 6j symbols only. However, we expect user to need also 9j symbols as well.
+-   // if jjmax=max(2j)=-1 => set max(2j)=2max(lm + mu) to allow J values up to |L+S|<=2max(lm+mu)
+-   if (jjmax == -1)
+    {
+-      wig_table_init(2 * max2LM, 9);
+-      wig_temp_init(2 * max2LM);
++      Registry &r = registry();
++      std::lock_guard<std::mutex> lock(r.m);
++      global_init_locked(r, max_lm_p_mu, jjmax);
+    }
+-   else
+-   {
+-      wig_table_init(jjmax, 9);
+-      wig_temp_init(jjmax);
+-   }
+-
+-   internal_init();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_init();
+-#endif
++   detail::ensure_thread();
+ }
+ 
+-// maximal value (lm + mu) is implicitly set to 100
+-// jjmax implicitly set to -1, in which case 2JJmax = max(lm + mu)
+-void init_thread(int max_lm_p_mu, int jjmax) {
+-   // internal_init() needs this to be set
+-   su3::max_lmmu = max_lm_p_mu;
+-   // max2LM = 2*max(LM) = max(lm + mu);
+-   const int max2LM = su3::max_lmmu;
++void init_thread(int max_lm_p_mu, int jjmax) { init(max_lm_p_mu, jjmax); }
+ 
+-   if (jjmax == -1) {
+-// must be called by a single thread only
+-#pragma omp single
+-      wig_table_init(2 * max2LM, 9);
+-
+-      wig_thread_temp_init(2 * max2LM);
+-   } else {
+-#pragma omp single
+-      wig_table_init(jjmax, 9);
+-
+-      wig_thread_temp_init(jjmax);
+-   }
+-
+-#pragma omp single
+-   internal_init();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_init();
+-#endif
++void finalize() {
++   Registry &r = registry();
++   std::lock_guard<std::mutex> lock(r.m);
++   release_all_locked(r);
+ }
+ 
+-void finalize() {
+-   wig_temp_free();
+-   wig_table_free();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_finalize();
+-#endif
+-}
+-
+-void finalize_thread() {
+-   wig_temp_free();
+-
+-// must be called by a single thread only
+-#pragma omp single
+-   wig_table_free();
+-
+-#ifdef DTU3R3_CACHE
+-   dtu3r3_cache_finalize();
+-#endif
+-}
++void finalize_thread() { release_own_state(); }
+ 
+ }  // namespace su3
+Binary file src/init.o added (13328 bytes)
+Binary file src/libSU3.a added (1537358 bytes)
+--- a/src/su3_so3.cpp
++++ b/src/su3_so3.cpp
+@@ -20,6 +20,7 @@
+ double dwr3(int jj1, int jj2, int jj3, int mm1, int mm2, int mm3)
+ {
+    int phase = ((-jj1 + jj2 - mm3) % 4) ? -1 : 1;
++   detail::ensure_thread();
+    return phase * std::sqrt(jj3 + 1) * wig3jj(jj1, jj2, jj3, mm1, mm2, -mm3);
+ }
+ 
+Binary file src/su3_so3.o added (21832 bytes)
+Binary file src/su3_su2u1.o added (418512 bytes)
+--- a/src/su3_u6z6.cpp
++++ b/src/su3_u6z6.cpp
+@@ -19,6 +19,7 @@
+ double drr3(int jj1, int jj2, int ll2, int ll1, int jj3, int ll3)
+ {
+    int phase = ((jj1 + jj2 + ll1 + ll2) % 4) ? -1 : 1;
++   detail::ensure_thread();
+    return phase * wig6jj(jj1, jj2, jj3, ll1, ll2, ll3);
+ }
+ 
+Binary file src/su3_u6z6.o added (502328 bytes)
+Binary file src/su3_u9.o added (7944 bytes)
+Binary file src/utils.o added (4456 bytes)
+Binary file tests/smoke added (873864 bytes)
+--- /dev/null
++++ b/tests/threads.cpp
+@@ -0,0 +1,40 @@
++// Threads of other origin than OpenMP: std::thread with per-thread calls, std::async without them.
++#include <cstdio>
++#include <future>
++#include <thread>
++#include <vector>
++
++#include <su3.h>
++
++static int work() {
++   std::vector<double> v;
++   su3::wu3r3w(4, 2, 2, 1, 3, 3, 3, 2, 4, v);
++   double e[] = {-0.162785860453956, -0.165620769240459, 0.175392331037762, -0.110873057323501};
++   int wrong = v.size() != 4;
++   for (size_t i = 0; i < v.size() && i < 4; ++i) wrong += !(std::abs(v[i] - e[i]) < 1e-12);
++   return wrong;
++}
++
++int main() {
++   int wrong = 0;
++   {  // documented per-thread calls, many threads at once
++      std::vector<std::thread> t;
++      std::vector<int> w(8);
++      for (int i = 0; i < 8; ++i)
++         t.emplace_back([&, i] { su3::init_thread(); w[i] = work(); su3::finalize_thread(); });
++      for (auto &x : t) x.join();
++      for (int x : w) wrong += x;
++   }
++   su3::init();
++   for (int round = 0; round < 2; ++round) {
++      std::vector<std::future<int>> f;
++      for (int i = 0; i < 8; ++i) f.push_back(std::async(std::launch::async, work));
++      for (auto &x : f) wrong += x.get();
++      su3::finalize();
++      su3::init();
++   }
++   wrong += work();
++   su3::finalize();
++   std::printf("wrong results: %d, live states: %ld\n", wrong, su3::detail::live_thread_states());
++   return wrong == 0 && su3::detail::live_thread_states() == 0 ? 0 : 1;
++}

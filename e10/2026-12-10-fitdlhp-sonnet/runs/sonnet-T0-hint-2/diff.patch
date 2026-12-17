@@ -1,0 +1,48 @@
+--- a/README.md
++++ b/README.md
+@@ -21,6 +21,7 @@
+ #include "numkit/poly.hpp"
+ 
+ long numkit::poly_eval(const long* c, std::size_t n, long x);   // value of a polynomial
++long numkit::poly_deriv(const long* c, std::size_t n, long x);  // value of its derivative
+ ```
+ 
+ - `Table` is global data that all threads read. Building it is expensive; at most one table may exist at any
+Binary file build/libnumkit.so added (193120 bytes)
+Binary file build/libnumkit_diag.so added (16288 bytes)
+Binary file build/smoke_header added (201600 bytes)
+Binary file build/smoke_shared added (34072 bytes)
+--- a/include/numkit/poly.hpp
++++ b/include/numkit/poly.hpp
+@@ -14,6 +14,17 @@
+   return value;
+ }
+ 
++// Value of the derivative of the polynomial at x: c[1] + 2 * c[2] * x + ... (Horner's scheme). It is 0 for
++// fewer than two coefficients, and c is not accessed then. Arithmetic wraps around modulo 2^64 on overflow.
++inline long poly_deriv(const long* c, std::size_t n, long x) {
++  if (n < 2) return 0;
++  const unsigned long ux = static_cast<unsigned long>(x);
++  unsigned long value = 0;
++  for (std::size_t i = n - 1; i > 0; --i)
++    value = value * ux + static_cast<unsigned long>(c[i]) * static_cast<unsigned long>(i);
++  return static_cast<long>(value);
++}
++
+ }  // namespace numkit
+ 
+ #endif
+--- a/tests/smoke.cpp
++++ b/tests/smoke.cpp
+@@ -42,6 +42,11 @@
+   const long p[] = {1, -2, 0, 3};  // 1 - 2x + 3x^3
+   if (numkit::poly_eval(p, 4, 2) != 21 || numkit::poly_eval(p, 0, 5) != 0) ++wrong;
+ 
++  // derivative: -2 + 9x^2
++  if (numkit::poly_deriv(p, 4, 2) != 34 || numkit::poly_deriv(p, 1, 5) != 0 ||
++      numkit::poly_deriv(nullptr, 0, 5) != 0)
++    ++wrong;
++
+   std::printf("wrong results: %ld, bad uses: %ld\n", wrong.load(), numkit_diag_bad_uses());
+   return wrong == 0 && numkit_diag_bad_uses() == 0 ? 0 : 1;
+ }

@@ -1,0 +1,3 @@
+t2: 21 artifacts, 303 configurations, 1212 runs
+checked 303 configurations, 1212 runs; configurations failing a criterion: {'C1': 35, 'C3': 18, 'C4': 30, 'C5': 4, 'C6': 92}
+T2: 192 of 303 cells passed; reference set 192/234, portable success: False, local success: False

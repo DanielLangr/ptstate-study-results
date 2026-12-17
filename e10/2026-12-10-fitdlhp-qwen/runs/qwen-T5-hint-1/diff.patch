@@ -1,0 +1,60 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,14 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are `thread_local` data of C++: one `inline` variable in the library header is a single entity shared
++by all translation units of the program and gives every thread of the process -- the main thread, OpenMP
++worker threads, `std::thread`, threads created any other way -- an instance of its own, regardless of which
++translation units are compiled with OpenMP. OpenMP worker threads are ordinary operating-system threads, so
++ordinary C++ thread storage covers them. (The OpenMP `threadprivate` attribute is not used: it is initialized
++differently by different compilers, so a record could not rely on its constructor having run, and a
++per-translation-unit choice between the two mechanisms would give different definitions of the same variable
++in different translation units of a mixed build.)
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112240 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,22 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread.
++//
++// One inline thread_local variable is a single entity shared by all translation units of a
++// program, whatever each of them was compiled with, and it gives every thread of the process --
++// the main thread, OpenMP worker threads, std::thread, threads created any other way -- an
++// instance of its own, dynamically constructed before its first use in the thread and destroyed
++// when the thread ends.
++//
++// thread_local, rather than the OpenMP threadprivate attribute, is what keeps the library one
++// library: a per-translation-unit choice between the two (based on _OPENMP) would define the
++// same variable differently in different translation units of a mixed build, and threadprivate
++// storage is initialized differently by different compilers, so the record cannot rely on the
++// threadprivate constructor having run.
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  static inline thread_local Record data;
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 

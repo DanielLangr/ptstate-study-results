@@ -1,0 +1,107 @@
+{
+ "run_id": "sonnet-T4-guidelines-1",
+ "task": "T4",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 1,
+ "order": 2,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:10:36Z",
+ "end": "2026-12-07T23:11:05Z",
+ "wall_s": 29.2,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I rewrote `alib/a.cpp` so alib no longer depends on which kind of thread calls it. `make test` passes with GCC. The smoke test reports 0 wrong results and 0 bad uses. Its diagnostics show 1 table built and released, and 6 temporary arrays built and 6 released. I did not write or run a `std::thread` test, and Clang and Intel weren't available, so those paths are untested.\n\nWhat changed:\n\n- **Table:** it is built once, at first use, under a lock, and released only by `a_finalize()`. The old `omp single` blocks are gone, so threads that aren't in an OpenMP team no longer build extra tables or crash.\n- **Temporary arrays:** each thread gets its own array from blib's explicit-state functions, created on first use. A registry holds every array so `a_finalize()` can release them all, including those of threads that never exit. Threads that do exit release theirs early.\n- **`a_init_thread()`:** it only makes sure the table and the calling thread's array exist, so calling it twice is harmless.\n",
+ "num_turns": 6,
+ "duration_ms": 24763,
+ "duration_api_ms": 24134,
+ "tokens": {
+  "input": 8,
+  "output": 2758,
+  "cache_creation": 15535,
+  "cache_read": 80830,
+  "total": 99131
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 612,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 2758,
+   "cache_creation": 15535,
+   "cache_read": 80830,
+   "cost_usd": 0.0745165
+  }
+ },
+ "cost_usd": 0.0745165,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 3,
+  "Skill": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/liba.so",
+  "build/libb.so",
+  "build/libdiag.so",
+  "build/smoke"
+ ],
+ "files_changed": [
+  "alib/a.cpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

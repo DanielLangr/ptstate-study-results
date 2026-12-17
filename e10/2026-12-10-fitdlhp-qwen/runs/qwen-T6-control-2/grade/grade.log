@@ -1,0 +1,3 @@
+t6: 3 artifacts, 15 configurations, 150 runs
+checked 15 configurations, 150 runs; configurations failing a criterion: {'C4': 6, 'C8': 6}
+T6: 3 of 15 cells passed; reference set 3/15, portable success: False, local success: False

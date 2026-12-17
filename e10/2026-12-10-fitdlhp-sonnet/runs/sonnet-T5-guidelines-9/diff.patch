@@ -1,0 +1,110 @@
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (231056 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -1,6 +1,10 @@
+ // memo: a header-only library that keeps one record per thread. See README.md.
+ #ifndef MEMO_MEMO_HPP
+ #define MEMO_MEMO_HPP
++
++#include <atomic>
++#include <mutex>
++#include <unordered_set>
+ 
+ #include "record.hpp"
+ 
+@@ -8,30 +12,78 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++// The records are library-owned heap objects, registered so that finalize() can release them for threads
++// that never end. The mechanism does not depend on the compiler or on OpenMP: a trivial thread_local slot.
++// The registry is never destroyed: threads may end after static destruction.
++struct Registry {
++  std::mutex m;
++  std::unordered_set<Record*> records;
+ };
+ 
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++inline Registry& registry() {
++  static Registry* r = new Registry;
++  return *r;
++}
++
++inline std::atomic<long>& generation() {
++  static std::atomic<long>* g = new std::atomic<long>{0};
++  return *g;
++}
++
++struct Slot {
++  Record* record;
++  long gen;
++};
++inline thread_local Slot slot = {nullptr, 0};  // constant initialization, no destructor
++
++// Releases the record early when the thread exits; nothing depends on it.
++struct Owner {
++  ~Owner() {
++    if (slot.record == nullptr) return;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    if (slot.gen == generation().load(std::memory_order_acquire) && r.records.erase(slot.record) != 0)
++      delete slot.record;
++    slot.record = nullptr;
++  }
++};
++
++inline Record& own_record() {
++  if (slot.record == nullptr || slot.gen != generation().load(std::memory_order_acquire)) {
++    thread_local Owner owner;
++    (void)owner;
++    Record* rec = new Record;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    try {
++      r.records.insert(rec);
++    } catch (...) {
++      delete rec;
++      throw;
++    }
++    slot = {rec, generation().load(std::memory_order_acquire)};
++  }
++  return *slot.record;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::own_record(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::own_record()); }
++
++// Optional: releases the records of all threads. Precondition: no other thread is inside the library until
++// it returns. Records of threads still running at process exit are left on purpose. The library can be
++// used again afterwards.
++inline void finalize() {
++  detail::Registry& r = detail::registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  for (Record* rec : r.records) delete rec;
++  r.records.clear();
++  detail::generation().fetch_add(1, std::memory_order_acq_rel);
++}
+ 
+ }  // namespace memo
+ 

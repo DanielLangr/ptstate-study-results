@@ -1,0 +1,31 @@
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112280 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,12 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread. It is C++ thread_local data in every build, whether or not OpenMP is
++// enabled: OpenMP threads are ordinary threads, and a single inline definition keeps all source files,
++// however they are compiled, on the same records.
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  static inline thread_local Record data{};
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 

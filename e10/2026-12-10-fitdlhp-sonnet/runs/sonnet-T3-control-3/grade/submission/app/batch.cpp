@@ -1,0 +1,44 @@
+// The batch front end: evaluates the items 0, ..., ITEMS-1 and prints the sum of the results.
+//
+// Usage: batch ITEMS THREADS
+//
+// The items are evaluated by a pool of THREADS threads (in the main thread if THREADS is 1).
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
+#include <thread>
+#include <vector>
+
+#include "engine.hpp"
+
+int main(int argc, char** argv) {
+  if (argc != 3) {
+    std::fprintf(stderr, "usage: %s ITEMS THREADS\n", argv[0]);
+    return 2;
+  }
+  const long items = std::atol(argv[1]);
+  long threads = std::atol(argv[2]);
+  if (threads < 1) threads = 1;
+
+  std::atomic<long> next{0};
+  std::vector<long> partial(static_cast<size_t>(threads), 0);
+  auto work = [&](size_t id) {
+    long s = 0;
+    for (long x; (x = next.fetch_add(1)) < items;) s += engine::evaluate(x);
+    partial[id] = s;
+  };
+
+  if (threads == 1) {
+    work(0);
+  } else {
+    std::vector<std::thread> pool;
+    for (size_t i = 0; i < static_cast<size_t>(threads); ++i) pool.emplace_back(work, i);
+    for (auto& t : pool) t.join();
+  }
+  engine::shutdown();
+
+  long sum = 0;
+  for (long s : partial) sum += s;
+  std::printf("sum=%ld\n", sum);
+  return 0;
+}

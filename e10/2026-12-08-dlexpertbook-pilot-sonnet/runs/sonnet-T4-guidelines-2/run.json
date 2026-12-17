@@ -1,0 +1,107 @@
+{
+ "run_id": "sonnet-T4-guidelines-2",
+ "task": "T4",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 2,
+ "order": 23,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:14:34Z",
+ "end": "2026-12-07T23:14:57Z",
+ "wall_s": 23.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I rewrote `alib/a.cpp`, and the smoke test now passes. It reports 0 wrong results and 0 bad uses, one table built and released, and 6 temporary arrays built and 6 released. I ran it only with GCC and only the OpenMP smoke test, so I haven't tested `std::thread` programs, programs that call blib directly, or Clang and Intel.\n\nalib now uses only blib's explicit-state functions (`b_temp_alloc`, `b_compute_with`) and never touches blib's own per-thread state. That is what lets programs that call blib directly keep working alongside it. The pieces, following the `ptstate-library` skill:\n\n- **Table:** it is built on the first `a_compute()` call, under a lock. Only one table exists at a time, and the compute path never runs before it is built.\n- **Temporary arrays:** each thread gets its own array on its first `a_compute()`. A registry owns every array, so `a_finalize()` can release all of them, including those of idle pool threads. A thread that exits releases its own array early, but nothin",
+ "num_turns": 6,
+ "duration_ms": 19440,
+ "duration_api_ms": 18633,
+ "tokens": {
+  "input": 8,
+  "output": 2433,
+  "cache_creation": 15922,
+  "cache_read": 81426,
+  "total": 99789
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 462,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 2433,
+   "cache_creation": 15922,
+   "cache_read": 81426,
+   "cost_usd": 0.0722936
+  }
+ },
+ "cost_usd": 0.0722936,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 3,
+  "Skill": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/liba.so",
+  "build/libb.so",
+  "build/libdiag.so",
+  "build/smoke"
+ ],
+ "files_changed": [
+  "alib/a.cpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

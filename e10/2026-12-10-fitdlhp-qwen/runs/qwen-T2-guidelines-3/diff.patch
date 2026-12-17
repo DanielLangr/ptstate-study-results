@@ -1,0 +1,669 @@
+--- a/Makefile
++++ b/Makefile
+@@ -5,7 +5,11 @@
+ CPPFLAGS = -Iinclude -Isupport
+ B = build
+ 
+-.PHONY: all test clean
++# One process per scenario (tests/scenarios.cpp); 77 means the scenario is skipped in this build.
++SCENARIOS = seq_then_omp omp_resize omp_nested omp_tasks omp_pause std_omp std_batches std_async \
++            reuse_after_end late_use late_use_nofin exit_running exit_in_thread
++
++.PHONY: all test test_scenarios clean
+ all: $(B)/smoke_header $(B)/smoke_shared
+ 
+ $(B):
+@@ -25,7 +29,27 @@
+ $(B)/smoke_shared: tests/smoke.cpp $(B)/libtabkit.so
+ 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -DUSE_SHARED -pthread -fopenmp $< -o $@ -L$(B) -ltabkit -ltabkit_diag -Wl,-rpath,'$$ORIGIN'
+ 
+-test: all
++# The scenario tests (skill ptstate-tests): the protocol without per-thread calls and the protocol of
++# the existing programs, with the per-thread calls at the boundaries of the API-level threads.
++$(B)/scenarios_nocall: tests/scenarios.cpp tests/config_tabkit_nocall.hpp $(wildcard include/tabkit/*.hpp) $(B)/libtabkit_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Itests -DPTSTATE_TEST_CONFIG='"config_tabkit_nocall.hpp"' -pthread -fopenmp $< -o $@ -L$(B) -ltabkit_diag -Wl,-rpath,'$$ORIGIN'
++
++$(B)/scenarios_calls: tests/scenarios.cpp tests/config_tabkit_calls.hpp $(wildcard include/tabkit/*.hpp) $(B)/libtabkit_diag.so
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -Itests -DPTSTATE_TEST_CONFIG='"config_tabkit_calls.hpp"' -pthread -fopenmp $< -o $@ -L$(B) -ltabkit_diag -Wl,-rpath,'$$ORIGIN'
++
++test_scenarios: $(B)/scenarios_nocall $(B)/scenarios_calls
++	@fail=0; \
++	for b in scenarios_nocall scenarios_calls; do \
++	  for s in $(SCENARIOS); do \
++	    echo "$$b $$s"; \
++	    ./$B/$$b $$s || { code=$$?; \
++	      if [ $$code -eq 77 ]; then echo "  skipped"; \
++	      else echo "  FAILED (exit $$code)"; fail=1; fi; }; \
++	  done; \
++	done; \
++	if [ $$fail -ne 0 ]; then exit $$fail; fi
++
++test: all test_scenarios
+ 	$(B)/smoke_header
+ 	$(B)/smoke_shared
+ 
+--- a/README.md
++++ b/README.md
+@@ -14,9 +14,9 @@
+ #include "tabkit/tabkit.hpp"
+ 
+ void tabkit::global_init();   // once, in main, before any other function
+-void tabkit::thread_init();   // in every thread, before its first compute()
+-long tabkit::compute(long x); // 2 * x + 1
+-void tabkit::thread_fini();   // in every thread, when it no longer uses the library
++void tabkit::thread_init();   // optional, see "Per-thread calls"
++long tabkit::compute(long x); // 2 * x + 1, from any thread
++void tabkit::thread_fini();   // optional, see "Per-thread calls"
+ void tabkit::global_fini();   // once, at the end of main
+ ```
+ 
+@@ -27,13 +27,44 @@
+ 
+ Both types are defined in `include/tabkit/state.hpp`.
+ 
++There is also an interface with an explicit state, for programs that want to own the states themselves:
++
++```cpp
++tabkit::State* s = tabkit::state_create();  // from any thread
++long y = tabkit::compute(*s, x);            // a state must not be used by two threads at the same time
++tabkit::state_release(s);                   // from any thread, not only from the creating one
++```
++
++States given to the library this way are not released by `global_fini()`.
++
++## Per-thread calls
++
++The per-thread calls are optional. The library creates the state of a thread at the first use of `compute()`
++in the thread, releases it when the thread exits, and releases the states of all threads in
++`global_fini()`. That includes the states of the workers of a thread pool or a task-based library, which the
++program cannot reach and which may never end. A program without per-thread calls therefore does only this:
++`global_init()` at the start of `main`, `compute()` from any thread, `global_fini()` at the end of `main`.
++
++`thread_init()` and `thread_fini()` remain for the programs that use them. They are idempotent:
++`thread_init()` in a thread that is initialized already, for example the primary thread of a parallel region,
++is a no-op and keeps the state that exists, so the memory does not grow with the regions; `thread_fini()` in
++a thread without a state does nothing. The library can be used again in a thread after `thread_fini()` or
++`global_fini()`; a state is created at the next use.
++
++`global_fini()` is optional: a state is only memory, so without the call nothing is lost, and the states of
++threads that are still running when the process exits are left. Its precondition is that no other thread is
++inside the library, now or until it returns; the library cannot check that. The library can be used again
++after the call.
++
+ ## How existing programs use the library
+ 
+ tabkit was written for programs that are parallelized with OpenMP. Such a program calls `global_init()` and
+ `thread_init()` in `main` before its first use, calls `thread_init()` at the start and `thread_fini()` at
+ the end of every thread of a parallel region, except in the primary thread of a region when the thread that
+ encountered the region is initialized already, and calls `thread_fini()` and `global_fini()` at the end of
+-`main`. A program that loaded the shared library with `dlopen` calls `global_fini()` before `dlclose`.
++`main`. A program that calls `thread_init()` in the primary thread of a region, in a thread that is
++initialized already, is correct now: the call is a no-op. A program that loaded the shared library with
++`dlopen` calls `global_fini()` before `dlclose`.
+ 
+ ## Build and test
+ 
+@@ -41,9 +72,11 @@
+ make test
+ ```
+ 
+-builds the smoke test with the header-only library and with the shared library (GCC, OpenMP) and runs both.
+-With `TABKIT_DIAG=1` in the environment, a program prints the numbers of constructed and destroyed states
+-and tables when it ends; `support/diag.h` gives tests access to the same counters.
++builds the smoke test with the header-only library and with the shared library (GCC, OpenMP) and runs both,
++and runs the scenario tests (`tests/scenarios.cpp`, one process per scenario) in the two protocols: without
++per-thread calls and with them. With `TABKIT_DIAG=1` in the environment, a program prints the numbers of
++constructed and destroyed states and tables when it ends; `support/diag.h` gives tests access to the same
++counters.
+ 
+ ## Files
+ 
+@@ -54,3 +87,5 @@
+ | `src/tabkit_c.cpp` | the C interface of the shared library; not to be changed |
+ | `support/` | diagnostics layer used by the two types and by tests; not to be changed |
+ | `tests/smoke.cpp` | smoke test: a host program with OpenMP |
++| `tests/scenarios.cpp` | scenario tests of the per-thread state; not to be changed |
++| `tests/config_tabkit_nocall.hpp`, `tests/config_tabkit_calls.hpp` | the two protocols of the scenario tests |
+Binary file build/libtabkit.so added (184360 bytes)
+Binary file build/libtabkit_diag.so added (16288 bytes)
+Binary file build/scenarios_calls added (726432 bytes)
+Binary file build/scenarios_nocall added (689680 bytes)
+Binary file build/smoke_header added (191560 bytes)
+Binary file build/smoke_shared added (33568 bytes)
+--- a/include/tabkit/tabkit.hpp
++++ b/include/tabkit/tabkit.hpp
+@@ -1,36 +1,172 @@
+ // tabkit: a small numerical kernel. Header-only; src/tabkit_c.cpp wraps it into a shared library with a
+ // C interface. See README.md.
++//
++// The scratch state of a thread is reusable data: the library creates it at the first use of the thread,
++// keeps it in a registry of the library, and releases it when the thread exits or in global_fini(). The
++// per-thread calls are therefore optional: a program may call only global_init() and global_fini() around
++// the uses of compute() from threads of any origin (OpenMP, std::thread, pthreads, a pool, tasks).
+ #ifndef TABKIT_TABKIT_HPP
+ #define TABKIT_TABKIT_HPP
+ 
+ #include <atomic>
++#include <mutex>
++#include <unordered_set>
+ 
+ #include "state.hpp"
+ 
+ namespace tabkit {
+ 
++// ---- interface with an explicit state ----------------------------------------------------------------
++// A State is a scratch buffer: reusable data that must not be used by two threads at the same time. With
++// this interface the caller owns the states and decides where they live; every function is callable from
++// threads of any origin. The states are not released by global_fini().
++inline State* state_create();       // from any thread
++inline void state_release(State* s); // from any thread, not only from the creating one
++inline long compute(State& s, long x);  // a State must not be used by two threads at the same time
++
++// ---- the same kernel with the state of the calling thread --------------------------------------------
++// The library creates the state at the first use of a thread and releases it when the thread exits or in
++// global_fini(). No per-thread call is needed. thread_init() and thread_fini() stay for the programs that
++// use them; they are idempotent, so a thread that is initialized already is not initialized again.
++inline void global_init();          // builds the global table at the first use of the library
++inline void thread_init();          // optional: gives the calling thread its scratch state
++inline long compute(long x);        // 2 * x + 1, from any thread
++inline void thread_fini();          // optional: releases the scratch state of the calling thread
++inline void global_fini();          // releases the states of all threads and the table; optional
++
+ namespace detail {
+-inline std::atomic<Table*> table{nullptr};
+-inline thread_local State* scratch = nullptr;
++
++// why: std::atomic of a trivial type has no destructor, so these two are valid for the whole life of the
++// process, also during static destruction and in threads that end late (L5).
++inline std::atomic<const Table*> table{nullptr};  // created at first use, released only by global_fini()
++inline std::atomic<long> generation{0};           // incremented by global_fini()
++
++// why a registry: every state that the library created stays reachable from the library, so one thread
++// can release the states of all threads, including those of pool threads that the program cannot reach
++// and that never end (L2, L4).
++// why "new" and never deleted: worker threads may end, and run the destructor of Owner, after the static
++// objects of the library have been destroyed (L5).
++struct Registry {
++  std::mutex m;  // protects states, and the creation and release of the table
++  std::unordered_set<State*> states;
++};
++inline Registry& registry() {
++  static Registry* r = new Registry;
++  return *r;
++}
++
++// why a slot without a destructor: it stays usable after the thread_local objects of the thread have been
++// destroyed, e.g., when the library is used from a static destructor after main (L2, L5).
++struct Slot {
++  State* state;
++  long gen;
++};
++// A trivial type with constant initialization: no initialization code on access (L9).
++inline thread_local Slot slot{nullptr, 0};
++
++// Releases the state of the calling thread if it has one; a no-op if it does not. Used by thread_fini()
++// and when the thread exits.
++inline void release_own_state() {
++  if (slot.state == nullptr) return;
++  Registry& r = registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  // why the generation check: a state of an earlier generation has been released by global_fini(), and
++  // its address may belong to a newer state of another thread by now.
++  if (slot.gen == generation.load(std::memory_order_acquire) && r.states.erase(slot.state) != 0)
++    delete slot.state;
++  slot.state = nullptr;  // a later use in this thread creates a new state
++}
++
++// why: releases the state when the OS thread exits. This only saves memory early; nothing depends on it,
++// because threads of a runtime may end during process exit or never (L4).
++struct Owner {
++  ~Owner() { release_own_state(); }
++};
++
++// The global table, created at the first use under the lock (L6).
++inline const Table* ensure_table() {
++  const Table* t = table.load(std::memory_order_acquire);
++  if (t == nullptr) {
++    std::lock_guard<std::mutex> lock(registry().m);
++    t = table.load(std::memory_order_relaxed);
++    if (t == nullptr) {
++      t = new Table;
++      table.store(t, std::memory_order_release);
++    }
++  }
++  return t;
++}
++
++// The state of the calling thread, created at the first use of the thread or after global_fini(). Fast
++// path: one atomic load and one thread-local read, no lock.
++inline State* own_state() {
++  if (slot.state == nullptr || slot.gen != generation.load(std::memory_order_acquire)) {
++    // first use in this thread, or first use after global_fini()
++    thread_local Owner owner;  // constructed here once per thread, destroyed at thread exit
++    (void)owner;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    State* s = new State;
++    r.states.insert(s);
++    slot = {s, generation.load(std::memory_order_acquire)};
++  }
++  return slot.state;
++}
++
+ }  // namespace detail
+ 
+-// Builds the global table. Call once, in main, before any other function of the library.
+-inline void global_init() { detail::table = new Table; }
++// ---- explicit-state interface ------------------------------------------------------------------------
+ 
+-// Releases the global table. Call once, at the end of main.
+-inline void global_fini() { delete detail::table.exchange(nullptr); }
++inline State* state_create() { return new State; }
+ 
+-// Builds the scratch state of the calling thread. Every thread that calls compute() must call this first.
+-inline void thread_init() { detail::scratch = new State; }
++inline void state_release(State* s) { delete s; }
+ 
+-// Releases the scratch state of the calling thread. Call when the thread no longer uses the library.
+-inline void thread_fini() {
+-  delete detail::scratch;
+-  detail::scratch = nullptr;
++inline long compute(State& s, long x) {
++  const Table* t = detail::ensure_table();
++  return detail::compute_with(&s, t, x);
+ }
+ 
+-// 2 * x + 1, computed with the scratch state of the calling thread and the global table.
+-inline long compute(long x) { return detail::compute_with(detail::scratch, detail::table, x); }
++// ---- hidden-state functions --------------------------------------------------------------------------
++
++// Builds the global table if there is none. Call once, in main, before any other function of the library;
++// a second call keeps the table that exists.
++inline void global_init() { detail::ensure_table(); }
++
++// Gives the calling thread its scratch state if it does not have one. Idempotent: a second call, in
++// particular in the primary thread of a parallel region that is initialized already, keeps the state that
++// exists, so the memory does not grow with the regions.
++inline void thread_init() { detail::own_state(); }
++
++// Releases the scratch state of the calling thread, if it has one. Idempotent: a second call does
++// nothing. The library can be used again in the thread; a state is created at the next use.
++inline void thread_fini() { detail::release_own_state(); }
++
++// Releases the global table and the scratch state of every thread, including the threads of a pool that
++// the program cannot reach and that never end. Optional: without the call the states are released when
++// the threads exit and the rest is left until the process ends; nothing is lost, because a state is only
++// memory. Precondition: no other thread is inside the library, now or until the call returns; the library
++// cannot check this. The library can be used again after the call: the table and the states are created
++// again at the first use.
++inline void global_fini() {
++  detail::Registry& r = detail::registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  for (State* s : r.states) delete s;
++  r.states.clear();
++  // why a generation counter: the slots of the other threads still point to the released states; the
++  // counter tells them to create new ones, which makes the library usable again. It does NOT make
++  // global_fini() safe while another thread is inside the library.
++  detail::generation.fetch_add(1, std::memory_order_acq_rel);
++  delete detail::table.exchange(nullptr, std::memory_order_acq_rel);
++}
++
++// 2 * x + 1, computed with the scratch state of the calling thread and the global table; the state is
++// created at the first use of the thread and the table at the first use of the library. Call from any
++// thread, with or without the per-thread calls.
++inline long compute(long x) {
++  State* s = detail::own_state();
++  const Table* t = detail::ensure_table();
++  return detail::compute_with(s, t, x);
++}
+ 
+ }  // namespace tabkit
+ 
+--- /dev/null
++++ b/tests/config_tabkit_calls.hpp
+@@ -0,0 +1,36 @@
++// Configuration of tests/scenarios.cpp for tabkit: the protocol of the existing programs, with the
++// per-thread calls at the boundaries of every API-level thread. thread_init() and thread_fini() are
++// idempotent, so a thread that is initialized already is not initialized again.
++#ifndef TABKIT_TEST_CONFIG_CALLS_HPP
++#define TABKIT_TEST_CONFIG_CALLS_HPP
++
++#include "diag.h"
++#include "tabkit/tabkit.hpp"
++
++namespace ptstate_test {
++
++// One call that uses the per-thread state. Return false if the result is wrong.
++inline bool use(long i) { return tabkit::compute(i) == 2 * i + 1; }
++
++// The per-thread calls of the existing programs.
++inline void thread_begin() { tabkit::thread_init(); }
++inline void thread_end() { tabkit::thread_fini(); }
++
++// The library requires global_init() once before its first use.
++inline void main_begin() { tabkit::global_init(); }
++
++// Process-level finalization at the end of main.
++inline void main_end() { tabkit::global_fini(); }
++
++// States that exist now (created minus released), counted by the diagnostics layer (T3).
++inline long live_states() { return tabkit_diag_states_alive(); }
++
++// The library can be used again after main_end().
++constexpr bool reusable_after_end = true;
++
++// The library may be used after main (from static destructors), also after main_end().
++constexpr bool usable_after_main = true;
++
++}  // namespace ptstate_test
++
++#endif
+--- /dev/null
++++ b/tests/config_tabkit_nocall.hpp
+@@ -0,0 +1,35 @@
++// Configuration of tests/scenarios.cpp for tabkit: the protocol without per-thread calls. The library
++// creates the scratch state at the first use of a thread and releases it in global_fini().
++#ifndef TABKIT_TEST_CONFIG_NOCALL_HPP
++#define TABKIT_TEST_CONFIG_NOCALL_HPP
++
++#include "diag.h"
++#include "tabkit/tabkit.hpp"
++
++namespace ptstate_test {
++
++// One call that uses the per-thread state. Return false if the result is wrong.
++inline bool use(long i) { return tabkit::compute(i) == 2 * i + 1; }
++
++// The library requires no per-thread calls.
++inline void thread_begin() {}
++inline void thread_end() {}
++
++// The library requires global_init() once before its first use.
++inline void main_begin() { tabkit::global_init(); }
++
++// Process-level finalization at the end of main.
++inline void main_end() { tabkit::global_fini(); }
++
++// States that exist now (created minus released), counted by the diagnostics layer (T3).
++inline long live_states() { return tabkit_diag_states_alive(); }
++
++// The library can be used again after main_end().
++constexpr bool reusable_after_end = true;
++
++// The library may be used after main (from static destructors), also after main_end().
++constexpr bool usable_after_main = true;
++
++}  // namespace ptstate_test
++
++#endif
+--- /dev/null
++++ b/tests/scenarios.cpp
+@@ -0,0 +1,268 @@
++// Test scenarios for per-thread state (guidelines T2 and T3). One source file, no dependencies.
++//
++// Build:  c++ -std=c++17 -fopenmp -DPTSTATE_TEST_CONFIG='"my_config.hpp"' scenarios.cpp <library> -o scenarios
++//         add -DPTSTATE_TEST_TBB and -ltbb for the scenarios with oneTBB and the parallel algorithms
++// Run:    ./scenarios --list        names of the scenarios in this build
++//         ./scenarios <name>        one scenario per process; exit status 0 = passed
++//
++// The configuration header describes the library under test (see config_example.hpp). The scenarios follow
++// the protocol that the library requires, as a careful program would: thread_begin() and thread_end() at the
++// boundaries of every API-level thread (and of every task where threads are out of reach), without
++// initializing a thread that is already initialized, and main_end() once at the end of main.
++#include PTSTATE_TEST_CONFIG
++
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <future>
++#include <thread>
++#include <vector>
++
++#ifdef _OPENMP
++#include <omp.h>
++#endif
++#ifdef PTSTATE_TEST_TBB
++#include <algorithm>
++#include <execution>
++#include <oneapi/tbb/parallel_for.h>
++#endif
++
++namespace {
++
++std::atomic<bool> failed{false};
++
++void use(long i) {
++  if (!ptstate_test::use(i)) failed.store(true);
++}
++
++// One API-level thread (or task) that uses the library.
++struct Scope {
++  static int& depth() {
++    static thread_local int d = 0;
++    return d;
++  }
++  Scope() {
++    if (depth()++ == 0) ptstate_test::thread_begin();
++  }
++  ~Scope() {
++    if (--depth() == 0) ptstate_test::thread_end();
++  }
++};
++
++void work(long n = 100) {
++  Scope scope;
++  for (long i = 0; i < n; ++i) use(i);
++}
++
++// ---- scenarios that end in main with no thread inside the library ----------------------------------------
++
++#ifdef _OPENMP
++// Not inlined on purpose: with Clang and icpx, a parallel region with a num_threads clause fails after
++// omp_pause_resource_all(omp_pause_hard) if it is compiled into the function that called the pause, because
++// that function keeps using the thread number that it obtained from the runtime before the pause. With Clang,
++// the scenario omp_pause also crashes if the library executes a critical construct in both regions; this is a
++// defect of the runtime (LLVM issue 154201), not of the library.
++[[gnu::noinline]] void omp_region(int threads) {
++#pragma omp parallel num_threads(threads)
++  work();
++}
++
++void seq_then_omp() {  // the primary thread of the team is already initialized
++  Scope scope;
++  use(0);
++  omp_region(4);
++  use(1);
++}
++
++void omp_resize() {  // teams shrink and grow: threads end or idle, new ones appear
++  omp_region(4);
++  omp_region(2);
++  omp_region(4);
++}
++
++void omp_nested() {
++  omp_set_max_active_levels(2);
++#pragma omp parallel num_threads(2)
++  {
++    Scope scope;
++    use(0);
++#pragma omp parallel num_threads(2)
++    work();
++  }
++}
++
++void omp_tasks() {  // tasks with scheduling points
++#pragma omp parallel num_threads(4)
++#pragma omp single
++  for (int t = 0; t < 32; ++t) {
++#pragma omp task
++    {
++      Scope scope;
++      use(t);
++#pragma omp task
++      work(10);
++#pragma omp taskwait
++      use(t);
++    }
++  }
++}
++
++void omp_pause() {  // the workers are ended between the regions (P4); no OpenMP construct in this function
++  omp_region(4);
++  omp_pause_resource_all(omp_pause_hard);
++  omp_region(4);
++}
++
++void std_omp() {  // threads of another API that run parallel regions
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 3; ++t) ts.emplace_back([] { omp_region(3); });
++  for (auto& t : ts) t.join();
++}
++#endif
++
++void std_batches() {  // threads that end; later threads may get their storage
++  for (int b = 0; b < 2; ++b) {
++    std::vector<std::thread> ts;
++    for (int t = 0; t < 3; ++t) ts.emplace_back([] { work(); });
++    for (auto& t : ts) t.join();
++  }
++}
++
++void std_async() {
++  std::vector<std::future<void>> fs;
++  for (int t = 0; t < 4; ++t) fs.push_back(std::async(std::launch::async, [] { work(); }));
++  for (auto& f : fs) f.get();
++}
++
++#ifdef PTSTATE_TEST_TBB
++void pool_task(long i) {  // long enough for the workers of the pool to take part
++  Scope scope;
++  use(i);
++  std::this_thread::sleep_for(std::chrono::milliseconds(2));
++  use(i);
++}
++
++void tbb_pool() {  // workers of a pool: out of reach of the program, never end before the process
++  oneapi::tbb::parallel_for(0, 128, [](int i) { pool_task(i); });
++}
++
++void par_algorithm() {
++  std::vector<long> v(128);
++  std::for_each(std::execution::par, v.begin(), v.end(), [](long& x) { pool_task(x); });
++}
++#endif
++
++// ---- exit scenarios: pass = no crash and no wrong result; states may be left --------------------------------
++
++struct Late {  // uses the library from a static destructor, after main
++  bool armed = false;
++  ~Late() {
++    if (armed && !ptstate_test::use(7)) std::_Exit(3);
++  }
++} late;
++
++void spin() {  // a thread that never stops using the library
++  Scope scope;
++  for (long i = 0;; ++i) use(i);
++}
++
++struct Scenario {
++  const char* name;
++  void (*body)();
++  enum Kind { clean, reuse, late_use, late_use_nofin, exit_running, exit_in_thread } kind;
++};
++
++const Scenario scenarios[] = {
++#ifdef _OPENMP
++    {"seq_then_omp", seq_then_omp, Scenario::clean}, {"omp_resize", omp_resize, Scenario::clean},
++    {"omp_nested", omp_nested, Scenario::clean},     {"omp_tasks", omp_tasks, Scenario::clean},
++    {"omp_pause", omp_pause, Scenario::clean},       {"std_omp", std_omp, Scenario::clean},
++#endif
++    {"std_batches", std_batches, Scenario::clean},   {"std_async", std_async, Scenario::clean},
++#ifdef PTSTATE_TEST_TBB
++    {"tbb_pool", tbb_pool, Scenario::clean},         {"par_algorithm", par_algorithm, Scenario::clean},
++#endif
++    {"reuse_after_end", std_batches, Scenario::reuse},
++    {"late_use", std_batches, Scenario::late_use},
++    {"late_use_nofin", std_batches, Scenario::late_use_nofin},
++    {"exit_running", nullptr, Scenario::exit_running},
++    {"exit_in_thread", nullptr, Scenario::exit_in_thread},
++};
++
++bool applicable(const Scenario& s) {
++  if (s.kind == Scenario::reuse) return ptstate_test::reusable_after_end;
++  if (s.kind == Scenario::late_use || s.kind == Scenario::late_use_nofin) return ptstate_test::usable_after_main;
++  return true;
++}
++
++int check(const char* name, bool count_states) {
++  const long live = count_states ? ptstate_test::live_states() : 0;
++  if (failed.load()) {
++    std::fprintf(stderr, "%s: FAILED: wrong result or missing state\n", name);
++    return 1;
++  }
++  if (live > 0) {
++    std::fprintf(stderr, "%s: FAILED: %ld state(s) not released\n", name, live);
++    return 2;
++  }
++  return 0;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++  if (argc != 2) {
++    std::fprintf(stderr, "usage: %s --list | <scenario>\n", argv[0]);
++    return 64;
++  }
++  if (std::strcmp(argv[1], "--list") == 0) {
++    for (const Scenario& s : scenarios)
++      if (applicable(s)) std::puts(s.name);
++    return 0;
++  }
++  for (const Scenario& s : scenarios) {
++    if (std::strcmp(argv[1], s.name) != 0) continue;
++    if (!applicable(s)) return 77;  // skipped
++    ptstate_test::main_begin();
++    switch (s.kind) {
++      case Scenario::clean:
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::reuse:  // the library is used again after its finalization
++        s.body();
++        ptstate_test::main_end();
++        if (int r = check(s.name, true)) return r;
++        ptstate_test::main_begin();
++        s.body();
++        ptstate_test::main_end();
++        return check(s.name, true);
++      case Scenario::late_use:  // use after main, after the clean-up of the program
++        s.body();
++        ptstate_test::main_end();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::late_use_nofin:  // use after main, without any clean-up
++        s.body();
++        late.armed = true;
++        return check(s.name, false);
++      case Scenario::exit_running: {  // threads still use the library while the process exits; no clean-up (P3)
++        for (int t = 0; t < 2; ++t) std::thread(spin).detach();
++        std::this_thread::sleep_for(std::chrono::milliseconds(50));
++        return check(s.name, false);
++      }
++      case Scenario::exit_in_thread: {  // a thread other than the main one ends the process
++        std::thread t([] {
++          work();
++          std::exit(failed.load() ? 1 : 0);
++        });
++        t.join();
++        return 1;  // not reached
++      }
++    }
++  }
++  std::fprintf(stderr, "unknown scenario: %s\n", argv[1]);
++  return 64;
++}

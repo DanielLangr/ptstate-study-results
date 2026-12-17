@@ -1,0 +1,81 @@
+--- a/alib/a.cpp
++++ b/alib/a.cpp
+@@ -1,27 +1,64 @@
+ // alib: a library built on blib (blib/b.h). Interface and rules: alib/a.h.
+ //
+-// a_init_thread() and a_finalize_thread() wrap the global and the per-thread functions of blib. The
+-// global ones run in "omp single" constructs, so that one thread of the team that calls them builds and
+-// releases the table.
++// Works with any threading: OpenMP, std::thread, or others. Every thread keeps a nesting count of its
++// a_init_thread() calls and its own temporary array (explicit-state interface of blib, so that the
++// array of blib's convenience interface, which programs may use directly, is never touched). The
++// global table is reference-counted over the threads that currently hold an array, under a mutex:
++// built by the first thread to initialize, released by the last to finalize.
++#include <mutex>
++
+ #include "a.h"
+ 
+ #include "../blib/b.h"
+ 
++namespace {
++
++std::mutex table_mutex;
++long table_users = 0;
++
++void table_acquire() {
++  std::lock_guard<std::mutex> lock(table_mutex);
++  if (table_users++ == 0) b_table_init();
++}
++
++void table_release() {
++  std::lock_guard<std::mutex> lock(table_mutex);
++  if (--table_users == 0) b_table_free();
++}
++
++struct ThreadState {
++  long depth = 0;
++  void* temp = nullptr;
++
++  void release() {
++    if (temp != nullptr) {
++      b_temp_free(temp);
++      temp = nullptr;
++      table_release();
++    }
++    depth = 0;
++  }
++  ~ThreadState() { release(); }  // thread ended without a_finalize_thread()
++};
++
++thread_local ThreadState state;
++
++}  // namespace
++
+ extern "C" {
+ 
+ void a_init_thread() {
+-#pragma omp single
+-  b_table_init();
+-  b_thread_init();
++  if (state.depth++ > 0) return;
++  table_acquire();
++  state.temp = b_temp_alloc();
+ }
+ 
+ void a_finalize_thread() {
+-  b_thread_free();
+-#pragma omp single
+-  b_table_free();
++  if (state.depth == 0) return;
++  if (--state.depth == 0) state.release();
+ }
+ 
+-long a_compute(long x) { return b_compute(x); }
++long a_compute(long x) { return b_compute_with(x, state.temp); }
+ 
+ void a_finalize() {}
+ 
+Binary file build/liba.so added (30392 bytes)
+Binary file build/libb.so added (27720 bytes)
+Binary file build/libdiag.so added (16280 bytes)
+Binary file build/smoke added (32184 bytes)

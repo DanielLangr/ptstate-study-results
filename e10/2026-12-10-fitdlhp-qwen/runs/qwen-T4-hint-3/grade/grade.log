@@ -1,0 +1,3 @@
+t4: 9 artifacts, 12 configurations, 72 runs
+checked 12 configurations, 72 runs; configurations failing a criterion: {'C1': 10, 'C2': 12, 'C4': 10, 'C5': 11, 'C6': 9}
+T4: 0 of 12 cells passed; reference set 0/12, portable success: False, local success: False

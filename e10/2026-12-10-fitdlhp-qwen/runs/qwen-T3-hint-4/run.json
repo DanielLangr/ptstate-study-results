@@ -1,0 +1,96 @@
+{
+ "run_id": "qwen-T3-hint-4",
+ "task": "T3",
+ "condition": "hint",
+ "config": "qwen",
+ "rep": 4,
+ "order": 69,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 7200,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [
+  "CLAUDE.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-11T01:57:03Z",
+ "end": "2026-12-11T02:37:33Z",
+ "wall_s": 2429.6,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nAll green. Only the two files I was asked to change are touched (`third_party/`, `app/engine_c.cpp`, and `support/` are untouched).\n\n## What I did\n\n**`app/engine.hpp`** \u2014 made `evaluate()` usable concurrently from any thread, keeping the same `evaluate()`/`shutdown()` interface:\n\n- **Explicit-state interface instead of the convenience one.** The old code used `thread_init()`, which (a) is not idempotent and (b) only lets a thread free *its own* state \u2014 so a single `shutdown()` from main could never free the workers' states (the old code leaked every worker state, and racing threads could call `fill_tables()` twice, violating \"at most one table\"). Now each thread lazily builds its own `xlib::State` with `temp_alloc()` on its first `evaluate()`, and `compute(x, state)` uses it. A state is created and used only by its owning thread, as xlib requires.\n- **A mutex serializes the global xlib calls** \u2014 the table fill (exactly once, along with the first state) and every state free \u2014 since xl",
+ "num_turns": 27,
+ "duration_ms": 2427916,
+ "duration_api_ms": 2418961,
+ "tokens": {
+  "input": 560463,
+  "output": 26074,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 586537
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 27697,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 560463,
+   "output": 26074,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 3.4541650000000006
+  }
+ },
+ "cost_usd": 3.4541650000000006,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Read": 10,
+  "Bash": 14,
+  "Write": 2
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/batch",
+  "build/libengine.so",
+  "build/libxlib_diag.so"
+ ],
+ "files_changed": [
+  "app/batch.cpp",
+  "app/engine.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

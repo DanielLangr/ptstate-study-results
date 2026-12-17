@@ -1,0 +1,110 @@
+{
+ "run_id": "sonnet-T2-guidelines-8",
+ "task": "T2",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 8,
+ "order": 165,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:10:42Z",
+ "end": "2026-12-10T11:11:20Z",
+ "wall_s": 37.5,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I reworked `include/tabkit/tabkit.hpp`. `make test` passes in both the header-only and shared-library builds (0 wrong results, 0 bad uses, 0 states alive). A small test with plain `std::thread` threads and no per-thread calls, which I ran once and didn't add to the repo, also passed. Only GCC was available, so Clang and the Intel compiler are untested, and so is a second OpenMP runtime.\n\n**Programs without per-thread calls**\n- The library now creates a thread's scratch state the first time that thread calls `compute()`. It keeps every state in a registry, so a pool thread's state stays reachable.\n- The global table is created the first time it is needed, under a lock, so `compute()` works even if `global_init()` was never called. A thread that ends early releases its own state.\n\n**Programs that call the per-thread functions in every region**\n- `thread_init()` now does nothing if the thread already has a state. That removes the leak: initializing the primary thread again no longer overw",
+ "num_turns": 6,
+ "duration_ms": 35632,
+ "duration_api_ms": 33031,
+ "tokens": {
+  "input": 8,
+  "output": 3919,
+  "cache_creation": 18083,
+  "cache_read": 81991,
+  "total": 104001
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 900,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 3919,
+   "cache_creation": 18083,
+   "cache_read": 81991,
+   "cost_usd": 0.0926126
+  }
+ },
+ "cost_usd": 0.0926126,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library/mylib.hpp",
+  ".claude/skills/ptstate-library/mylib.cpp;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Skill": 1,
+  "Bash": 3
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libtabkit.so",
+  "build/libtabkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared",
+  "build/t"
+ ],
+ "files_changed": [
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

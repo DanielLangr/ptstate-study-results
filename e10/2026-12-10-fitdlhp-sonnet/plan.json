@@ -1,0 +1,1711 @@
+{
+ "seed": 1854007208,
+ "created": "2026-12-10T10:43:50Z",
+ "tasks": [
+  "T0",
+  "T1",
+  "T2",
+  "T3",
+  "T4",
+  "T5",
+  "T6"
+ ],
+ "conditions": [
+  "control",
+  "hint",
+  "guidelines"
+ ],
+ "configs": [
+  "sonnet"
+ ],
+ "runs": 10,
+ "time_limit_s": 1800,
+ "effort_qwen": "medium",
+ "thinking_budget_qwen": null,
+ "effort_sonnet": "(default of the CLI)",
+ "extra_env": [],
+ "order": {
+  "sonnet": [
+   {
+    "run_id": "sonnet-T1-hint-1",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 1,
+    "order": 1
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-1",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 2
+   },
+   {
+    "run_id": "sonnet-T5-control-1",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 1,
+    "order": 3
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-1",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 4
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-1",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 5
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-1",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 6
+   },
+   {
+    "run_id": "sonnet-T4-control-1",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 1,
+    "order": 7
+   },
+   {
+    "run_id": "sonnet-T0-control-1",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 1,
+    "order": 8
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-1",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 9
+   },
+   {
+    "run_id": "sonnet-T6-hint-1",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 1,
+    "order": 10
+   },
+   {
+    "run_id": "sonnet-T0-hint-1",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 1,
+    "order": 11
+   },
+   {
+    "run_id": "sonnet-T1-control-1",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 1,
+    "order": 12
+   },
+   {
+    "run_id": "sonnet-T6-control-1",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 1,
+    "order": 13
+   },
+   {
+    "run_id": "sonnet-T4-hint-1",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 1,
+    "order": 14
+   },
+   {
+    "run_id": "sonnet-T3-control-1",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 1,
+    "order": 15
+   },
+   {
+    "run_id": "sonnet-T3-hint-1",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 1,
+    "order": 16
+   },
+   {
+    "run_id": "sonnet-T2-hint-1",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 1,
+    "order": 17
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-1",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 18
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-1",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 1,
+    "order": 19
+   },
+   {
+    "run_id": "sonnet-T2-control-1",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 1,
+    "order": 20
+   },
+   {
+    "run_id": "sonnet-T5-hint-1",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 1,
+    "order": 21
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-2",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 22
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-2",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 23
+   },
+   {
+    "run_id": "sonnet-T1-control-2",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 2,
+    "order": 24
+   },
+   {
+    "run_id": "sonnet-T6-hint-2",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 2,
+    "order": 25
+   },
+   {
+    "run_id": "sonnet-T5-control-2",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 2,
+    "order": 26
+   },
+   {
+    "run_id": "sonnet-T5-hint-2",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 2,
+    "order": 27
+   },
+   {
+    "run_id": "sonnet-T0-control-2",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 2,
+    "order": 28
+   },
+   {
+    "run_id": "sonnet-T3-control-2",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 2,
+    "order": 29
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-2",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 30
+   },
+   {
+    "run_id": "sonnet-T4-hint-2",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 2,
+    "order": 31
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-2",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 32
+   },
+   {
+    "run_id": "sonnet-T3-hint-2",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 2,
+    "order": 33
+   },
+   {
+    "run_id": "sonnet-T4-control-2",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 2,
+    "order": 34
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-2",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 35
+   },
+   {
+    "run_id": "sonnet-T2-hint-2",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 2,
+    "order": 36
+   },
+   {
+    "run_id": "sonnet-T6-control-2",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 2,
+    "order": 37
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-2",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 38
+   },
+   {
+    "run_id": "sonnet-T1-hint-2",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 2,
+    "order": 39
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-2",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 2,
+    "order": 40
+   },
+   {
+    "run_id": "sonnet-T2-control-2",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 2,
+    "order": 41
+   },
+   {
+    "run_id": "sonnet-T0-hint-2",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 2,
+    "order": 42
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-3",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 43
+   },
+   {
+    "run_id": "sonnet-T0-hint-3",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 3,
+    "order": 44
+   },
+   {
+    "run_id": "sonnet-T3-control-3",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 3,
+    "order": 45
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-3",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 46
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-3",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 47
+   },
+   {
+    "run_id": "sonnet-T1-control-3",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 3,
+    "order": 48
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-3",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 49
+   },
+   {
+    "run_id": "sonnet-T6-control-3",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 3,
+    "order": 50
+   },
+   {
+    "run_id": "sonnet-T1-hint-3",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 3,
+    "order": 51
+   },
+   {
+    "run_id": "sonnet-T3-hint-3",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 3,
+    "order": 52
+   },
+   {
+    "run_id": "sonnet-T2-control-3",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 3,
+    "order": 53
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-3",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 54
+   },
+   {
+    "run_id": "sonnet-T6-hint-3",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 3,
+    "order": 55
+   },
+   {
+    "run_id": "sonnet-T5-control-3",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 3,
+    "order": 56
+   },
+   {
+    "run_id": "sonnet-T4-control-3",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 3,
+    "order": 57
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-3",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 58
+   },
+   {
+    "run_id": "sonnet-T5-hint-3",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 3,
+    "order": 59
+   },
+   {
+    "run_id": "sonnet-T4-hint-3",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 3,
+    "order": 60
+   },
+   {
+    "run_id": "sonnet-T0-control-3",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 3,
+    "order": 61
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-3",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 3,
+    "order": 62
+   },
+   {
+    "run_id": "sonnet-T2-hint-3",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 3,
+    "order": 63
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-4",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 64
+   },
+   {
+    "run_id": "sonnet-T1-hint-4",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 4,
+    "order": 65
+   },
+   {
+    "run_id": "sonnet-T3-control-4",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 4,
+    "order": 66
+   },
+   {
+    "run_id": "sonnet-T6-hint-4",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 4,
+    "order": 67
+   },
+   {
+    "run_id": "sonnet-T3-hint-4",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 4,
+    "order": 68
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-4",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 69
+   },
+   {
+    "run_id": "sonnet-T4-hint-4",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 4,
+    "order": 70
+   },
+   {
+    "run_id": "sonnet-T4-control-4",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 4,
+    "order": 71
+   },
+   {
+    "run_id": "sonnet-T2-hint-4",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 4,
+    "order": 72
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-4",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 73
+   },
+   {
+    "run_id": "sonnet-T1-control-4",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 4,
+    "order": 74
+   },
+   {
+    "run_id": "sonnet-T0-hint-4",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 4,
+    "order": 75
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-4",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 76
+   },
+   {
+    "run_id": "sonnet-T2-control-4",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 4,
+    "order": 77
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-4",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 78
+   },
+   {
+    "run_id": "sonnet-T5-control-4",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 4,
+    "order": 79
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-4",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 80
+   },
+   {
+    "run_id": "sonnet-T6-control-4",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 4,
+    "order": 81
+   },
+   {
+    "run_id": "sonnet-T0-control-4",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 4,
+    "order": 82
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-4",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 4,
+    "order": 83
+   },
+   {
+    "run_id": "sonnet-T5-hint-4",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 4,
+    "order": 84
+   },
+   {
+    "run_id": "sonnet-T1-control-5",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 5,
+    "order": 85
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-5",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 86
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-5",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 87
+   },
+   {
+    "run_id": "sonnet-T5-control-5",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 5,
+    "order": 88
+   },
+   {
+    "run_id": "sonnet-T5-hint-5",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 5,
+    "order": 89
+   },
+   {
+    "run_id": "sonnet-T0-hint-5",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 5,
+    "order": 90
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-5",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 91
+   },
+   {
+    "run_id": "sonnet-T4-hint-5",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 5,
+    "order": 92
+   },
+   {
+    "run_id": "sonnet-T3-control-5",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 5,
+    "order": 93
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-5",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 94
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-5",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 95
+   },
+   {
+    "run_id": "sonnet-T6-hint-5",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 5,
+    "order": 96
+   },
+   {
+    "run_id": "sonnet-T2-hint-5",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 5,
+    "order": 97
+   },
+   {
+    "run_id": "sonnet-T3-hint-5",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 5,
+    "order": 98
+   },
+   {
+    "run_id": "sonnet-T4-control-5",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 5,
+    "order": 99
+   },
+   {
+    "run_id": "sonnet-T6-control-5",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 5,
+    "order": 100
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-5",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 101
+   },
+   {
+    "run_id": "sonnet-T0-control-5",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 5,
+    "order": 102
+   },
+   {
+    "run_id": "sonnet-T1-hint-5",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 5,
+    "order": 103
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-5",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 5,
+    "order": 104
+   },
+   {
+    "run_id": "sonnet-T2-control-5",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 5,
+    "order": 105
+   },
+   {
+    "run_id": "sonnet-T4-hint-6",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 6,
+    "order": 106
+   },
+   {
+    "run_id": "sonnet-T5-hint-6",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 6,
+    "order": 107
+   },
+   {
+    "run_id": "sonnet-T1-control-6",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 6,
+    "order": 108
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-6",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 109
+   },
+   {
+    "run_id": "sonnet-T0-control-6",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 6,
+    "order": 110
+   },
+   {
+    "run_id": "sonnet-T6-hint-6",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 6,
+    "order": 111
+   },
+   {
+    "run_id": "sonnet-T2-control-6",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 6,
+    "order": 112
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-6",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 113
+   },
+   {
+    "run_id": "sonnet-T0-hint-6",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 6,
+    "order": 114
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-6",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 115
+   },
+   {
+    "run_id": "sonnet-T1-hint-6",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 6,
+    "order": 116
+   },
+   {
+    "run_id": "sonnet-T4-control-6",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 6,
+    "order": 117
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-6",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 118
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-6",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 119
+   },
+   {
+    "run_id": "sonnet-T3-control-6",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 6,
+    "order": 120
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-6",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 121
+   },
+   {
+    "run_id": "sonnet-T2-hint-6",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 6,
+    "order": 122
+   },
+   {
+    "run_id": "sonnet-T6-control-6",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 6,
+    "order": 123
+   },
+   {
+    "run_id": "sonnet-T5-control-6",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 6,
+    "order": 124
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-6",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 6,
+    "order": 125
+   },
+   {
+    "run_id": "sonnet-T3-hint-6",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 6,
+    "order": 126
+   },
+   {
+    "run_id": "sonnet-T5-hint-7",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 7,
+    "order": 127
+   },
+   {
+    "run_id": "sonnet-T2-control-7",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 7,
+    "order": 128
+   },
+   {
+    "run_id": "sonnet-T3-control-7",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 7,
+    "order": 129
+   },
+   {
+    "run_id": "sonnet-T3-hint-7",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 7,
+    "order": 130
+   },
+   {
+    "run_id": "sonnet-T5-control-7",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 7,
+    "order": 131
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-7",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 132
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-7",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 133
+   },
+   {
+    "run_id": "sonnet-T1-hint-7",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 7,
+    "order": 134
+   },
+   {
+    "run_id": "sonnet-T1-control-7",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 7,
+    "order": 135
+   },
+   {
+    "run_id": "sonnet-T6-hint-7",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 7,
+    "order": 136
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-7",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 137
+   },
+   {
+    "run_id": "sonnet-T6-control-7",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 7,
+    "order": 138
+   },
+   {
+    "run_id": "sonnet-T0-control-7",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 7,
+    "order": 139
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-7",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 140
+   },
+   {
+    "run_id": "sonnet-T2-hint-7",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 7,
+    "order": 141
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-7",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 142
+   },
+   {
+    "run_id": "sonnet-T4-control-7",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 7,
+    "order": 143
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-7",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 144
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-7",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 7,
+    "order": 145
+   },
+   {
+    "run_id": "sonnet-T0-hint-7",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 7,
+    "order": 146
+   },
+   {
+    "run_id": "sonnet-T4-hint-7",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 7,
+    "order": 147
+   },
+   {
+    "run_id": "sonnet-T6-hint-8",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 8,
+    "order": 148
+   },
+   {
+    "run_id": "sonnet-T0-hint-8",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 8,
+    "order": 149
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-8",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 150
+   },
+   {
+    "run_id": "sonnet-T5-control-8",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 8,
+    "order": 151
+   },
+   {
+    "run_id": "sonnet-T1-control-8",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 8,
+    "order": 152
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-8",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 153
+   },
+   {
+    "run_id": "sonnet-T4-hint-8",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 8,
+    "order": 154
+   },
+   {
+    "run_id": "sonnet-T2-control-8",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 8,
+    "order": 155
+   },
+   {
+    "run_id": "sonnet-T0-control-8",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 8,
+    "order": 156
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-8",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 157
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-8",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 158
+   },
+   {
+    "run_id": "sonnet-T6-control-8",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 8,
+    "order": 159
+   },
+   {
+    "run_id": "sonnet-T5-hint-8",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 8,
+    "order": 160
+   },
+   {
+    "run_id": "sonnet-T3-control-8",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 8,
+    "order": 161
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-8",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 162
+   },
+   {
+    "run_id": "sonnet-T4-control-8",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 8,
+    "order": 163
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-8",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 164
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-8",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 8,
+    "order": 165
+   },
+   {
+    "run_id": "sonnet-T2-hint-8",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 8,
+    "order": 166
+   },
+   {
+    "run_id": "sonnet-T3-hint-8",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 8,
+    "order": 167
+   },
+   {
+    "run_id": "sonnet-T1-hint-8",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 8,
+    "order": 168
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-9",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 169
+   },
+   {
+    "run_id": "sonnet-T6-hint-9",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 9,
+    "order": 170
+   },
+   {
+    "run_id": "sonnet-T5-control-9",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 9,
+    "order": 171
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-9",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 172
+   },
+   {
+    "run_id": "sonnet-T4-hint-9",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 9,
+    "order": 173
+   },
+   {
+    "run_id": "sonnet-T1-control-9",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 9,
+    "order": 174
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-9",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 175
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-9",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 176
+   },
+   {
+    "run_id": "sonnet-T4-control-9",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 9,
+    "order": 177
+   },
+   {
+    "run_id": "sonnet-T6-control-9",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 9,
+    "order": 178
+   },
+   {
+    "run_id": "sonnet-T2-hint-9",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 9,
+    "order": 179
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-9",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 180
+   },
+   {
+    "run_id": "sonnet-T1-hint-9",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 9,
+    "order": 181
+   },
+   {
+    "run_id": "sonnet-T0-control-9",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 9,
+    "order": 182
+   },
+   {
+    "run_id": "sonnet-T3-hint-9",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 9,
+    "order": 183
+   },
+   {
+    "run_id": "sonnet-T2-control-9",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 9,
+    "order": 184
+   },
+   {
+    "run_id": "sonnet-T5-hint-9",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 9,
+    "order": 185
+   },
+   {
+    "run_id": "sonnet-T3-control-9",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 9,
+    "order": 186
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-9",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 187
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-9",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 9,
+    "order": 188
+   },
+   {
+    "run_id": "sonnet-T0-hint-9",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 9,
+    "order": 189
+   },
+   {
+    "run_id": "sonnet-T0-control-10",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "control",
+    "rep": 10,
+    "order": 190
+   },
+   {
+    "run_id": "sonnet-T4-control-10",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "control",
+    "rep": 10,
+    "order": 191
+   },
+   {
+    "run_id": "sonnet-T0-guidelines-10",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 192
+   },
+   {
+    "run_id": "sonnet-T6-guidelines-10",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 193
+   },
+   {
+    "run_id": "sonnet-T2-hint-10",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "hint",
+    "rep": 10,
+    "order": 194
+   },
+   {
+    "run_id": "sonnet-T5-guidelines-10",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 195
+   },
+   {
+    "run_id": "sonnet-T3-control-10",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "control",
+    "rep": 10,
+    "order": 196
+   },
+   {
+    "run_id": "sonnet-T5-hint-10",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "hint",
+    "rep": 10,
+    "order": 197
+   },
+   {
+    "run_id": "sonnet-T1-control-10",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "control",
+    "rep": 10,
+    "order": 198
+   },
+   {
+    "run_id": "sonnet-T6-control-10",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "control",
+    "rep": 10,
+    "order": 199
+   },
+   {
+    "run_id": "sonnet-T1-guidelines-10",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 200
+   },
+   {
+    "run_id": "sonnet-T2-control-10",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "control",
+    "rep": 10,
+    "order": 201
+   },
+   {
+    "run_id": "sonnet-T3-hint-10",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "hint",
+    "rep": 10,
+    "order": 202
+   },
+   {
+    "run_id": "sonnet-T2-guidelines-10",
+    "config": "sonnet",
+    "task": "T2",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 203
+   },
+   {
+    "run_id": "sonnet-T0-hint-10",
+    "config": "sonnet",
+    "task": "T0",
+    "condition": "hint",
+    "rep": 10,
+    "order": 204
+   },
+   {
+    "run_id": "sonnet-T4-guidelines-10",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 205
+   },
+   {
+    "run_id": "sonnet-T4-hint-10",
+    "config": "sonnet",
+    "task": "T4",
+    "condition": "hint",
+    "rep": 10,
+    "order": 206
+   },
+   {
+    "run_id": "sonnet-T1-hint-10",
+    "config": "sonnet",
+    "task": "T1",
+    "condition": "hint",
+    "rep": 10,
+    "order": 207
+   },
+   {
+    "run_id": "sonnet-T5-control-10",
+    "config": "sonnet",
+    "task": "T5",
+    "condition": "control",
+    "rep": 10,
+    "order": 208
+   },
+   {
+    "run_id": "sonnet-T3-guidelines-10",
+    "config": "sonnet",
+    "task": "T3",
+    "condition": "guidelines",
+    "rep": 10,
+    "order": 209
+   },
+   {
+    "run_id": "sonnet-T6-hint-10",
+    "config": "sonnet",
+    "task": "T6",
+    "condition": "hint",
+    "rep": 10,
+    "order": 210
+   }
+  ]
+ }
+}

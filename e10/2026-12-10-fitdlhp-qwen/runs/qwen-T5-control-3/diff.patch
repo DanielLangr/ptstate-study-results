@@ -1,0 +1,57 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,9 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are kept in C++ `thread_local` storage, the same in every translation unit of the program, whether
++or not it was compiled with OpenMP. The C++ standard constructs the record in every thread before its first
++use and destroys it when the thread ends, which also holds for the threads of the OpenMP runtime.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112240 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,24 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread.
++//
++// The record lives in a C++ thread_local variable, and every translation unit of the program
++// refers to the same variable, whether or not that translation unit was compiled with OpenMP:
++//   - it is an inline variable, so several source files that include this header all denote the
++//     same object and the program links (one definition, weak symbols);
++//   - the choice of storage does not depend on _OPENMP, so a program in which some files are
++//     compiled with OpenMP and others without uses one storage and the library behaves as one
++//     library.
++//
++// The C++ standard constructs the variable in every thread before its first use and destroys it
++// when the thread ends; that holds for the threads of the OpenMP runtime as well. The OpenMP
++// threadprivate attribute is not used, because a threadprivate object with a non-trivial
++// constructor is not guaranteed to be constructed in the copies that the worker threads get
++// (the Intel compiler leaves them zero-initialized).
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  static inline thread_local Record data;
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 

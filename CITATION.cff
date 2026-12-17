@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite them as below."
+title: "ptstate-study-results: Results of the experimental study of per-thread state in C++ across threading APIs and implementations"
+type: dataset
+authors:
+  - family-names: Langr
+    given-names: Daniel
+    orcid: "https://orcid.org/0000-0001-9760-7068"
+license: CC-BY-4.0
+repository: "https://github.com/DanielLangr/ptstate-study-results"

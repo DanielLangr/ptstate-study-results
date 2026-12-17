@@ -1,0 +1,28 @@
+experiment: e4
+date: 2026-12-05
+time: 2026-12-05T17:29:30Z
+machine: dlexpertbook
+partial: false
+git_commit: 4eda180b5e303dab81790c79dda6f2e2ce96cb5b
+git_dirty: false
+cpu: "Intel(R) Core(TM) Ultra 7 356H, 1 x 16 x 1"
+memory: 15.2 GiB
+os: "Ubuntu 24.04.5 LTS"
+kernel: "6.18.58.1-microsoft-standard-WSL2"
+container_engine: "wslc (wslc 3.0.5.0)"
+container_host: "6.18.58.1-microsoft-standard-WSL2, 16 CPUs, 19.5 GiB"
+images:
+  - name: ptstate/base
+    id: sha256:06cbac65ff80f178d921bfa0c6d8e2c520ad1ad4bbeae6a1af9dd5ebaec0edc4
+  - name: ptstate/gcc-15
+    id: sha256:3895ee38c45c9fb112fd5f9f21f6d4185bae151d7fab844ba335de943cacc165
+  - name: ptstate/clang-22
+    id: sha256:d32cf732df7ba74de49151d36b15e96a59058cb1399c6759b5b9e05604597f97
+  - name: ptstate/icx-2026.2
+    id: sha256:dfd9501bfb37919386fc24ea87a55197f3409abed28dc48cf72f42647d9f1a28
+  - name: ptstate/runtime
+    id: sha256:a0d17ca10a3405aafbcb3104f403695f3ef8bc5ea21bdf0de38d30d37d7b43c3
+  - name: ptstate/py
+    id: sha256:e055425b1befbfa7ae47d5fc52b845ba33c7021c96c6c211d25b8573a5705f94
+command: "tools/run-experiment.sh e4"
+notes: ""

@@ -1,0 +1,108 @@
+{
+ "run_id": "sonnet-T2-guidelines-6",
+ "task": "T2",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 6,
+ "order": 125,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:04:16Z",
+ "end": "2026-12-10T11:04:42Z",
+ "wall_s": 26.1,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I reworked `include/tabkit/tabkit.hpp` so that programs without per-thread calls work and the memory growth in OpenMP programs is gone. `make test` passes for both the header-only and the shared build. Both report 0 wrong results, 0 bad uses and 0 states alive, and the shared build created and destroyed 6 states and 1 table. I haven't tested with Clang or the Intel compiler, and I didn't write extra tests for thread pools or `std::thread`.\n\n- **State ownership:** the library creates a thread's scratch state at its first `compute()` and keeps it in a registry. The state is released when the thread exits, or by `global_fini()`.\n- **Table:** it is built under a lock at `global_init()` or at first use, so at most one table exists at a time.\n- **`thread_init()`:** it is now idempotent. It creates the state only if the calling thread has none, so the already-initialized primary thread no longer leaks a state in each region. Existing OpenMP programs run unchanged.\n- **`thread_fini()`:** it do",
+ "num_turns": 6,
+ "duration_ms": 24349,
+ "duration_api_ms": 22862,
+ "tokens": {
+  "input": 8,
+  "output": 3105,
+  "cache_creation": 17632,
+  "cache_read": 82817,
+  "total": 103562
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 732,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 3105,
+   "cache_creation": 17632,
+   "cache_read": 82817,
+   "cost_usd": 0.08342770000000001
+  }
+ },
+ "cost_usd": 0.08342770000000001,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 3,
+  "Skill": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libtabkit.so",
+  "build/libtabkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

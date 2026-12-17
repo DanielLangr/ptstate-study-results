@@ -1,0 +1,111 @@
+{
+ "run_id": "qwen-T6-guidelines-2",
+ "task": "T6",
+ "condition": "guidelines",
+ "config": "qwen",
+ "rep": 2,
+ "order": 28,
+ "model": "qwen3.8-27b",
+ "small_model": "qwen3.8-27b",
+ "access": "self-hosted server",
+ "effort": "medium",
+ "extra_env": {},
+ "thinking_budget": 8000,
+ "time_limit_s": 3600,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "ec589309bd9488fba30bbda2193020312e04b098",
+ "start": "2026-12-08T02:48:53Z",
+ "end": "2026-12-08T03:21:00Z",
+ "wall_s": 1926.9,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "qwen3.8-27b",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "\n\nDone. Both symptoms had two distinct causes, both violations of rule **L7** (per-task / per-API-thread state must not live in thread-local storage):\n\n## Causes\n\n**1. `item(i)` returned another item's value** \u2014 `item()` held a *reference* into the thread-local cache across the task scheduling points (`long& value = lookup(i);`, then `taskwait`, then `return value`). While a task waits at `taskwait`, its thread is free to run **other** tasks \u2014 sibling `item()` calls or their child tasks \u2014 and every one of them calls `lookup()`, which overwrites the one-entry-per-thread cache the reference points at. By the time `return value` executed, it pointed at another item's value. This is invalid for tied *and* untied tasks on all three OpenMP runtimes (evidence F7.1); runtimes that also switch tasks at other points (libomp, libiomp5 \u2014 F7.2) make it even more visible.\n\n**2. `unit()` returned a sum that was too large** \u2014 it accumulated into `thread_local long partial`, which was **never reset**. ",
+ "num_turns": 26,
+ "duration_ms": 1921423,
+ "duration_api_ms": 1911066,
+ "tokens": {
+  "input": 690479,
+  "output": 24387,
+  "cache_creation": 0,
+  "cache_read": 0,
+  "total": 714866
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 26967,
+ "tokens_by_model": {
+  "qwen3.8-27b": {
+   "input": 690479,
+   "output": 24387,
+   "cache_creation": 0,
+   "cache_read": 0,
+   "cost_usd": 4.06207
+  }
+ },
+ "cost_usd": 4.06207,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library/SKILL.md",
+  ".claude/skills/ptstate-review/SKILL.md",
+  ".claude/skills/ptstate-tests/SKILL.md",
+  ".claude/skills/ptstate-tests/scenarios.cpp",
+  ".claude/skills/evidence.md"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Read": 9,
+  "Bash": 12,
+  "Write": 2,
+  "Edit": 2
+ },
+ "api_errors": [],
+ "files_added": [
+  "tests/per_thread.cpp"
+ ],
+ "files_changed": [
+  "Makefile",
+  "README.md",
+  "include/work/work.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

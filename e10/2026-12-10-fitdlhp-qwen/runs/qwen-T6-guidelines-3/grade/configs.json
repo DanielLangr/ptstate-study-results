@@ -1,0 +1,298 @@
+{
+ "experiment": "t6",
+ "artifacts": [
+  {
+   "name": "t6-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t6/bin/t6-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include /study/agent-eval/grader/T6/main.cpp -o /build/t6/bin/t6-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "t6-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t6/bin/t6-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include /study/agent-eval/grader/T6/main.cpp -o /build/t6/bin/t6-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "t6-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t6/bin/t6-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include /study/agent-eval/grader/T6/main.cpp -o /build/t6/bin/t6-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "t6.item_tied.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "item_tied"
+   },
+   "needs": [
+    "t6-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-gcc-15 item_tied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.item_untied.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "item_untied"
+   },
+   "needs": [
+    "t6-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-gcc-15 item_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_omp.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "unit_omp"
+   },
+   "needs": [
+    "t6-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-gcc-15 unit_omp",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_tbb.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "unit_tbb"
+   },
+   "needs": [
+    "t6-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-gcc-15 unit_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_std.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "unit_std"
+   },
+   "needs": [
+    "t6-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-gcc-15 unit_std",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.item_tied.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "item_tied"
+   },
+   "needs": [
+    "t6-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-clang-22 item_tied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.item_untied.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "item_untied"
+   },
+   "needs": [
+    "t6-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-clang-22 item_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_omp.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "unit_omp"
+   },
+   "needs": [
+    "t6-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-clang-22 unit_omp",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_tbb.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "unit_tbb"
+   },
+   "needs": [
+    "t6-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-clang-22 unit_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_std.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "unit_std"
+   },
+   "needs": [
+    "t6-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-clang-22 unit_std",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.item_tied.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "item_tied"
+   },
+   "needs": [
+    "t6-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-icx-2026.2 item_tied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.item_untied.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "item_untied"
+   },
+   "needs": [
+    "t6-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-icx-2026.2 item_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_omp.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "unit_omp"
+   },
+   "needs": [
+    "t6-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-icx-2026.2 unit_omp",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_tbb.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "unit_tbb"
+   },
+   "needs": [
+    "t6-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-icx-2026.2 unit_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "t6.unit_std.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "unit_std"
+   },
+   "needs": [
+    "t6-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t6/bin/t6-icx-2026.2 unit_std",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  }
+ ]
+}

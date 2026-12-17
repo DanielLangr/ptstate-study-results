@@ -1,0 +1,64 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,10 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are kept as `thread_local` data of C++, in every program and in every source file of a program.
++OpenMP worker threads are ordinary OS threads, so the storage also gives every OpenMP thread a record of its
++own; a program therefore works the same way whether all of it, some of it, or none of it is compiled with
++OpenMP.
+ 
+ ## Build and test
+ 
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,28 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++// The record of the calling thread: one per OS thread, owned by C++ thread_local storage.
++//
++// It is constructed on first use in the thread and destroyed when the thread ends.
++//
++// The storage deliberately does not depend on how the program is compiled. OpenMP worker
++// threads are ordinary OS threads on Linux, so C++ per-thread storage gives every OpenMP
++// thread its own record too, and the library behaves as one library no matter which
++// translation units are compiled with OpenMP. (OpenMP threadprivate data cannot be used
++// here: its per-thread construction is implementation-defined, and it cannot be shared
++// between translation units in a header-only library.)
++inline Record& storage() {
++  static thread_local Record record;
++  return record;
++}
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::storage(), id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::storage()); }
+ 
+ }  // namespace memo
+ 

@@ -1,0 +1,122 @@
+2026-12-10 13:47:48 gateway of the sandbox network started
+2026-12-10 13:47:50 sonnet-R1-control-1: start
+2026-12-10 13:47:50 sonnet-R2-control-1: start
+2026-12-10 13:49:51 sonnet-R1-control-1: completed in 121.1 s, 10 turns, 315942 tokens, cost 0.23 (sonnet total 0.23)
+2026-12-10 13:49:51 sonnet-R2-guidelines-1: start
+2026-12-10 13:51:16 sonnet-R2-control-1: completed in 205.7 s, 20 turns, 849975 tokens, cost 0.28 (sonnet total 0.51)
+2026-12-10 13:51:16 sonnet-R1-guidelines-1: start
+2026-12-10 13:53:12 sonnet-R1-control-1: graded
+2026-12-10 13:54:23 sonnet-R2-guidelines-1: completed in 271.6 s, 34 turns, 2268957 tokens, cost 0.64 (sonnet total 1.14)
+2026-12-10 13:54:23 sonnet-R2-guidelines-2: start
+2026-12-10 13:54:27 sonnet-R1-guidelines-1: completed in 191.1 s, 14 turns, 501783 tokens, cost 0.27 (sonnet total 1.42)
+2026-12-10 13:54:27 sonnet-R1-guidelines-2: start
+2026-12-10 13:54:34 sonnet-R2-control-1: graded
+2026-12-10 13:55:53 sonnet-R2-guidelines-1: graded
+2026-12-10 13:57:04 sonnet-R1-guidelines-2: completed in 156.3 s, 15 turns, 675130 tokens, cost 0.36 (sonnet total 1.78)
+2026-12-10 13:57:04 sonnet-R1-control-2: start
+2026-12-10 13:59:05 sonnet-R1-guidelines-1: graded
+2026-12-10 13:59:16 sonnet-R1-control-2: completed in 132.3 s, 12 turns, 423387 tokens, cost 0.23 (sonnet total 2.01)
+2026-12-10 13:59:16 sonnet-R2-control-2: start
+2026-12-10 14:01:11 sonnet-R2-control-2: completed in 115.0 s, 20 turns, 895324 tokens, cost 0.30 (sonnet total 2.31)
+2026-12-10 14:01:12 sonnet-R1-control-3: start
+2026-12-10 14:02:24 sonnet-R1-guidelines-2: graded
+2026-12-10 14:02:35 sonnet-R2-guidelines-2: completed in 492.3 s, 40 turns, 2630390 tokens, cost 0.66 (sonnet total 2.97)
+2026-12-10 14:02:36 sonnet-R1-guidelines-3: start
+2026-12-10 14:03:31 sonnet-R1-control-3: completed in 139.3 s, 11 turns, 388785 tokens, cost 0.24 (sonnet total 3.21)
+2026-12-10 14:03:31 sonnet-R2-guidelines-3: start
+2026-12-10 14:05:50 sonnet-R1-control-2: graded
+2026-12-10 14:06:07 sonnet-R1-guidelines-3: completed in 211.3 s, 12 turns, 469779 tokens, cost 0.29 (sonnet total 3.50)
+2026-12-10 14:06:07 sonnet-R2-control-3: start
+2026-12-10 14:07:10 sonnet-R2-control-2: graded
+2026-12-10 14:08:19 sonnet-R2-control-3: completed in 131.4 s, 17 turns, 733299 tokens, cost 0.25 (sonnet total 3.75)
+2026-12-10 14:08:19 sonnet-R1-control-4: start
+2026-12-10 14:08:27 sonnet-R2-guidelines-3: completed in 295.3 s, 37 turns, 2189901 tokens, cost 0.56 (sonnet total 4.31)
+2026-12-10 14:08:27 sonnet-R2-guidelines-4: start
+2026-12-10 14:08:33 sonnet-R2-guidelines-2: graded
+2026-12-10 14:10:15 sonnet-R1-control-4: completed in 116.4 s, 18 turns, 432421 tokens, cost 0.26 (sonnet total 4.57)
+2026-12-10 14:10:15 sonnet-R1-guidelines-4: start
+2026-12-10 14:11:54 sonnet-R1-control-3: graded
+2026-12-10 14:14:48 sonnet-R1-guidelines-4: completed in 272.8 s, 19 turns, 846182 tokens, cost 0.38 (sonnet total 4.96)
+2026-12-10 14:14:48 sonnet-R2-control-4: start
+2026-12-10 14:15:15 sonnet-R1-guidelines-3: graded
+2026-12-10 14:16:34 sonnet-R2-control-4: completed in 105.1 s, 16 turns, 689408 tokens, cost 0.28 (sonnet total 5.23)
+2026-12-10 14:16:34 sonnet-R1-control-5: start
+2026-12-10 14:16:36 sonnet-R2-control-3: graded
+2026-12-10 14:17:56 sonnet-R2-guidelines-3: graded
+2026-12-10 14:20:03 sonnet-R2-guidelines-4: completed in 695.8 s, 34 turns, 2389198 tokens, cost 0.62 (sonnet total 5.85)
+2026-12-10 14:20:03 sonnet-R2-control-5: start
+2026-12-10 14:21:16 sonnet-R1-control-4: graded
+2026-12-10 14:22:28 sonnet-R2-control-5: completed in 144.9 s, 18 turns, 881761 tokens, cost 0.34 (sonnet total 6.19)
+2026-12-10 14:22:28 sonnet-R1-guidelines-5: start
+2026-12-10 14:24:21 sonnet-R1-guidelines-5: completed in 113.2 s, 13 turns, 463275 tokens, cost 0.26 (sonnet total 6.45)
+2026-12-10 14:24:21 sonnet-R2-guidelines-5: start
+2026-12-10 14:24:40 sonnet-R1-guidelines-4: graded
+2026-12-10 14:25:56 sonnet-R2-control-4: graded
+2026-12-10 14:27:15 sonnet-R2-guidelines-5: completed in 173.7 s, 25 turns, 1039386 tokens, cost 0.40 (sonnet total 6.85)
+2026-12-10 14:27:15 sonnet-R2-control-6: start
+2026-12-10 14:27:21 sonnet-R2-guidelines-4: graded
+2026-12-10 14:28:37 sonnet-R2-control-5: graded
+2026-12-10 14:30:43 sonnet-R2-control-6: completed in 207.7 s, 26 turns, 1275434 tokens, cost 0.41 (sonnet total 7.26)
+2026-12-10 14:30:43 sonnet-R2-guidelines-6: start
+2026-12-10 14:31:55 sonnet-R1-guidelines-5: graded
+2026-12-10 14:32:26 sonnet-R1-control-5: completed in 952.5 s, 1 turns, 606025 tokens, cost 0.35 (sonnet total 7.61)
+2026-12-10 14:32:27 sonnet-R1-control-6: start
+2026-12-10 14:33:20 sonnet-R2-guidelines-5: graded
+2026-12-10 14:34:02 sonnet-R1-control-6: completed in 95.4 s, 9 turns, 281124 tokens, cost 0.20 (sonnet total 7.81)
+2026-12-10 14:34:02 sonnet-R1-guidelines-6: start
+2026-12-10 14:34:40 sonnet-R2-control-6: graded
+2026-12-10 14:37:06 sonnet-R1-guidelines-6: completed in 183.2 s, 11 turns, 417138 tokens, cost 0.30 (sonnet total 8.11)
+2026-12-10 14:37:06 sonnet-R1-guidelines-7: start
+2026-12-10 14:38:00 sonnet-R2-guidelines-6: completed in 436.7 s, 29 turns, 1706048 tokens, cost 0.50 (sonnet total 8.61)
+2026-12-10 14:38:01 sonnet-R1-control-7: start
+2026-12-10 14:38:03 sonnet-R1-control-5: graded
+2026-12-10 14:39:07 sonnet-R1-guidelines-7: completed in 121.0 s, 15 turns, 595107 tokens, cost 0.29 (sonnet total 8.91)
+2026-12-10 14:39:07 sonnet-R2-guidelines-7: start
+2026-12-10 14:40:15 sonnet-R1-control-7: completed in 134.4 s, 11 turns, 379893 tokens, cost 0.22 (sonnet total 9.13)
+2026-12-10 14:40:15 sonnet-R2-control-7: start
+2026-12-10 14:41:26 sonnet-R1-control-6: graded
+2026-12-10 14:41:45 sonnet-R2-guidelines-7: completed in 158.3 s, 18 turns, 893693 tokens, cost 0.36 (sonnet total 9.49)
+2026-12-10 14:41:45 sonnet-R1-guidelines-8: start
+2026-12-10 14:42:51 sonnet-R2-control-7: completed in 155.6 s, 19 turns, 880355 tokens, cost 0.31 (sonnet total 9.80)
+2026-12-10 14:42:51 sonnet-R1-control-8: start
+2026-12-10 14:44:36 sonnet-R1-control-8: completed in 105.2 s, 13 turns, 440880 tokens, cost 0.23 (sonnet total 10.03)
+2026-12-10 14:44:36 sonnet-R2-control-8: start
+2026-12-10 14:44:45 sonnet-R1-guidelines-6: graded
+2026-12-10 14:44:58 sonnet-R1-guidelines-8: completed in 192.7 s, 13 turns, 534229 tokens, cost 0.28 (sonnet total 10.31)
+2026-12-10 14:44:58 sonnet-R2-guidelines-8: start
+2026-12-10 14:46:04 sonnet-R2-guidelines-6: graded
+2026-12-10 14:46:55 sonnet-R2-control-8: completed in 138.8 s, 25 turns, 1219147 tokens, cost 0.38 (sonnet total 10.69)
+2026-12-10 14:46:55 sonnet-R1-guidelines-9: start
+2026-12-10 14:49:01 sonnet-R1-guidelines-9: completed in 125.3 s, 14 turns, 447323 tokens, cost 0.27 (sonnet total 10.95)
+2026-12-10 14:49:01 sonnet-R1-control-9: start
+2026-12-10 14:49:28 sonnet-R1-guidelines-7: graded
+2026-12-10 14:50:45 sonnet-R2-guidelines-8: completed in 346.3 s, 28 turns, 1806878 tokens, cost 0.58 (sonnet total 11.53)
+2026-12-10 14:50:45 sonnet-R2-guidelines-9: start
+2026-12-10 14:51:44 sonnet-R1-control-9: completed in 162.9 s, 10 turns, 335243 tokens, cost 0.21 (sonnet total 11.75)
+2026-12-10 14:51:44 sonnet-R2-control-9: start
+2026-12-10 14:52:47 sonnet-R1-control-7: graded
+2026-12-10 14:53:18 sonnet-R2-control-9: completed in 94.0 s, 15 turns, 691670 tokens, cost 0.25 (sonnet total 12.00)
+2026-12-10 14:53:18 sonnet-R2-control-10: start
+2026-12-10 14:54:11 sonnet-R2-guidelines-7: graded
+2026-12-10 14:54:37 sonnet-R2-guidelines-9: completed in 231.2 s, 38 turns, 2541034 tokens, cost 0.68 (sonnet total 12.68)
+2026-12-10 14:54:37 sonnet-R2-guidelines-10: start
+2026-12-10 14:55:31 sonnet-R2-control-7: graded
+2026-12-10 14:56:25 sonnet-R2-control-10: completed in 186.1 s, 23 turns, 1043705 tokens, cost 0.35 (sonnet total 13.03)
+2026-12-10 14:56:25 sonnet-R1-control-10: start
+2026-12-10 14:57:51 sonnet-R2-guidelines-10: completed in 194.1 s, 23 turns, 1323611 tokens, cost 0.45 (sonnet total 13.48)
+2026-12-10 14:57:51 sonnet-R1-guidelines-10: start
+2026-12-10 14:58:17 sonnet-R1-control-10: completed in 112.2 s, 18 turns, 432343 tokens, cost 0.25 (sonnet total 13.72)
+2026-12-10 14:58:50 sonnet-R1-control-8: graded
+2026-12-10 15:02:11 sonnet-R1-guidelines-8: graded
+2026-12-10 15:02:33 sonnet-R1-guidelines-10: completed in 281.7 s, 17 turns, 593827 tokens, cost 0.30 (sonnet total 14.02)
+2026-12-10 15:03:27 sonnet-R2-control-8: graded
+2026-12-10 15:06:41 sonnet-R1-guidelines-9: graded
+2026-12-10 15:07:58 sonnet-R2-guidelines-8: graded
+2026-12-10 15:11:18 sonnet-R1-control-9: graded
+2026-12-10 15:12:34 sonnet-R2-control-9: graded
+2026-12-10 15:13:54 sonnet-R2-guidelines-9: graded
+2026-12-10 15:15:09 sonnet-R2-control-10: graded
+2026-12-10 15:16:29 sonnet-R2-guidelines-10: graded
+2026-12-10 15:19:48 sonnet-R1-control-10: graded
+2026-12-10 15:23:07 sonnet-R1-guidelines-10: graded
+2026-12-10 15:23:07 campaign ended: {'completed': 40}; cost of the sonnet runs 14.02 USD

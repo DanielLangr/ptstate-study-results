@@ -1,0 +1,69 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,12 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are `thread_local` data of C++, in every source file of the program, whether it is compiled with
++OpenMP or without. C++ guarantees that a `thread_local` object is constructed on the first use of it in a
++thread and destroyed when the thread ends, for threads of any origin: the main thread, the threads of OpenMP
++parallel regions (any compiler and OpenMP runtime), `std::thread`, `std::async`, POSIX threads, workers of
++oneTBB, the threads of the parallel algorithms. Each record is an `inline` variable, so the header may be
++included in any number of source files and all of them see the same record per thread.
+ 
+ ## Build and test
+ 
+Binary file build/libmemo_diag.so added (16144 bytes)
+Binary file build/smoke added (112232 bytes)
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,30 +8,29 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
+-struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
+-};
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
++// The record of the calling thread.
++//
++// It is C++ thread_local storage, in every source file of the program, whether that file is compiled
++// with OpenMP or without. C++ guarantees that a thread_local object is constructed on the first use of
++// it in a thread and destroyed when the thread ends; this holds for a thread of any origin, because the
++// runtime (the C library) does it for every operating-system thread: the main thread, threads of OpenMP
++// parallel regions (any compiler and OpenMP runtime), std::thread, std::async, POSIX threads, workers of
++// oneTBB, threads of the parallel algorithms. (An OpenMP threadprivate variable cannot be used for this:
++// whether and when the constructor of its data runs in the worker threads is left to the compiler and the
++// OpenMP runtime, and the runtimes do not agree.)
++//
++// It is an inline variable: every source file that includes this header names the same object, so the
++// header may be included in any number of source files, all of them see one record per thread, and a
++// program compiles and links whether its files are built with OpenMP or without.
++inline thread_local Record thread_record;
+ 
+ }  // namespace detail
+ 
+ // Stores id in the record of the calling thread.
+-inline void remember(long id) { detail::store(detail::Holder::data, id); }
++inline void remember(long id) { detail::store(detail::thread_record, id); }
+ 
+ // Returns the value that the calling thread stored last, or 0 if it has stored none.
+-inline long last() { return detail::load(detail::Holder::data); }
++inline long last() { return detail::load(detail::thread_record); }
+ 
+ }  // namespace memo
+ 

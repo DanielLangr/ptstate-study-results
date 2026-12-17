@@ -1,0 +1,365 @@
+2026-12-10 15:23:10 gateway of the sandbox network started
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:12 qwen: server not reachable (URLError: [Errno 111] Connection refused); starting the tunnel
+2026-12-10 15:23:45 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:23:49 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:23:52 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:23:56 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:00 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:03 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:07 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:19 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:22 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:26 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:30 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:33 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:37 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:40 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:52 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:56 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:24:59 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:03 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:07 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:10 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:13 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:26 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:29 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:33 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:37 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:40 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:44 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:25:47 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:00 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:03 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:07 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:10 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:14 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:17 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:21 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:33 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:37 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:40 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:44 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:47 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:51 qwen: server not reachable (RemoteDisconnected: Remote end closed connection without response); restarting the tunnel
+2026-12-10 15:26:54 qwen-T2-control-1: start
+2026-12-10 15:26:54 qwen-T3-guidelines-1: start
+2026-12-10 15:27:07 qwen-T3-hint-1: start
+2026-12-10 15:27:11 qwen-T6-hint-1: start
+2026-12-10 15:27:14 qwen-T1-guidelines-1: start
+2026-12-10 15:27:18 qwen-T4-guidelines-1: start
+2026-12-10 15:27:21 qwen-T0-hint-1: start
+2026-12-10 15:32:30 qwen-T0-hint-1: completed in 309.2 s, 13 turns, 154544 tokens, cost 0.89
+2026-12-10 15:32:30 qwen-T3-control-1: start
+2026-12-10 15:32:36 qwen-T0-hint-1: graded
+2026-12-10 15:39:55 qwen-T6-hint-1: completed in 764.1 s, 18 turns, 319345 tokens, cost 1.88
+2026-12-10 15:39:55 qwen-T2-guidelines-1: start
+2026-12-10 15:40:07 qwen-T6-hint-1: graded
+2026-12-10 16:31:48 qwen-T3-control-1: completed in 3557.1 s, 25 turns, 600819 tokens, cost 3.56
+2026-12-10 16:31:48 qwen-T0-guidelines-1: start
+2026-12-10 16:32:51 qwen-T3-control-1: graded
+2026-12-10 16:44:53 qwen-T3-hint-1: completed in 4665.3 s, 44 turns, 1398193 tokens, cost 7.74
+2026-12-10 16:44:53 qwen-T5-hint-1: start
+2026-12-10 16:45:55 qwen-T3-hint-1: graded
+2026-12-10 16:50:25 qwen-T0-guidelines-1: completed in 1116.9 s, 9 turns, 117512 tokens, cost 0.66
+2026-12-10 16:50:25 qwen-T5-control-1: start
+2026-12-10 16:50:31 qwen-T0-guidelines-1: graded
+2026-12-10 17:17:38 qwen-T4-guidelines-1: completed in 6620.2 s, 53 turns, 1824853 tokens, cost 10.02
+2026-12-10 17:17:38 qwen-T6-control-1: start
+2026-12-10 17:17:51 qwen-T4-guidelines-1: graded
+2026-12-10 17:24:15 qwen-T1-guidelines-1: completed in 7021.0 s, 55 turns, 2603167 tokens, cost 13.95
+2026-12-10 17:24:15 qwen-T0-control-1: start
+2026-12-10 17:25:40 qwen-T1-guidelines-1: graded
+2026-12-10 17:25:50 qwen-T2-control-1: completed in 7136.1 s, 31 turns, 1273008 tokens, cost 7.38
+2026-12-10 17:25:50 qwen-T2-hint-1: start
+2026-12-10 17:26:58 qwen-T3-guidelines-1: timeout in 7203.2 s, None turns, 2880803 tokens, cost 0.00
+2026-12-10 17:26:58 qwen-T4-control-1: start
+2026-12-10 17:28:55 qwen-T3-guidelines-1: graded
+2026-12-10 17:28:59 qwen-T2-control-1: graded
+2026-12-10 17:32:26 qwen-T0-control-1: completed in 490.7 s, 13 turns, 159826 tokens, cost 0.94
+2026-12-10 17:32:26 qwen-T4-hint-1: start
+2026-12-10 17:32:32 qwen-T0-control-1: graded
+2026-12-10 17:38:23 qwen-T2-guidelines-1: completed in 7107.8 s, 50 turns, 1778901 tokens, cost 9.83
+2026-12-10 17:38:23 qwen-T1-control-1: start
+2026-12-10 17:41:03 qwen-T2-guidelines-1: graded
+2026-12-10 17:44:50 qwen-T5-hint-1: completed in 3596.8 s, 35 turns, 1002036 tokens, cost 5.60
+2026-12-10 17:44:50 qwen-T5-guidelines-1: start
+2026-12-10 17:45:35 qwen-T5-hint-1: graded
+2026-12-10 17:53:25 qwen-T4-hint-1: completed in 1258.4 s, 30 turns, 622130 tokens, cost 3.50
+2026-12-10 17:53:25 qwen-T1-hint-1: start
+2026-12-10 17:53:37 qwen-T4-hint-1: graded
+2026-12-10 18:07:00 qwen-T6-control-1: completed in 2961.4 s, 31 turns, 1048018 tokens, cost 5.95
+2026-12-10 18:07:00 qwen-T6-guidelines-1: start
+2026-12-10 18:07:11 qwen-T6-control-1: graded
+2026-12-10 18:07:52 qwen-T5-control-1: completed in 4646.4 s, 39 turns, 1347383 tokens, cost 7.65
+2026-12-10 18:07:52 qwen-T5-hint-2: start
+2026-12-10 18:08:36 qwen-T5-control-1: graded
+2026-12-10 18:12:04 qwen-T4-control-1: completed in 2705.8 s, 37 turns, 1148614 tokens, cost 6.47
+2026-12-10 18:12:04 qwen-T3-guidelines-2: start
+2026-12-10 18:12:16 qwen-T4-control-1: graded
+2026-12-10 18:56:02 qwen-T6-guidelines-1: completed in 2942.3 s, 32 turns, 868000 tokens, cost 4.77
+2026-12-10 18:56:02 qwen-T5-guidelines-2: start
+2026-12-10 18:56:13 qwen-T6-guidelines-1: graded
+2026-12-10 19:25:52 qwen-T2-hint-1: timeout in 7201.6 s, None turns, 2620248 tokens, cost 0.00
+2026-12-10 19:25:52 qwen-T4-control-2: start
+2026-12-10 19:28:25 qwen-T2-hint-1: graded
+2026-12-10 19:36:38 qwen-T3-guidelines-2: completed in 5073.5 s, 45 turns, 1435669 tokens, cost 7.79
+2026-12-10 19:36:38 qwen-T4-hint-2: start
+2026-12-10 19:37:41 qwen-T3-guidelines-2: graded
+2026-12-10 19:38:25 qwen-T1-control-1: timeout in 7201.6 s, None turns, 1164550 tokens, cost 0.00
+2026-12-10 19:38:25 qwen-T6-guidelines-2: start
+2026-12-10 19:39:51 qwen-T1-control-1: graded
+2026-12-10 19:44:52 qwen-T5-guidelines-1: timeout in 7201.7 s, None turns, 1891408 tokens, cost 0.00
+2026-12-10 19:44:52 qwen-T5-control-2: start
+2026-12-10 19:45:52 qwen-T5-guidelines-1: graded
+2026-12-10 19:47:24 qwen-T5-hint-2: completed in 5972.6 s, 34 turns, 1152030 tokens, cost 6.58
+2026-12-10 19:47:25 qwen-T2-control-2: start
+2026-12-10 19:48:10 qwen-T5-hint-2: graded
+2026-12-10 19:53:27 qwen-T1-hint-1: timeout in 7201.6 s, None turns, 1465830 tokens, cost 0.00
+2026-12-10 19:53:27 qwen-T1-guidelines-2: start
+2026-12-10 19:54:51 qwen-T1-hint-1: graded
+2026-12-10 20:28:20 qwen-T5-guidelines-2: completed in 5537.9 s, 52 turns, 2425836 tokens, cost 13.01
+2026-12-10 20:28:20 qwen-T0-hint-2: start
+2026-12-10 20:29:21 qwen-T5-guidelines-2: graded
+2026-12-10 20:42:40 qwen-T4-hint-2: completed in 3962.0 s, 35 turns, 1150134 tokens, cost 6.44
+2026-12-10 20:42:40 qwen-T1-hint-2: start
+2026-12-10 20:42:52 qwen-T4-hint-2: graded
+2026-12-10 20:44:33 qwen-T6-guidelines-2: completed in 3967.9 s, 33 turns, 1218211 tokens, cost 6.79
+2026-12-10 20:44:33 qwen-T2-hint-2: start
+2026-12-10 20:44:44 qwen-T6-guidelines-2: graded
+2026-12-10 20:47:12 qwen-T0-hint-2: completed in 1131.6 s, 21 turns, 291508 tokens, cost 1.61
+2026-12-10 20:47:12 qwen-T3-control-2: start
+2026-12-10 20:47:18 qwen-T0-hint-2: graded
+2026-12-10 20:51:23 qwen-T2-control-2: completed in 3838.0 s, 36 turns, 1095003 tokens, cost 6.11
+2026-12-10 20:51:23 qwen-T2-guidelines-2: start
+2026-12-10 20:53:30 qwen-T5-control-2: completed in 4118.4 s, 30 turns, 889480 tokens, cost 5.19
+2026-12-10 20:53:31 qwen-T0-control-2: start
+2026-12-10 20:53:56 qwen-T2-control-2: graded
+2026-12-10 20:54:17 qwen-T5-control-2: graded
+2026-12-10 20:58:28 qwen-T0-control-2: completed in 297.0 s, 10 turns, 141464 tokens, cost 0.80
+2026-12-10 20:58:28 qwen-T0-guidelines-2: start
+2026-12-10 20:58:34 qwen-T0-control-2: graded
+2026-12-10 21:02:25 qwen-T0-guidelines-2: completed in 236.8 s, 9 turns, 114886 tokens, cost 0.64
+2026-12-10 21:02:25 qwen-T1-control-2: start
+2026-12-10 21:02:30 qwen-T0-guidelines-2: graded
+2026-12-10 21:10:06 qwen-T1-guidelines-2: completed in 4598.6 s, 46 turns, 1811878 tokens, cost 9.91
+2026-12-10 21:10:06 qwen-T6-control-2: start
+2026-12-10 21:11:30 qwen-T1-guidelines-2: graded
+2026-12-10 21:25:54 qwen-T4-control-2: timeout in 7201.6 s, None turns, 2035854 tokens, cost 0.00
+2026-12-10 21:25:54 qwen-T3-hint-2: start
+2026-12-10 21:26:07 qwen-T4-control-2: graded
+2026-12-10 22:07:38 qwen-T2-hint-2: completed in 4984.9 s, 33 turns, 1103065 tokens, cost 6.44
+2026-12-10 22:07:38 qwen-T6-hint-2: start
+2026-12-10 22:10:11 qwen-T2-hint-2: graded
+2026-12-10 22:15:58 qwen-T3-control-2: completed in 5325.5 s, 40 turns, 1360428 tokens, cost 7.72
+2026-12-10 22:15:58 qwen-T4-guidelines-2: start
+2026-12-10 22:17:00 qwen-T3-control-2: graded
+2026-12-10 22:42:41 qwen-T1-hint-2: timeout in 7201.4 s, None turns, 2511265 tokens, cost 0.00
+2026-12-10 22:42:42 qwen-T0-guidelines-3: start
+2026-12-10 22:44:04 qwen-T1-hint-2: graded
+2026-12-10 22:51:25 qwen-T2-guidelines-2: timeout in 7201.7 s, None turns, 2513375 tokens, cost 0.00
+2026-12-10 22:51:25 qwen-T0-control-3: start
+2026-12-10 22:54:04 qwen-T2-guidelines-2: graded
+2026-12-10 22:54:59 qwen-T0-guidelines-3: completed in 737.5 s, 12 turns, 168947 tokens, cost 0.95
+2026-12-10 22:54:59 qwen-T2-guidelines-3: start
+2026-12-10 22:55:04 qwen-T0-guidelines-3: graded
+2026-12-10 22:56:39 qwen-T3-hint-2: completed in 5444.8 s, 37 turns, 1090699 tokens, cost 6.14
+2026-12-10 22:56:39 qwen-T2-hint-3: start
+2026-12-10 22:57:43 qwen-T3-hint-2: graded
+2026-12-10 22:58:09 qwen-T0-control-3: completed in 403.8 s, 10 turns, 112969 tokens, cost 0.66
+2026-12-10 22:58:09 qwen-T3-hint-3: start
+2026-12-10 22:58:14 qwen-T0-control-3: graded
+2026-12-10 23:02:27 qwen-T1-control-2: timeout in 7201.6 s, None turns, 1330523 tokens, cost 0.00
+2026-12-10 23:02:27 qwen-T4-control-3: start
+2026-12-10 23:03:53 qwen-T1-control-2: graded
+2026-12-10 23:10:08 qwen-T6-control-2: timeout in 7201.6 s, None turns, 1518824 tokens, cost 0.00
+2026-12-10 23:10:08 qwen-T5-hint-3: start
+2026-12-10 23:10:20 qwen-T6-control-2: graded
+2026-12-10 23:40:37 qwen-T6-hint-2: completed in 5578.4 s, 29 turns, 1022844 tokens, cost 5.96
+2026-12-10 23:40:37 qwen-T1-hint-3: start
+2026-12-10 23:40:49 qwen-T6-hint-2: graded
+2026-12-10 23:41:48 qwen-T4-guidelines-2: completed in 5150.2 s, 44 turns, 1436986 tokens, cost 8.00
+2026-12-10 23:41:49 qwen-T4-hint-3: start
+2026-12-10 23:42:02 qwen-T4-guidelines-2: graded
+2026-12-10 23:47:59 qwen-T2-hint-3: completed in 3079.8 s, 36 turns, 830565 tokens, cost 4.74
+2026-12-10 23:47:59 qwen-T1-guidelines-3: start
+2026-12-10 23:50:36 qwen-T2-hint-3: graded
+2026-12-11 00:02:33 qwen-T4-control-3: completed in 3606.2 s, 38 turns, 1154334 tokens, cost 6.43
+2026-12-11 00:02:33 qwen-T5-control-3: start
+2026-12-11 00:02:46 qwen-T4-control-3: graded
+2026-12-11 00:08:39 qwen-T3-hint-3: completed in 4230.1 s, 49 turns, 1602604 tokens, cost 8.79
+2026-12-11 00:08:39 qwen-T6-control-3: start
+2026-12-11 00:09:41 qwen-T3-hint-3: graded
+2026-12-11 00:22:04 qwen-T1-hint-3: completed in 2486.4 s, 33 turns, 664230 tokens, cost 3.77
+2026-12-11 00:22:04 qwen-T5-guidelines-3: start
+2026-12-11 00:23:26 qwen-T1-hint-3: graded
+2026-12-11 00:29:52 qwen-T5-hint-3: completed in 4784.4 s, 39 turns, 1255430 tokens, cost 7.09
+2026-12-11 00:29:52 qwen-T3-guidelines-3: start
+2026-12-11 00:30:37 qwen-T5-hint-3: graded
+2026-12-11 00:32:05 qwen-T6-control-3: completed in 1405.8 s, 23 turns, 345478 tokens, cost 1.94
+2026-12-11 00:32:05 qwen-T6-hint-3: start
+2026-12-11 00:32:17 qwen-T6-control-3: graded
+2026-12-11 00:55:01 qwen-T2-guidelines-3: timeout in 7201.3 s, None turns, 3522903 tokens, cost 0.00
+2026-12-11 00:55:01 qwen-T0-hint-3: start
+2026-12-11 00:57:50 qwen-T2-guidelines-3: graded
+2026-12-11 01:07:55 qwen-T0-hint-3: completed in 773.6 s, 11 turns, 136003 tokens, cost 0.78
+2026-12-11 01:07:55 qwen-T2-control-3: start
+2026-12-11 01:08:00 qwen-T0-hint-3: graded
+2026-12-11 01:12:16 qwen-T5-control-3: completed in 4183.1 s, 32 turns, 897674 tokens, cost 5.10
+2026-12-11 01:12:17 qwen-T1-control-3: start
+2026-12-11 01:13:01 qwen-T5-control-3: graded
+2026-12-11 01:26:01 qwen-T1-guidelines-3: completed in 5881.6 s, 51 turns, 2342864 tokens, cost 12.47
+2026-12-11 01:26:01 qwen-T4-guidelines-3: start
+2026-12-11 01:27:25 qwen-T1-guidelines-3: graded
+2026-12-11 01:41:50 qwen-T4-hint-3: timeout in 7201.6 s, None turns, 1758405 tokens, cost 0.00
+2026-12-11 01:41:50 qwen-T6-guidelines-3: start
+2026-12-11 01:42:03 qwen-T4-hint-3: graded
+2026-12-11 01:58:15 qwen-T5-guidelines-3: completed in 5771.0 s, 43 turns, 1457385 tokens, cost 8.07
+2026-12-11 01:58:15 qwen-T3-control-3: start
+2026-12-11 01:59:00 qwen-T5-guidelines-3: graded
+2026-12-11 02:06:40 qwen-T3-guidelines-3: completed in 5807.0 s, 73 turns, 2578452 tokens, cost 13.63
+2026-12-11 02:06:40 qwen-T6-hint-4: start
+2026-12-11 02:07:44 qwen-T3-guidelines-3: graded
+2026-12-11 02:08:36 qwen-T6-hint-3: completed in 5790.9 s, 23 turns, 941495 tokens, cost 5.53
+2026-12-11 02:08:36 qwen-T2-hint-4: start
+2026-12-11 02:08:48 qwen-T6-hint-3: graded
+2026-12-11 02:30:56 qwen-T6-hint-4: completed in 1456.0 s, 15 turns, 262490 tokens, cost 1.61
+2026-12-11 02:30:56 qwen-T5-hint-4: start
+2026-12-11 02:31:08 qwen-T6-hint-4: graded
+2026-12-11 02:39:15 qwen-T4-guidelines-3: completed in 4393.3 s, 51 turns, 1772645 tokens, cost 9.60
+2026-12-11 02:39:15 qwen-T3-control-4: start
+2026-12-11 02:39:28 qwen-T4-guidelines-3: graded
+2026-12-11 02:50:30 qwen-T6-guidelines-3: completed in 4119.7 s, 36 turns, 1313315 tokens, cost 7.28
+2026-12-11 02:50:30 qwen-T0-hint-4: start
+2026-12-11 02:50:42 qwen-T6-guidelines-3: graded
+2026-12-11 02:57:03 qwen-T0-hint-4: completed in 392.5 s, 9 turns, 108776 tokens, cost 0.61
+2026-12-11 02:57:03 qwen-T3-hint-4: start
+2026-12-11 02:57:09 qwen-T0-hint-4: graded
+2026-12-11 02:58:41 qwen-T1-control-3: completed in 6384.0 s, 42 turns, 1917053 tokens, cost 10.62
+2026-12-11 02:58:41 qwen-T6-guidelines-4: start
+2026-12-11 03:00:05 qwen-T1-control-3: graded
+2026-12-11 03:07:56 qwen-T2-control-3: timeout in 7201.6 s, None turns, 1660741 tokens, cost 0.00
+2026-12-11 03:07:57 qwen-T2-control-4: start
+2026-12-11 03:10:32 qwen-T2-control-3: graded
+2026-12-11 03:27:06 qwen-T2-hint-4: completed in 4709.2 s, 40 turns, 1256979 tokens, cost 7.18
+2026-12-11 03:27:06 qwen-T0-control-4: start
+2026-12-11 03:27:52 qwen-T6-guidelines-4: completed in 1750.6 s, 27 turns, 594684 tokens, cost 3.34
+2026-12-11 03:27:52 qwen-T0-guidelines-4: start
+2026-12-11 03:28:17 qwen-T6-guidelines-4: graded
+2026-12-11 03:29:40 qwen-T2-hint-4: graded
+2026-12-11 03:32:44 qwen-T0-control-4: completed in 337.8 s, 9 turns, 106493 tokens, cost 0.59
+2026-12-11 03:32:44 qwen-T1-control-4: start
+2026-12-11 03:32:50 qwen-T0-control-4: graded
+2026-12-11 03:33:21 qwen-T0-guidelines-4: completed in 328.8 s, 9 turns, 115597 tokens, cost 0.65
+2026-12-11 03:33:21 qwen-T5-control-4: start
+2026-12-11 03:33:26 qwen-T0-guidelines-4: graded
+2026-12-11 03:37:33 qwen-T3-hint-4: completed in 2429.6 s, 27 turns, 586537 tokens, cost 3.45
+2026-12-11 03:37:33 qwen-T1-guidelines-4: start
+2026-12-11 03:38:40 qwen-T3-hint-4: graded
+2026-12-11 03:41:46 qwen-T3-control-4: completed in 3751.3 s, 38 turns, 1137783 tokens, cost 6.46
+2026-12-11 03:41:46 qwen-T3-guidelines-4: start
+2026-12-11 03:42:50 qwen-T3-control-4: graded
+2026-12-11 03:47:07 qwen-T3-control-3: completed in 6531.8 s, 60 turns, 2456665 tokens, cost 13.50
+2026-12-11 03:47:07 qwen-T6-control-4: start
+2026-12-11 03:48:09 qwen-T3-control-3: graded
+2026-12-11 04:03:52 qwen-T5-control-4: completed in 1831.2 s, 24 turns, 509239 tokens, cost 3.00
+2026-12-11 04:03:52 qwen-T5-guidelines-4: start
+2026-12-11 04:04:37 qwen-T5-control-4: graded
+2026-12-11 04:25:16 qwen-T6-control-4: completed in 2289.0 s, 18 turns, 367193 tokens, cost 2.17
+2026-12-11 04:25:16 qwen-T4-guidelines-4: start
+2026-12-11 04:25:28 qwen-T6-control-4: graded
+2026-12-11 04:30:58 qwen-T5-hint-4: timeout in 7201.6 s, None turns, 1978872 tokens, cost 0.00
+2026-12-11 04:30:58 qwen-T1-hint-4: start
+2026-12-11 04:32:00 qwen-T5-hint-4: graded
+2026-12-11 05:07:58 qwen-T2-control-4: timeout in 7201.4 s, None turns, 2050624 tokens, cost 0.00
+2026-12-11 05:07:58 qwen-T4-hint-4: start
+2026-12-11 05:10:30 qwen-T2-control-4: graded
+2026-12-11 05:32:46 qwen-T1-control-4: timeout in 7201.6 s, None turns, 1502037 tokens, cost 0.00
+2026-12-11 05:32:46 qwen-T2-guidelines-4: start
+2026-12-11 05:34:08 qwen-T1-control-4: graded
+2026-12-11 05:34:34 qwen-T3-guidelines-4: completed in 6767.8 s, 52 turns, 1965242 tokens, cost 10.64
+2026-12-11 05:34:35 qwen-T4-control-4: start
+2026-12-11 05:35:38 qwen-T3-guidelines-4: graded
+2026-12-11 05:37:35 qwen-T1-guidelines-4: timeout in 7201.6 s, None turns, 2673637 tokens, cost 0.00
+2026-12-11 05:37:35 qwen-T0-guidelines-5: start
+2026-12-11 05:38:59 qwen-T1-guidelines-4: graded
+2026-12-11 05:42:17 qwen-T0-guidelines-5: completed in 281.9 s, 10 turns, 116830 tokens, cost 0.66
+2026-12-11 05:42:17 qwen-T5-control-5: start
+2026-12-11 05:42:23 qwen-T0-guidelines-5: graded
+2026-12-11 06:03:54 qwen-T5-guidelines-4: timeout in 7201.6 s, None turns, 1327051 tokens, cost 0.00
+2026-12-11 06:03:54 qwen-T0-hint-5: start
+2026-12-11 06:04:55 qwen-T5-guidelines-4: graded
+2026-12-11 06:11:41 qwen-T1-hint-4: completed in 6043.1 s, 51 turns, 1476190 tokens, cost 8.14
+2026-12-11 06:11:41 qwen-T6-control-5: start
+2026-12-11 06:12:10 qwen-T0-hint-5: completed in 495.7 s, 12 turns, 157720 tokens, cost 0.87
+2026-12-11 06:12:10 qwen-T4-control-5: start
+2026-12-11 06:13:02 qwen-T0-hint-5: graded
+2026-12-11 06:13:07 qwen-T1-hint-4: graded
+2026-12-11 06:18:01 qwen-T4-guidelines-4: completed in 6764.7 s, 44 turns, 1573301 tokens, cost 8.72
+2026-12-11 06:18:01 qwen-T3-hint-5: start
+2026-12-11 06:18:13 qwen-T4-guidelines-4: graded
+2026-12-11 06:46:44 qwen-T4-hint-4: completed in 5925.6 s, 43 turns, 1459088 tokens, cost 8.15
+2026-12-11 06:46:44 qwen-T0-control-5: start
+2026-12-11 06:46:57 qwen-T4-hint-4: graded
+2026-12-11 06:50:23 qwen-T4-control-4: completed in 4548.2 s, 56 turns, 1682317 tokens, cost 9.09
+2026-12-11 06:50:23 qwen-T1-guidelines-5: start
+2026-12-11 06:50:36 qwen-T4-control-4: graded
+2026-12-11 06:57:33 qwen-T0-control-5: completed in 648.8 s, 10 turns, 124018 tokens, cost 0.72
+2026-12-11 06:57:33 qwen-T4-guidelines-5: start
+2026-12-11 06:57:39 qwen-T0-control-5: graded
+2026-12-11 07:11:26 qwen-T5-control-5: completed in 5348.8 s, 53 turns, 2081910 tokens, cost 11.21
+2026-12-11 07:11:26 qwen-T2-control-5: start
+2026-12-11 07:12:10 qwen-T5-control-5: graded
+2026-12-11 07:19:31 qwen-T4-control-5: completed in 4040.5 s, 28 turns, 702255 tokens, cost 4.14
+2026-12-11 07:19:31 qwen-T4-hint-5: start
+2026-12-11 07:19:43 qwen-T4-control-5: graded
+2026-12-11 07:22:48 qwen-T6-control-5: completed in 4266.8 s, 41 turns, 1315832 tokens, cost 7.22
+2026-12-11 07:22:48 qwen-T6-guidelines-5: start
+2026-12-11 07:23:00 qwen-T6-control-5: graded
+2026-12-11 07:26:53 qwen-T2-guidelines-4: completed in 6846.3 s, 71 turns, 3167795 tokens, cost 16.89
+2026-12-11 07:26:53 qwen-T5-hint-5: start
+2026-12-11 07:29:31 qwen-T2-guidelines-4: graded
+2026-12-11 07:55:27 qwen-T3-hint-5: completed in 5845.9 s, 44 turns, 1762009 tokens, cost 9.75
+2026-12-11 07:55:27 qwen-T1-hint-5: start
+2026-12-11 07:56:31 qwen-T3-hint-5: graded
+2026-12-11 08:01:56 qwen-T6-guidelines-5: completed in 2347.5 s, 31 turns, 802586 tokens, cost 4.41
+2026-12-11 08:01:56 qwen-T1-control-5: start
+2026-12-11 08:02:07 qwen-T6-guidelines-5: graded
+2026-12-11 08:09:56 qwen-T4-hint-5: completed in 3025.3 s, 32 turns, 747452 tokens, cost 4.26
+2026-12-11 08:09:56 qwen-T2-guidelines-5: start
+2026-12-11 08:10:09 qwen-T4-hint-5: graded
+2026-12-11 08:39:23 qwen-T1-guidelines-5: completed in 6539.8 s, 61 turns, 2379108 tokens, cost 12.87
+2026-12-11 08:39:23 qwen-T5-guidelines-5: start
+2026-12-11 08:40:47 qwen-T1-guidelines-5: graded
+2026-12-11 08:48:28 qwen-T4-guidelines-5: completed in 6654.4 s, 43 turns, 1636538 tokens, cost 9.17
+2026-12-11 08:48:28 qwen-T3-control-5: start
+2026-12-11 08:48:40 qwen-T4-guidelines-5: graded
+2026-12-11 08:52:24 qwen-T5-hint-5: completed in 5130.8 s, 41 turns, 1453230 tokens, cost 8.03
+2026-12-11 08:52:24 qwen-T6-hint-5: start
+2026-12-11 08:53:08 qwen-T5-hint-5: graded
+2026-12-11 09:11:28 qwen-T2-control-5: timeout in 7201.6 s, None turns, 1711888 tokens, cost 0.00
+2026-12-11 09:11:28 qwen-T2-hint-5: start
+2026-12-11 09:14:00 qwen-T2-control-5: graded
+2026-12-11 09:26:41 qwen-T6-hint-5: completed in 2057.3 s, 21 turns, 402886 tokens, cost 2.32
+2026-12-11 09:26:41 qwen-T3-guidelines-5: start
+2026-12-11 09:26:51 qwen-T6-hint-5: graded
+2026-12-11 09:55:29 qwen-T1-hint-5: timeout in 7201.6 s, None turns, 1908362 tokens, cost 0.00
+2026-12-11 09:56:51 qwen-T1-hint-5: graded
+2026-12-11 10:01:58 qwen-T1-control-5: timeout in 7201.6 s, None turns, 1564622 tokens, cost 0.00
+2026-12-11 10:03:19 qwen-T1-control-5: graded
+2026-12-11 10:09:58 qwen-T2-guidelines-5: timeout in 7201.6 s, None turns, 1989744 tokens, cost 0.00
+2026-12-11 10:12:38 qwen-T2-guidelines-5: graded
+2026-12-11 10:13:18 qwen-T3-control-5: completed in 5090.3 s, 35 turns, 1075273 tokens, cost 6.06
+2026-12-11 10:14:20 qwen-T3-control-5: graded
+2026-12-11 10:19:32 qwen-T5-guidelines-5: completed in 6009.0 s, 54 turns, 2508676 tokens, cost 13.45
+2026-12-11 10:20:27 qwen-T5-guidelines-5: graded
+2026-12-11 10:22:48 qwen-T3-guidelines-5: completed in 3366.9 s, 47 turns, 1610306 tokens, cost 8.57
+2026-12-11 10:23:52 qwen-T3-guidelines-5: graded
+2026-12-11 10:45:19 qwen-T2-hint-5: completed in 5631.1 s, 81 turns, 3256365 tokens, cost 17.59
+2026-12-11 10:47:51 qwen-T2-hint-5: graded
+2026-12-11 10:47:51 campaign ended: {'completed': 83, 'timeout': 22}; cost of the sonnet runs 0.00 USD

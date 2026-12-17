@@ -1,0 +1,34 @@
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -29,7 +29,10 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // A copy, not a reference: below, child tasks may run on this thread (or this thread may run other
++  // tasks) and overwrite its cache, so the reference to the cache entry would end up denoting a
++  // different value than the one looked up for i.
++  long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+ #pragma omp task
+     {
+@@ -43,7 +46,7 @@
+ 
+ // ---- Partial sums ------------------------------------------------------------------------------------
+ 
+-// The partial sum of the calling thread.
++// The partial sum accumulated so far by the calling thread's current unit() call.
+ inline thread_local long partial = 0;
+ 
+ inline void accumulate(long v) { partial += v; }
+@@ -52,6 +55,10 @@
+ // program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+ // the partial sum of this thread or task.
+ inline long unit(long first, long count) {
++  // Reset: the thread may have served an earlier call (OpenMP keeps its threads alive across parallel
++  // regions, and oneTBB reuses its pool threads), and the sum of those values must not leak into this
++  // call's partial sum.
++  partial = 0;
+   for (long k = 0; k < count; ++k) accumulate(first + k);
+   return partial;
+ }

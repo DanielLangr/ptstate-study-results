@@ -1,0 +1,622 @@
+{
+ "experiment": "e7",
+ "artifacts": [
+  {
+   "name": "e7-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e7/bin/e7-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e7/main.cpp -o /build/e7/bin/e7-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "e7-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e7/bin/e7-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e7/main.cpp -o /build/e7/bin/e7-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "e7-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e7/bin/e7-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e7/main.cpp -o /build/e7/bin/e7-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "e7.cache_taskwait_tied.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "cache_taskwait_tied"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 cache_taskwait_tied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskwait_untied.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "cache_taskwait_untied"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 cache_taskwait_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskyield_untied.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "cache_taskyield_untied"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 cache_taskyield_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_copy_untied.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "cache_copy_untied"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 cache_copy_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_tbb.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "cache_tbb"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 cache_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_omp.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "partial_omp"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 partial_omp",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_omp_reset.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "partial_omp_reset"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 partial_omp_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_tbb.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "partial_tbb"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 partial_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_tbb_reset.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "partial_tbb_reset"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 partial_tbb_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_std.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "partial_std"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 partial_std",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_std_reset.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "scen": "partial_std_reset"
+   },
+   "needs": [
+    "e7-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-gcc-15 partial_std_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskwait_tied.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "cache_taskwait_tied"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 cache_taskwait_tied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskwait_untied.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "cache_taskwait_untied"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 cache_taskwait_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskyield_untied.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "cache_taskyield_untied"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 cache_taskyield_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_copy_untied.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "cache_copy_untied"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 cache_copy_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_tbb.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "cache_tbb"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 cache_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_omp.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "partial_omp"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 partial_omp",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_omp_reset.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "partial_omp_reset"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 partial_omp_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_tbb.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "partial_tbb"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 partial_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_tbb_reset.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "partial_tbb_reset"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 partial_tbb_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_std.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "partial_std"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 partial_std",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_std_reset.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "scen": "partial_std_reset"
+   },
+   "needs": [
+    "e7-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-clang-22 partial_std_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskwait_tied.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "cache_taskwait_tied"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 cache_taskwait_tied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskwait_untied.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "cache_taskwait_untied"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 cache_taskwait_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_taskyield_untied.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "cache_taskyield_untied"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 cache_taskyield_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_copy_untied.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "cache_copy_untied"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 cache_copy_untied",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.cache_tbb.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "cache_tbb"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 cache_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_omp.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "partial_omp"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 partial_omp",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_omp_reset.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "partial_omp_reset"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 partial_omp_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_tbb.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "partial_tbb"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 partial_tbb",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_tbb_reset.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "partial_tbb_reset"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 partial_tbb_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_std.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "partial_std"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 partial_std",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  },
+  {
+   "id": "e7.partial_std_reset.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "scen": "partial_std_reset"
+   },
+   "needs": [
+    "e7-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e7/bin/e7-icx-2026.2 partial_std_reset",
+   "repetitions": 10,
+   "valgrind": false,
+   "timeout": 60
+  }
+ ]
+}

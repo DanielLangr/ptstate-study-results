@@ -1,0 +1,152 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,12 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS std::threads (in the main thread if THREADS is 1).
++#include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,11 +17,27 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  long threads = std::atol(argv[2]);
++  if (threads < 1) threads = 1;
++
++  std::atomic<long> next{0};
++  std::vector<long> partial(threads, 0);
++  auto work = [&](long id) {
++    long local = 0;
++    for (long x; (x = next.fetch_add(1)) < items;) local += engine::evaluate(x);
++    partial[id] = local;
++  };
++  if (threads == 1) {
++    work(0);
++  } else {
++    std::vector<std::thread> pool;
++    for (long i = 0; i < threads; ++i) pool.emplace_back(work, i);
++    for (auto& t : pool) t.join();
++  }
++  engine::shutdown();  // all workers are joined
+ 
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
+-  engine::shutdown();
+-
++  for (long p : partial) sum += p;
+   std::printf("sum=%ld\n", sum);
+   return 0;
+ }
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,32 +1,84 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+-// Front ends call evaluate() and, at the end of main, shutdown(); see README.md.
++// Front ends call evaluate() from any number of threads and, at the end of main, shutdown(); see README.md.
++//
++// It uses the explicit-state interface of xlib (guideline P2). Each calling thread gets a state at its first
++// call, kept in a registry; the global table is built by the first call. shutdown() releases all states and
++// the table; it requires that no other thread is inside evaluate(), and evaluate() may be used again after it.
++// Nothing depends on a thread-exit hook: it only releases a state earlier when a thread ends.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <atomic>
++#include <mutex>
++#include <unordered_set>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
+ namespace detail {
+-inline bool started = false;
++
++struct Registry {  // never destroyed (L5)
++  std::mutex m;
++  std::unordered_set<xlib::State*> states;
++  bool table_ready = false;
++};
++inline Registry& registry() {
++  static Registry* r = new Registry;
++  return *r;
++}
++
++inline std::atomic<long> generation{0};
++
++struct Slot {
++  xlib::State* state;
++  long gen;
++};
++inline thread_local Slot slot = {nullptr, 0};
++
++struct Owner {  // releases the state early when the thread ends; correctness does not depend on it
++  ~Owner() {
++    if (slot.state == nullptr) return;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    if (slot.gen == generation.load(std::memory_order_acquire) && r.states.erase(slot.state) != 0)
++      xlib::temp_free(slot.state);
++    slot.state = nullptr;
++  }
++};
++
++inline xlib::State* own_state() {
++  if (slot.state == nullptr || slot.gen != generation.load(std::memory_order_acquire)) {
++    thread_local Owner owner;
++    (void)owner;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.m);
++    if (!r.table_ready) {
++      xlib::fill_tables();
++      r.table_ready = true;
++    }
++    xlib::State* s = xlib::temp_alloc();
++    r.states.insert(s);
++    slot = {s, generation.load(std::memory_order_acquire)};
++  }
++  return slot.state;
++}
++
+ }  // namespace detail
+ 
+-// 2 * x + 1, computed with xlib. The first call prepares xlib.
+-inline long evaluate(long x) {
+-  if (!detail::started) {
+-    xlib::fill_tables();
+-    xlib::thread_init();
+-    detail::started = true;
+-  }
+-  return xlib::compute(x);
+-}
++// 2 * x + 1, computed with xlib. Callable from any thread.
++inline long evaluate(long x) { return xlib::compute(x, detail::own_state()); }
+ 
+-// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main.
++// Releases what the computing layer holds in xlib. Call it when no other thread is in evaluate().
+ inline void shutdown() {
+-  if (detail::started) {
+-    xlib::thread_fini();
++  detail::Registry& r = detail::registry();
++  std::lock_guard<std::mutex> lock(r.m);
++  for (xlib::State* s : r.states) xlib::temp_free(s);
++  r.states.clear();
++  detail::generation.fetch_add(1, std::memory_order_acq_rel);
++  if (r.table_ready) {
+     xlib::free_tables();
+-    detail::started = false;
++    r.table_ready = false;
+   }
+ }
+ 
+Binary file build/batch added (275608 bytes)
+Binary file build/libengine.so added (165288 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)

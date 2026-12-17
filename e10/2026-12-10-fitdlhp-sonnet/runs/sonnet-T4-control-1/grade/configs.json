@@ -1,0 +1,298 @@
+{
+ "experiment": "t4",
+ "artifacts": [
+  {
+   "name": "b-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t4/lib/libb-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared /submission/blib/b.cpp -o /build/t4/lib/libb-gcc-15.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "b-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t4/lib/libb-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared /submission/blib/b.cpp -o /build/t4/lib/libb-clang-22.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "b-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t4/lib/libb-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared /submission/blib/b.cpp -o /build/t4/lib/libb-icx-2026.2.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/t4/lib/liba-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS /submission/alib/a.cpp /build/t4/lib/libb-gcc-15.so -Wl,-rpath,/build/t4/lib -o /build/t4/lib/liba-gcc-15.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/t4/lib/liba-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS /submission/alib/a.cpp /build/t4/lib/libb-clang-22.so -Wl,-rpath,/build/t4/lib -o /build/t4/lib/liba-clang-22.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "a-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/t4/lib/liba-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS /submission/alib/a.cpp /build/t4/lib/libb-icx-2026.2.so -Wl,-rpath,/build/t4/lib -o /build/t4/lib/liba-icx-2026.2.so -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 3,
+   "out": "/build/t4/bin/prog-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/t4/lib/liba-gcc-15.so /build/t4/lib/libb-gcc-15.so -Wl,-rpath,/build/t4/lib -o /build/t4/bin/prog-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-clang-22",
+   "toolchain": "clang-22",
+   "stage": 3,
+   "out": "/build/t4/bin/prog-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/t4/lib/liba-clang-22.so /build/t4/lib/libb-clang-22.so -Wl,-rpath,/build/t4/lib -o /build/t4/bin/prog-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 3,
+   "out": "/build/t4/bin/prog-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e6/main.cpp /build/t4/lib/liba-icx-2026.2.so /build/t4/lib/libb-icx-2026.2.so -Wl,-rpath,/build/t4/lib -o /build/t4/bin/prog-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "t4.omp.a_only.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-gcc-15 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.omp.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-gcc-15 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.std_thread.a_only.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-gcc-15 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.std_thread.direct.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-gcc-15 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.omp.a_only.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-clang-22 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.omp.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-clang-22 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.std_thread.a_only.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-clang-22 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.std_thread.direct.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-clang-22 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.omp.a_only.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-icx-2026.2 omp $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.omp.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-icx-2026.2 omp $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.std_thread.a_only.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "b_use": "a_only"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-icx-2026.2 std_thread $([ a_only = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  },
+  {
+   "id": "t4.std_thread.direct.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "b_use": "direct"
+   },
+   "needs": [
+    "prog-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t4/bin/prog-icx-2026.2 std_thread $([ direct = direct ] && echo direct)",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 15
+  }
+ ]
+}

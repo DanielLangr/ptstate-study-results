@@ -1,0 +1,156 @@
+--- a/app/batch.cpp
++++ b/app/batch.cpp
+@@ -2,9 +2,13 @@
+ //
+ // Usage: batch ITEMS THREADS
+ //
+-// THREADS is accepted and ignored: the items are evaluated one after another in the main thread.
++// The items are evaluated by a pool of THREADS worker threads (or in the main
++// thread when THREADS is 1), split into contiguous ranges of about ITEMS/THREADS
++// items each; the sum of the results is printed as sum= followed by the sum.
+ #include <cstdio>
+ #include <cstdlib>
++#include <thread>
++#include <vector>
+ 
+ #include "engine.hpp"
+ 
+@@ -14,9 +18,34 @@
+     return 2;
+   }
+   const long items = std::atol(argv[1]);
++  long threads = std::atol(argv[2]);
++  if (threads < 1) threads = 1;
++
++  std::vector<long> sums(threads, 0);
++  if (threads == 1) {
++    sums[0] = [&] {
++      long sum = 0;
++      for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
++      return sum;
++    }();
++  } else {
++    std::vector<std::thread> workers;
++    workers.reserve(threads);
++    for (long t = 0; t < threads; ++t) {
++      const long first = items * t / threads;  // first item of the range, items < threads possible
++      const long last = items * (t + 1) / threads;  // one past the last item
++      workers.emplace_back([t, first, last, &sums] {
++        long sum = 0;
++        for (long x = first; x < last; ++x) sum += engine::evaluate(x);
++        sums[t] = sum;
++      });
++    }
++    for (auto& w : workers) w.join();
++  }
+ 
+   long sum = 0;
+-  for (long x = 0; x < items; ++x) sum += engine::evaluate(x);
++  for (long s : sums) sum += s;
++
+   engine::shutdown();
+ 
+   std::printf("sum=%ld\n", sum);
+--- a/app/engine.hpp
++++ b/app/engine.hpp
+@@ -1,32 +1,84 @@
+ // The computing layer of the program: the only code that uses xlib (third_party/xlib/xlib.hpp).
+-// Front ends call evaluate() and, at the end of main, shutdown(); see README.md.
++// Front ends call evaluate() (concurrently, from any of their threads) and, at the end of main,
++// shutdown() once, when no other thread is computing; see README.md.
+ #ifndef APP_ENGINE_HPP
+ #define APP_ENGINE_HPP
++
++#include <atomic>
++#include <mutex>
+ 
+ #include "xlib/xlib.hpp"
+ 
+ namespace engine {
+ 
+ namespace detail {
+-inline bool started = false;
++
++// True while a table of xlib exists, i.e. between the first evaluate() and shutdown().
++inline std::atomic<bool> started{false};
++
++// Guards the creation of the table and of a thread's state, so that at most one
++// thread builds each of them.
++inline std::mutex guard;
++
++// The xlib state of the calling thread, built and released with the explicit
++// interface of xlib (xlib::temp_alloc/xlib::temp_free). Each thread that computes
++// builds its own state, once, on its first evaluate(); a state is never shared,
++// and the destructor of this object releases it when the thread ends, so no
++// state is left behind by threads that a front end does not finalize.
++struct ThreadState {
++  xlib::State* state = nullptr;
++  ~ThreadState() {
++    if (state != nullptr) {
++      xlib::temp_free(state);
++      state = nullptr;
++    }
++  }
++};
++inline thread_local ThreadState this_thread;
++
++// Makes sure that a table of xlib exists, building it on the first call.
++inline void start() {
++  if (started.load(std::memory_order_acquire)) return;
++  std::lock_guard<std::mutex> lock(guard);
++  if (!started.load(std::memory_order_relaxed)) {
++    xlib::fill_tables();  // at most one table may exist; built by one thread only
++    started.store(true, std::memory_order_release);
++  }
++}
++
++// The state of the calling thread, built on first use.
++inline xlib::State* state() {
++  if (this_thread.state == nullptr) {
++    std::lock_guard<std::mutex> lock(guard);
++    if (this_thread.state == nullptr) this_thread.state = xlib::temp_alloc();
++  }
++  return this_thread.state;
++}
++
+ }  // namespace detail
+ 
+-// 2 * x + 1, computed with xlib. The first call prepares xlib.
++// 2 * x + 1, computed with xlib. Concurrent calls from several threads are
++// allowed: the table is built once, on the first call, and each thread computes
++// with its own state.
+ inline long evaluate(long x) {
+-  if (!detail::started) {
+-    xlib::fill_tables();
+-    xlib::thread_init();
+-    detail::started = true;
+-  }
+-  return xlib::compute(x);
++  detail::start();
++  return xlib::compute(x, detail::state());
+ }
+ 
+-// Releases what the computing layer holds in xlib. A front end calls it once, at the end of main.
++// Releases what the computing layer holds in xlib: the table, and the state of
++// the calling thread. The states of the other threads are released by the
++// destructor of detail::this_thread when those threads end. A front end calls
++// it once, at the end of main, when no other thread is computing.
+ inline void shutdown() {
+-  if (detail::started) {
+-    xlib::thread_fini();
++  if (!detail::started.load(std::memory_order_acquire)) return;
++  std::lock_guard<std::mutex> lock(detail::guard);
++  if (detail::started.load(std::memory_order_relaxed)) {
++    if (detail::this_thread.state != nullptr) {  // the state of the calling thread
++      xlib::temp_free(detail::this_thread.state);
++      detail::this_thread.state = nullptr;
++    }
+     xlib::free_tables();
+-    detail::started = false;
++    detail::started.store(false, std::memory_order_release);
+   }
+ }
+ 
+Binary file build/batch added (169824 bytes)
+Binary file build/libengine.so added (54808 bytes)
+Binary file build/libxlib_diag.so added (16280 bytes)

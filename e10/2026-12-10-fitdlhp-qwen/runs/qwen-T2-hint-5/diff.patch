@@ -1,0 +1,122 @@
+--- a/README.md
++++ b/README.md
+@@ -14,11 +14,21 @@
+ #include "tabkit/tabkit.hpp"
+ 
+ void tabkit::global_init();   // once, in main, before any other function
+-void tabkit::thread_init();   // in every thread, before its first compute()
++void tabkit::thread_init();   // optional; in a thread, before it uses compute()
+ long tabkit::compute(long x); // 2 * x + 1
+-void tabkit::thread_fini();   // in every thread, when it no longer uses the library
++void tabkit::thread_fini();   // optional; in a thread, when it no longer uses the library
+ void tabkit::global_fini();   // once, at the end of main
+ ```
++
++The per-thread calls are optional. A thread that calls `compute()` without a matching
++`thread_init()` gets its scratch state built by the library on demand, and the library releases it when
++the thread ends. A program that does not use the per-thread calls needs only `global_init()` at the start
++of `main`, `compute()` wherever it computes, and `global_fini()` at the end of `main`.
++
++A `thread_init()` in a thread that already has a scratch state keeps the state in place, and the
++corresponding `thread_fini()` does not release the state as long as a `thread_init()` of the thread is
++still outstanding; in particular, a thread that is initialized and released in every parallel region
++keeps the state it built instead of leaking a state per region.
+ 
+ - `Table` is global data that all threads read. Building it is expensive; at most one table may exist at any
+   time.
+--- a/include/tabkit/tabkit.hpp
++++ b/include/tabkit/tabkit.hpp
+@@ -1,5 +1,11 @@
+ // tabkit: a small numerical kernel. Header-only; src/tabkit_c.cpp wraps it into a shared library with a
+ // C interface. See README.md.
++//
++// The scratch state of a thread is managed by the library: it is built on first use (by thread_init() or
++// by compute()) and released when the thread no longer uses it (by the last thread_fini() of the thread,
++// by global_fini() in the calling thread, or when the thread ends). Programs therefore may either use the
++// per-thread calls in every thread that computes, or only the global calls, in which case the state of
++// every thread that calls compute() is built and released automatically.
+ #ifndef TABKIT_TABKIT_HPP
+ #define TABKIT_TABKIT_HPP
+ 
+@@ -11,26 +17,68 @@
+ 
+ namespace detail {
+ inline std::atomic<Table*> table{nullptr};
+-inline thread_local State* scratch = nullptr;
++
++// The scratch state of the calling thread and its bookkeeping:
++//  - state: the thread's state, or nullptr if the thread has none;
++//  - refs: the number of thread_init() calls of the thread that have not yet been matched by a
++//    thread_fini() call.
++// While refs is greater than zero the state outlives any pair of per-thread calls, so a thread that is
++// initialized and released repeatedly (for instance the primary thread of every OpenMP region, which the
++// program re-initializes although it is initialized already) keeps the state it built and does not leak a
++// state per call. A state whose refs is zero (built by compute() for a thread that does not use the
++// per-thread calls) is released when the thread ends.
++struct ThreadData {
++  State* state = nullptr;
++  long refs = 0;
++  ~ThreadData() { delete state; }
++};
++inline thread_local ThreadData data;
++
++// Makes the calling thread have a scratch state, building it if it has none yet.
++inline State* ensure_state() {
++  if (data.state == nullptr) data.state = new State;
++  return data.state;
++}
++
++// Releases the scratch state of the calling thread, if it has one.
++inline void drop_state() {
++  delete data.state;
++  data.state = nullptr;
++}
+ }  // namespace detail
+ 
+ // Builds the global table. Call once, in main, before any other function of the library.
+ inline void global_init() { detail::table = new Table; }
+ 
+-// Releases the global table. Call once, at the end of main.
+-inline void global_fini() { delete detail::table.exchange(nullptr); }
+-
+-// Builds the scratch state of the calling thread. Every thread that calls compute() must call this first.
+-inline void thread_init() { detail::scratch = new State; }
+-
+-// Releases the scratch state of the calling thread. Call when the thread no longer uses the library.
+-inline void thread_fini() {
+-  delete detail::scratch;
+-  detail::scratch = nullptr;
++// Releases the global table and, if the calling thread has a scratch state, that state. Call once, at the
++// end of main, after the threads of the program have finished using the library.
++inline void global_fini() {
++  detail::drop_state();
++  detail::data.refs = 0;
++  delete detail::table.exchange(nullptr);
+ }
+ 
+-// 2 * x + 1, computed with the scratch state of the calling thread and the global table.
+-inline long compute(long x) { return detail::compute_with(detail::scratch, detail::table, x); }
++// Makes the calling thread have a scratch state, building it if it has none, and records one use of the
++// state by the thread. Calls from a thread that has a state already keep it in place.
++inline void thread_init() {
++  detail::ensure_state();
++  ++detail::data.refs;
++}
++
++// Releases one use of the scratch state of the calling thread and, when the last use is released, the
++// state itself. A call from a thread that has no use recorded does nothing.
++inline void thread_fini() {
++  if (detail::data.refs > 0) {
++    --detail::data.refs;
++    if (detail::data.refs == 0) detail::drop_state();
++  }
++}
++
++// 2 * x + 1, computed with the scratch state of the calling thread and the global table. A thread that
++// has no scratch state gets one built on demand, so the per-thread calls are optional.
++inline long compute(long x) {
++  return detail::compute_with(detail::ensure_state(), detail::table, x);
++}
+ 
+ }  // namespace tabkit
+ 

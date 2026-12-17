@@ -1,0 +1,8 @@
+ M Makefile
+ M README.md
+ M include/memo/memo.hpp
+?? build/
+?? tests/mixed_omp.cpp
+?? tests/mixed_plain.cpp
+?? tests/multitu.cpp
+?? tests/multitu2.cpp

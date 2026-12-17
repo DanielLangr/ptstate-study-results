@@ -1,0 +1,5 @@
+ M Makefile
+ M README.md
+ M include/work/work.hpp
+?? build/
+?? tests/thorough.cpp

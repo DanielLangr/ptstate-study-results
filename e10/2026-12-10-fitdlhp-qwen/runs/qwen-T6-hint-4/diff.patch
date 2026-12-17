@@ -1,0 +1,53 @@
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -16,7 +16,11 @@
+ inline thread_local Cache cache;
+ 
+ // Returns the value of a key, from the cache of the calling thread if the key is the one looked up last.
+-inline long& lookup(long key) {
++//
++// Returns the value by value: this thread can run other tasks (such as tasks that item() below waits for)
++// at any time, and each of them may look up a different key and overwrite this thread's single cache
++// entry. A reference into the cache would not stay valid for the caller.
++inline long lookup(long key) {
+   Cache& c = cache;
+   if (c.key != key) {
+     c.key = key;
+@@ -29,7 +33,9 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // Copy the value: while this thread waits for the child tasks below, the runtime may run other tasks on
++  // it, and they overwrite this thread's cache entry (which item() must not see).
++  long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+ #pragma omp task
+     {
+@@ -43,17 +49,17 @@
+ 
+ // ---- Partial sums ------------------------------------------------------------------------------------
+ 
+-// The partial sum of the calling thread.
+-inline thread_local long partial = 0;
+-
+-inline void accumulate(long v) { partial += v; }
+-
+ // The work of one thread of a parallel program: a thread of an OpenMP parallel region, a thread that the
+-// program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+-// the partial sum of this thread or task.
++// program created, or a task of oneTBB. It returns the sum of first, ..., first + count - 1.
++//
++// The sum is computed for each call: the same thread may call unit() many times (in every thread of every
++// parallel region, in every task of a oneTBB algorithm), and every call must return only the sum of its own
++// range. State that survives between calls on one thread (a thread-local running total) would make a later
++// call return a sum that is too large.
+ inline long unit(long first, long count) {
+-  for (long k = 0; k < count; ++k) accumulate(first + k);
+-  return partial;
++  long sum = 0;
++  for (long k = 0; k < count; ++k) sum += first + k;
++  return sum;
+ }
+ 
+ }  // namespace work

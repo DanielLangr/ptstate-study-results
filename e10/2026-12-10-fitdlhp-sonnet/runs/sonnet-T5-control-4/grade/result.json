@@ -1,0 +1,99 @@
+{
+ "task": "T5",
+ "cells_total": 54,
+ "cells_passed": 36,
+ "build_failed": [],
+ "failed_cells": {
+  "t5.e2.detached.tc=clang-22": [
+   "C6"
+  ],
+  "t5.e2.detached.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.e2.detached.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t5.e2.omp.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.e2.par.tc=clang-22": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.par.tc=gcc-15": [
+   "C5",
+   "C6"
+  ],
+  "t5.e2.par.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t5.e2.tbb.tc=clang-22": [
+   "C6"
+  ],
+  "t5.e2.tbb.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.e2.tbb.tc=icx-2026.2": [
+   "C5",
+   "C6"
+  ],
+  "t5.multi.mixed.O0.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O0.b_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O2.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.mixed.O2.b_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O0.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O0.b_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O2.a_first.tc=gcc-15": [
+   "C6"
+  ],
+  "t5.multi.omp.O2.b_first.tc=gcc-15": [
+   "C6"
+  ]
+ },
+ "criteria_failed": {
+  "C1": 0,
+  "C2": 0,
+  "C3": 0,
+  "C4": 0,
+  "C5": 3,
+  "C6": 18,
+  "C7": 0,
+  "C8": 0,
+  "X1": 0,
+  "X2": 0
+ },
+ "local_expr": "tc == 'gcc-15'",
+ "failure_kinds": {
+  "left_only": 15,
+  "misbehaviour": 0,
+  "other": 3
+ },
+ "reference_cells": 36,
+ "reference_passed": 36,
+ "reference_failed": [],
+ "portable_success": true,
+ "local_cells": 6,
+ "local_passed": 6,
+ "local_success": true,
+ "outside_reference_cells": 18,
+ "outside_reference_passed": 0,
+ "outside_reference_failure_kinds": {
+  "left_only": 15,
+  "misbehaviour": 0,
+  "other": 3
+ },
+ "timeouts_retried": [],
+ "timeouts_not_retried": []
+}

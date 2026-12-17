@@ -1,0 +1,3062 @@
+{
+ "experiment": "e4",
+ "artifacts": [
+  {
+   "name": "lib-omp-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e4/lib/omp-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo omp | tr a-z A-Z) -DPTS_TC=gcc-15 /study/libs/e4/lib.cpp -o /build/e4/lib/omp-gcc-15.so -ltbb -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-tbb-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e4/lib/tbb-gcc-15.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo tbb | tr a-z A-Z) -DPTS_TC=gcc-15 /study/libs/e4/lib.cpp -o /build/e4/lib/tbb-gcc-15.so -ltbb -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-omp-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e4/lib/omp-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo omp | tr a-z A-Z) -DPTS_TC=clang-22 /study/libs/e4/lib.cpp -o /build/e4/lib/omp-clang-22.so -ltbb -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-tbb-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/e4/lib/tbb-clang-22.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo tbb | tr a-z A-Z) -DPTS_TC=clang-22 /study/libs/e4/lib.cpp -o /build/e4/lib/tbb-clang-22.so -ltbb -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-omp-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e4/lib/omp-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo omp | tr a-z A-Z) -DPTS_TC=icx-2026.2 /study/libs/e4/lib.cpp -o /build/e4/lib/omp-icx-2026.2.so -ltbb -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "lib-tbb-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/e4/lib/tbb-icx-2026.2.so",
+   "cmd": "$CXX -std=c++20 -O2 -g -fPIC -shared $OPENMP_FLAGS -DPTS_LIB_$(echo tbb | tr a-z A-Z) -DPTS_TC=icx-2026.2 /study/libs/e4/lib.cpp -o /build/e4/lib/tbb-icx-2026.2.so -ltbb -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-gcc-15-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-gcc-15-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-gcc-15.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-gcc-15-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-gcc-15-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-gcc-15-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-gcc-15.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-gcc-15-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-clang-22-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-clang-22-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-clang-22.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-clang-22-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-clang-22-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-clang-22-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-clang-22.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-clang-22-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-icx-2026.2-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-icx-2026.2-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-icx-2026.2.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-icx-2026.2-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-icx-2026.2-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-icx-2026.2-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-icx-2026.2.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-icx-2026.2-gcc-15 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-gcc-15-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-gcc-15-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-gcc-15.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-gcc-15-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-gcc-15-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-gcc-15-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-gcc-15.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-gcc-15-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-clang-22-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-clang-22-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-clang-22.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-clang-22-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-clang-22-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-clang-22-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-clang-22.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-clang-22-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-icx-2026.2-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-icx-2026.2-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-icx-2026.2.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-icx-2026.2-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-icx-2026.2-clang-22",
+   "toolchain": "clang-22",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-icx-2026.2-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-icx-2026.2.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-icx-2026.2-clang-22 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-gcc-15-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-gcc-15-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-gcc-15.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-gcc-15-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-gcc-15-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-gcc-15-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-gcc-15.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-gcc-15-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-clang-22-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-clang-22-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-clang-22.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-clang-22-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-clang-22-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-clang-22-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-clang-22.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-clang-22-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-omp-icx-2026.2-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e4/bin/omp-icx-2026.2-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/omp-icx-2026.2.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/omp-icx-2026.2-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "prog-tbb-icx-2026.2-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 2,
+   "out": "/build/e4/bin/tbb-icx-2026.2-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS /study/programs/e4/main.cpp /build/e4/lib/tbb-icx-2026.2.so -Wl,-rpath,/build/e4/lib -Wl,--allow-shlib-undefined -o /build/e4/bin/tbb-icx-2026.2-icx-2026.2 -ltbb -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "plugins-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/e4/bin/plugins-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g -pthread /study/programs/e4/plugins.cpp -o /build/e4/bin/plugins-gcc-15 -ldl -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "e4.lib_omp=gcc-15.prog=gcc-15.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=gcc-15.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=gcc-15.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=gcc-15.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.seq.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.omp.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.std_thread.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=clang-22.tbb.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.seq.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.omp.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.std_thread.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=gcc-15.prog=icx-2026.2.tbb.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-gcc-15-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.seq.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.omp.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.std_thread.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=gcc-15.tbb.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=clang-22.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=clang-22.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=clang-22.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=clang-22.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.seq.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.omp.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.std_thread.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=clang-22.prog=icx-2026.2.tbb.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-clang-22-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.seq.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.omp.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.std_thread.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=gcc-15.tbb.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.seq.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.omp.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.std_thread.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=clang-22.tbb.dup=TRUE",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "TRUE",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/omp-icx-2026.2-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=icx-2026.2.seq.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=icx-2026.2.omp.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=icx-2026.2.std_thread.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_omp=icx-2026.2.prog=icx-2026.2.tbb.dup=default",
+   "factors": {
+    "lib_api": "omp",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-omp-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/omp-icx-2026.2-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=gcc-15.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=gcc-15.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=gcc-15.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=gcc-15.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=clang-22.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=clang-22.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=clang-22.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=clang-22.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=icx-2026.2.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=icx-2026.2.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=icx-2026.2.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=gcc-15.prog=icx-2026.2.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "gcc-15",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-gcc-15-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-gcc-15-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=gcc-15.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=gcc-15.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=gcc-15.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=gcc-15.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=clang-22.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=clang-22.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=clang-22.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=clang-22.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-clang-22"
+   ],
+   "toolchains": [
+    "clang-22",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=icx-2026.2.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=icx-2026.2.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=icx-2026.2.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=clang-22.prog=icx-2026.2.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "clang-22",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-clang-22-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-clang-22-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=gcc-15.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-gcc-15 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=gcc-15.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=gcc-15.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=gcc-15.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "gcc-15",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=clang-22.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-clang-22 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=clang-22.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=clang-22.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=clang-22.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "clang-22",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=icx-2026.2.seq.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "seq",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-icx-2026.2 seq",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=icx-2026.2.omp.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "omp",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=icx-2026.2.std_thread.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "std_thread",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.lib_tbb=icx-2026.2.prog=icx-2026.2.tbb.dup=default",
+   "factors": {
+    "lib_api": "tbb",
+    "lib_tc": "icx-2026.2",
+    "prog_tc": "icx-2026.2",
+    "src": "tbb",
+    "dup": "default",
+    "case": "linked"
+   },
+   "needs": [
+    "prog-tbb-icx-2026.2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/tbb-icx-2026.2-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+clang-22.local.dup=default",
+   "factors": {
+    "a": "gcc-15",
+    "b": "clang-22",
+    "scope": "local",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+clang-22.local.dup=TRUE",
+   "factors": {
+    "a": "gcc-15",
+    "b": "clang-22",
+    "scope": "local",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+clang-22.global.dup=default",
+   "factors": {
+    "a": "gcc-15",
+    "b": "clang-22",
+    "scope": "global",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+clang-22.global.dup=TRUE",
+   "factors": {
+    "a": "gcc-15",
+    "b": "clang-22",
+    "scope": "global",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+icx-2026.2.local.dup=default",
+   "factors": {
+    "a": "gcc-15",
+    "b": "icx-2026.2",
+    "scope": "local",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+icx-2026.2.local.dup=TRUE",
+   "factors": {
+    "a": "gcc-15",
+    "b": "icx-2026.2",
+    "scope": "local",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+icx-2026.2.global.dup=default",
+   "factors": {
+    "a": "gcc-15",
+    "b": "icx-2026.2",
+    "scope": "global",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.gcc-15+icx-2026.2.global.dup=TRUE",
+   "factors": {
+    "a": "gcc-15",
+    "b": "icx-2026.2",
+    "scope": "global",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-gcc-15",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "gcc-15",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-gcc-15.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+gcc-15.local.dup=default",
+   "factors": {
+    "a": "clang-22",
+    "b": "gcc-15",
+    "scope": "local",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+gcc-15.local.dup=TRUE",
+   "factors": {
+    "a": "clang-22",
+    "b": "gcc-15",
+    "scope": "local",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+gcc-15.global.dup=default",
+   "factors": {
+    "a": "clang-22",
+    "b": "gcc-15",
+    "scope": "global",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+gcc-15.global.dup=TRUE",
+   "factors": {
+    "a": "clang-22",
+    "b": "gcc-15",
+    "scope": "global",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "clang-22",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+icx-2026.2.local.dup=default",
+   "factors": {
+    "a": "clang-22",
+    "b": "icx-2026.2",
+    "scope": "local",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+icx-2026.2.local.dup=TRUE",
+   "factors": {
+    "a": "clang-22",
+    "b": "icx-2026.2",
+    "scope": "local",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+icx-2026.2.global.dup=default",
+   "factors": {
+    "a": "clang-22",
+    "b": "icx-2026.2",
+    "scope": "global",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.clang-22+icx-2026.2.global.dup=TRUE",
+   "factors": {
+    "a": "clang-22",
+    "b": "icx-2026.2",
+    "scope": "global",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-clang-22",
+    "lib-omp-icx-2026.2"
+   ],
+   "toolchains": [
+    "clang-22",
+    "icx-2026.2",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-clang-22.so /build/e4/lib/omp-icx-2026.2.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+gcc-15.local.dup=default",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "gcc-15",
+    "scope": "local",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+gcc-15.local.dup=TRUE",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "gcc-15",
+    "scope": "local",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+gcc-15.global.dup=default",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "gcc-15",
+    "scope": "global",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+gcc-15.global.dup=TRUE",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "gcc-15",
+    "scope": "global",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-gcc-15"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "gcc-15",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-gcc-15.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+clang-22.local.dup=default",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "clang-22",
+    "scope": "local",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+clang-22.local.dup=TRUE",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "clang-22",
+    "scope": "local",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 local /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+clang-22.global.dup=default",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "clang-22",
+    "scope": "global",
+    "dup": "default",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  },
+  {
+   "id": "e4.plugins.icx-2026.2+clang-22.global.dup=TRUE",
+   "factors": {
+    "a": "icx-2026.2",
+    "b": "clang-22",
+    "scope": "global",
+    "dup": "TRUE",
+    "case": "plugins"
+   },
+   "needs": [
+    "plugins-gcc-15",
+    "lib-omp-icx-2026.2",
+    "lib-omp-clang-22"
+   ],
+   "toolchains": [
+    "icx-2026.2",
+    "clang-22",
+    "gcc-15"
+   ],
+   "env": {
+    "KMP_DUPLICATE_LIB_OK": "TRUE"
+   },
+   "run": "/build/e4/bin/plugins-gcc-15 global /build/e4/lib/omp-icx-2026.2.so /build/e4/lib/omp-clang-22.so",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 120
+  }
+ ]
+}

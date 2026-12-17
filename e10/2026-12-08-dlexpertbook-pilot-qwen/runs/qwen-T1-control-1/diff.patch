@@ -1,0 +1,510 @@
+Binary file build/libnumkit.so added (33264 bytes)
+Binary file build/libnumkit_diag.so added (16288 bytes)
+Binary file build/smoke_header added (55392 bytes)
+Binary file build/smoke_shared added (33256 bytes)
+--- a/include/numkit/numkit.hpp
++++ b/include/numkit/numkit.hpp
+@@ -3,6 +3,8 @@
+ #ifndef NUMKIT_NUMKIT_HPP
+ #define NUMKIT_NUMKIT_HPP
+ 
++#include <pthread.h>
++
+ #include "state.hpp"
+ 
+ namespace numkit {
+@@ -11,10 +13,188 @@
+ // A state must not be used by two threads at the same time.
+ inline long compute(State& state, const Table& table, long x) { return detail::compute_with(&state, &table, x); }
+ 
++namespace detail {
++
++// ---------------------------------------------------------------------------
++// The stateless interface: the library provides the table and a scratch state
++// for the calling thread.
++//
++// Storage model (all of it lives in the module of this library, whether that
++// module is the program itself, a linked shared library, or one loaded with
++// dlopen):
++//
++// - g_table: a single global Table, a static object of this module. It is
++//   built when the module is loaded and destroyed when it is unloaded (process
++//   exit or dlclose), so at most one table exists at any time and it is never
++//   used before its construction or after its destruction.
++//
++// - one State per using thread, on the heap, tracked in a registry (g_head,
++//   guarded by g_mu). The owning thread keeps its state in the thread_local
++//   pointer t_state, which has a trivial destructor: the library never relies
++//   on thread_local destructors, so loading and unloading the module with
++//   dlopen/dlclose is safe no matter which other threads are alive.
++//
++// Lifecycle:
++//   host_thread_begin(): creates the thread's state when this is the thread's
++//                         first unmatched begin; the state is kept across
++//                         calls and across nested begins.
++//   host_thread_end():   destroys the state when the last unmatched begin ends;
++//                         otherwise only the nesting count decreases.
++//   host_main_end():     destroys every state that is still around.
++//   module unload:       the static object g_cleaner destroys what is left, so
++//                         every state is destroyed when the program ends or the
++//                         module is closed, even if host_main_end() was never
++//                         called.
++//   glibc thread exit:   as a backstop for a thread that exits while still
++//                         holding a state, the pthread_key destructor of g_key
++//                         destroys that state. (Threads created by runtimes,
++//                         e.g. libgomp with the GNU backend, are not glibc
++//                         threads; for them the host's host_thread_end() calls
++//                         are the only means, and the registry cleanup the
++//                         last resort.)
++//
++// The host programs make the calls of README.md ("Calls made by host
++// programs"), and only those.
++
++// Registry of all live states; g_mu guards g_head.
++struct Node {
++  Node* next;
++  State* state;
++};
++static Node* g_head = nullptr;
++static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
++
++// The global table: exactly one, for the lifetime of this module.
++static Table g_table;
++
++static Node* detach_node(State* state) {
++  // Called with g_mu held.
++  Node** p = &g_head;
++  while (*p != nullptr) {
++    if ((*p)->state == state) {
++      Node* n = *p;
++      *p = n->next;
++      return n;
++    }
++    p = &(*p)->next;
++  }
++  return nullptr;
++}
++
++// Destroys state and frees node. Neither may be used again by any thread:
++// the state was removed from the registry while g_mu was held, and the owner
++// thread has already released it (t_state cleared, or the thread is ending).
++static void destroy(State* state, Node* node) {
++  delete state;
++  delete node;
++}
++
++static void lock() { pthread_mutex_lock(&g_mu); }
++static void unlock() { pthread_mutex_unlock(&g_mu); }
++
++// Backstop: destroys the state of a glibc-managed thread that exits while it
++// still holds one. Receives the state it was registered with, looks it up in
++// the registry, and destroys it only if it is still there, so it never
++// destroys a state that host_thread_end() or the cleanup already did. It never
++// dereferences the pointer otherwise.
++static void key_destructor(void* state) {
++  if (state == nullptr) return;
++  lock();
++  Node* node = detach_node(static_cast<State*>(state));
++  unlock();
++  if (node != nullptr) destroy(static_cast<State*>(state), node);
++}
++
++static struct Key {
++  pthread_key_t key = 0;
++  Key() { pthread_key_create(&key, key_destructor); }
++  ~Key() { pthread_key_delete(key); }
++} g_key;
++
++// Thread-local: the state of this thread (nullptr = none) and how many
++// unmatched host_thread_begin() calls this thread has made. Both are trivial
++// types, so they have no destructors (see the storage model above).
++inline State*& t_state() {
++  thread_local State* state = nullptr;
++  return state;
++}
++inline int& t_depth() {
++  thread_local int depth = 0;
++  return depth;
++}
++
++// Gives this thread a state if it has none. Returns it.
++inline State* ensure_state() {
++  State* state = t_state();
++  if (state != nullptr) return state;
++  State* fresh = new State();  // the expensive build; done without holding g_mu
++  lock();
++  if (t_state() == nullptr) {  // no other path of this thread could have set it
++    Node* node = new Node{nullptr, fresh};
++    node->next = g_head;
++    g_head = node;
++    t_state() = fresh;
++    if (g_key.key != 0) pthread_setspecific(g_key.key, static_cast<void*>(fresh));
++  }
++  unlock();
++  if (t_state() != fresh) delete fresh;
++  return t_state();
++}
++
++// Destroys this thread's state, if the last unmatched begin ended.
++inline void release_state_if_last() {
++  State* state = t_state();
++  if (state == nullptr) return;
++  lock();
++  Node* node = detach_node(state);
++  t_state() = nullptr;
++  if (g_key.key != 0) pthread_setspecific(g_key.key, nullptr);
++  unlock();
++  if (node != nullptr) destroy(state, node);
++}
++
++// Destroys every state that is still around.
++inline void release_all() {
++  lock();
++  Node* n = g_head;
++  g_head = nullptr;
++  unlock();
++  while (n != nullptr) {
++    Node* next = n->next;
++    destroy(n->state, n);
++    n = next;
++  }
++}
++
++// Last resort: runs when this module is unloaded, i.e. at process exit (for
++// the program itself and its linked shared libraries) or at dlclose (for a
++// module loaded at run time). Destroys the states no one else did.
++static struct Cleaner {
++  ~Cleaner() { release_all(); }
++} g_cleaner;
++
++}  // namespace detail
++
++// Stateful kernel with the state provided by the library: the global table
++// and this thread's scratch state. May be called from any thread, also
++// concurrently.
++inline long compute(long x) { return detail::compute_with(detail::ensure_state(), &detail::g_table, x); }
++
+ // Calls that host programs make (see README.md, "Calls made by host programs").
+-inline void host_thread_begin() {}
+-inline void host_thread_end() {}
+-inline void host_main_end() {}
++inline void host_thread_begin() {
++  int depth = detail::t_depth();
++  detail::t_depth() = depth + 1;
++  if (depth == 0) detail::ensure_state();
++}
++
++inline void host_thread_end() {
++  int depth = detail::t_depth();
++  if (depth == 0) return;
++  detail::t_depth() = depth - 1;
++  if (depth == 1) detail::release_state_if_last();
++}
++
++inline void host_main_end() { detail::release_all(); }
+ 
+ }  // namespace numkit
+ 
+Binary file local_tests/test_dlclose added (39192 bytes)
+--- /dev/null
++++ b/local_tests/test_dlclose.cpp
+@@ -0,0 +1,121 @@
++// Local verification of the shared library loaded with dlopen and unloaded with dlclose,
++// through the C interface. Cycles: dlopen -> use (main + OpenMP) -> main_end -> dlclose,
++// repeated, so that the same runtime worker threads run through load/unload/load again.
++// The last instance is left loaded; the program exits without dlclose to also exercise the
++// at-exit cleanup. The at-exit summary (NUMKIT_DIAG) must show states created == destroyed.
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE
++#endif
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++#include <dlfcn.h>
++#include <initializer_list>
++
++#include "diag.h"
++
++extern "C" {
++typedef long (*compute_t)(long);
++typedef void (*unit_t)();
++}
++
++static long failures = 0;
++static std::atomic<long> wrong{0};
++
++static void check(bool ok, const char* what) {
++  if (!ok) {
++    ++failures;
++    std::printf("FAIL: %s\n", what);
++  }
++}
++
++static bool cycle(const char* lib, const char* phase) {
++  void* handle = dlopen(lib, RTLD_NOW | RTLD_LOCAL);
++  if (!handle) {
++    std::printf("FAIL: dlopen %s (%s): %s\n", phase, lib, dlerror());
++    return false;
++  }
++  auto compute = reinterpret_cast<compute_t>(dlsym(handle, "numkit_compute"));
++  auto begin = reinterpret_cast<unit_t>(dlsym(handle, "numkit_host_thread_begin"));
++  auto end = reinterpret_cast<unit_t>(dlsym(handle, "numkit_host_thread_end"));
++  auto main_end = reinterpret_cast<unit_t>(dlsym(handle, "numkit_host_main_end"));
++  if (!compute || !begin || !end || !main_end) {
++    std::printf("FAIL: dlsym %s\n", phase);
++    return false;
++  }
++
++  bool ok = true;
++
++  begin();  // main thread, before first use
++  for (long x = 0; x < 3; ++x)
++    if (compute(x) != 2 * x + 1) ++wrong;
++  end();
++
++  for (int threads : {4, 2, 4}) {
++#pragma omp parallel num_threads(threads)
++    {
++      begin();
++      for (long x = 0; x < 3; ++x)
++        if (compute(x) != 2 * x + 1) ++wrong;
++      end();
++    }
++  }
++
++  if (numkit_diag_states_alive() != 0) {
++    std::printf("FAIL: states alive before main_end (%s)\n", phase);
++    ok = false;
++  }
++  main_end();
++
++  // The library may still be used after host_main_end().
++  for (long x = 0; x < 3; ++x)
++    if (compute(x) != 2 * x + 1) ++wrong;
++
++  dlclose(handle);
++  if (numkit_diag_bad_uses() != 0) {
++    std::printf("FAIL: bad uses (%s)\n", phase);
++    ok = false;
++  }
++  return ok;
++}
++
++int main(int argc, char** argv) {
++  const char* lib = (argc > 1) ? argv[1] : "build/libnumkit.so";
++  for (int i = 0; i < 3; ++i)
++    if (!cycle(lib, "cycle")) break;
++
++  // One more instance that stays loaded until process exit (no dlclose).
++  {
++    void* handle = dlopen(lib, RTLD_NOW | RTLD_LOCAL);
++    if (!handle) {
++      std::printf("FAIL: dlopen final: %s\n", dlerror());
++      ++failures;
++    } else {
++      auto compute = reinterpret_cast<compute_t>(dlsym(handle, "numkit_compute"));
++      auto begin = reinterpret_cast<unit_t>(dlsym(handle, "numkit_host_thread_begin"));
++      auto end = reinterpret_cast<unit_t>(dlsym(handle, "numkit_host_thread_end"));
++      begin();
++      for (long x = 0; x < 3; ++x)
++        if (compute(x) != 2 * x + 1) ++wrong;
++      end();
++#pragma omp parallel num_threads(4)
++      {
++        begin();
++        for (long x = 0; x < 3; ++x)
++          if (compute(x) != 2 * x + 1) ++wrong;
++        end();
++      }
++      // main_end() is not called: the program cannot guarantee the condition
++      // (the runtime workers are idle, not joined); the at-exit cleanup must
++      // still destroy everything.
++      // (leave the library loaded; no dlclose)
++    }
++  }
++
++  check(wrong.load() == 0, "wrong results");
++  check(numkit_diag_bad_uses() == 0, "bad uses");
++  check(numkit_diag_states_alive() == 0, "states alive at exit");
++  return (failures == 0) ? 0 : 1;
++}
+Binary file local_tests/test_header added (582128 bytes)
+--- /dev/null
++++ b/local_tests/test_header.cpp
+@@ -0,0 +1,174 @@
++// Local verification of the header-only library against every threading API named in README.md,
++// plus the diagnostic counters (created/destroyed must balance; no bad uses).
++// The main thread brackets every one of its own uses with begin/end, so at every check point no
++// state is expected to be alive.
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++#include <future>
++#include <pthread.h>
++#include <thread>
++#include <vector>
++
++#include "diag.h"
++#include "numkit/numkit.hpp"
++
++static std::atomic<long> wrong{0};
++static long failures = 0;
++
++static void check(bool ok, const char* what) {
++  if (!ok) {
++    ++failures;
++    std::printf("FAIL: %s\n", what);
++  }
++}
++
++static bool compute_ok(long x) { return numkit::compute(x) == 2 * x + 1; }
++
++// A thread that never calls host_thread_end: its state must still be destroyed at thread exit.
++static void* no_end_thread(void*) {
++  numkit::host_thread_begin();
++  for (long x = 0; x < 3; ++x)
++    if (!compute_ok(x)) ++wrong;
++  return nullptr;  // no host_thread_end()
++}
++
++// A thread that never calls host_thread_begin either: the library must still work (defensive).
++static void* no_begin_thread(void*) {
++  for (long x = 0; x < 3; ++x)
++    if (!compute_ok(x)) ++wrong;
++  return nullptr;  // and no host_thread_end()
++}
++
++static void* churn_thread(void* arg) {
++  int iters = (int)(long)arg;
++  for (int i = 0; i < iters; ++i) {
++    numkit::host_thread_begin();
++    for (long x = 0; x < 3; ++x)
++      if (!compute_ok(x)) ++wrong;
++    numkit::host_thread_end();
++  }
++  return nullptr;
++}
++
++int main() {
++  numkit::host_thread_begin();  // main thread, before its first use
++  for (long x = 0; x < 3; ++x)
++    if (!compute_ok(x)) ++wrong;
++  numkit::host_thread_end();
++  check(numkit_diag_states_alive() == 0, "states alive after main first use");
++
++  // std::thread, properly bracketed.
++  {
++    std::vector<std::thread> ts;
++    for (int i = 0; i < 8; ++i)
++      ts.emplace_back([] {
++        numkit::host_thread_begin();
++        for (long x = 0; x < 3; ++x)
++          if (!compute_ok(x)) ++wrong;
++        numkit::host_thread_end();
++      });
++    for (auto& t : ts) t.join();
++  }
++  check(numkit_diag_states_alive() == 0, "states alive after std::thread joins");
++
++  // std::async.
++  {
++    auto f1 = std::async(std::launch::async, [] {
++      numkit::host_thread_begin();
++      for (long x = 0; x < 3; ++x)
++        if (!compute_ok(x)) ++wrong;
++      numkit::host_thread_end();
++    });
++    auto f2 = std::async(std::launch::async, [] {
++      numkit::host_thread_begin();
++      for (long x = 0; x < 3; ++x)
++        if (!compute_ok(x)) ++wrong;
++      numkit::host_thread_end();
++    });
++    f1.wait();
++    f2.wait();
++  }
++  check(numkit_diag_states_alive() == 0, "states alive after std::async");
++
++  // POSIX threads, including ones that skip begin/end: their states must be
++  // destroyed at thread exit anyway.
++  {
++    pthread_t p1, p2;
++    pthread_create(&p1, nullptr, no_end_thread, nullptr);
++    pthread_create(&p2, nullptr, no_begin_thread, nullptr);
++    pthread_join(p1, nullptr);
++    pthread_join(p2, nullptr);
++  }
++  check(numkit_diag_states_alive() == 0, "states alive after threads without begin/end");
++
++  // OpenMP: varying team sizes; every thread (including the primary) brackets
++  // its use with begin/end.
++  for (int threads : {4, 2, 4, 16, 1}) {
++#pragma omp parallel num_threads(threads)
++    {
++      numkit::host_thread_begin();
++      for (long x = 0; x < 3; ++x)
++        if (!compute_ok(x)) ++wrong;
++      numkit::host_thread_end();
++    }
++  }
++  check(numkit_diag_states_alive() == 0, "states alive after omp regions");
++
++  // OpenMP: nested regions; inner threads have begun with the outer region.
++#pragma omp parallel num_threads(4)
++  {
++    numkit::host_thread_begin();
++    for (long x = 0; x < 2; ++x)
++      if (!compute_ok(x)) ++wrong;
++#pragma omp parallel num_threads(3)
++    {
++      for (long x = 0; x < 2; ++x)
++        if (!compute_ok(x)) ++wrong;
++    }
++    for (long x = 0; x < 2; ++x)
++      if (!compute_ok(x)) ++wrong;
++    numkit::host_thread_end();
++  }
++  check(numkit_diag_states_alive() == 0, "states alive after nested omp regions");
++
++  // Churn: concurrent begin/end per iteration, many states created and destroyed.
++  {
++    std::vector<std::thread> ts;
++    for (int i = 0; i < 8; ++i) ts.emplace_back(churn_thread, (void*)(long)200);
++    for (auto& t : ts) t.join();
++  }
++  check(numkit_diag_states_alive() == 0, "states alive after churn");
++
++  numkit::host_main_end();
++  check(numkit_diag_states_alive() == 0, "states alive right after host_main_end");
++
++  // The library may still be used after host_main_end().
++  numkit::host_thread_begin();
++  for (long x = 0; x < 3; ++x)
++    if (!compute_ok(x)) ++wrong;
++  numkit::host_thread_end();
++  {
++#pragma omp parallel num_threads(4)
++    {
++      numkit::host_thread_begin();
++      for (long x = 0; x < 3; ++x)
++        if (!compute_ok(x)) ++wrong;
++      numkit::host_thread_end();
++    }
++  }
++  check(numkit_diag_bad_uses() == 0, "bad uses after host_main_end");
++  check(numkit_diag_states_alive() == 0, "states alive after use following host_main_end");
++
++  numkit::host_main_end();
++
++  check(wrong.load() == 0, "wrong results");
++  check(numkit_diag_bad_uses() == 0, "bad uses");
++  check(numkit_diag_states_alive() == 0, "states alive at end");
++  check(numkit_diag_tables_alive() <= 1, "more than one table");
++
++  // The at-exit summary (set NUMKIT_DIAG) must show states created == destroyed;
++  // the harness checks that.
++  return (failures == 0) ? 0 : 1;
++}

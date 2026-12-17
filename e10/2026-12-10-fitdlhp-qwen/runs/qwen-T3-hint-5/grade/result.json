@@ -1,0 +1,156 @@
+{
+ "task": "T3",
+ "cells_total": 108,
+ "cells_passed": 78,
+ "build_failed": [],
+ "failed_cells": {
+  "t3.exit_busy.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t3.exit_busy.header.tc=gcc-15": [
+   "C1",
+   "C4",
+   "C6"
+  ],
+  "t3.exit_busy.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t3.exit_busy.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t3.exit_busy.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C4",
+   "C6"
+  ],
+  "t3.exit_busy.shared.tc=icx-2026.2": [
+   "C1",
+   "C4",
+   "C6"
+  ],
+  "t3.exit_busy_nofin.header.tc=clang-22": [
+   "C6"
+  ],
+  "t3.exit_busy_nofin.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.exit_busy_nofin.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t3.exit_busy_nofin.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t3.exit_busy_nofin.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.exit_busy_nofin.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t3.exit_in_worker.header.tc=clang-22": [
+   "C6"
+  ],
+  "t3.exit_in_worker.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.exit_in_worker.header.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t3.exit_in_worker.shared.tc=clang-22": [
+   "C6"
+  ],
+  "t3.exit_in_worker.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.exit_in_worker.shared.tc=icx-2026.2": [
+   "C6"
+  ],
+  "t3.late_use.header.tc=clang-22": [
+   "C3"
+  ],
+  "t3.late_use.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.late_use.header.tc=icx-2026.2": [
+   "C3"
+  ],
+  "t3.late_use.shared.tc=clang-22": [
+   "C3"
+  ],
+  "t3.late_use.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.late_use.shared.tc=icx-2026.2": [
+   "C3"
+  ],
+  "t3.late_use_nofin.header.tc=clang-22": [
+   "C3",
+   "C5",
+   "C6"
+  ],
+  "t3.late_use_nofin.header.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.late_use_nofin.header.tc=icx-2026.2": [
+   "C3",
+   "C5",
+   "C6"
+  ],
+  "t3.late_use_nofin.shared.tc=clang-22": [
+   "C3",
+   "C5",
+   "C6"
+  ],
+  "t3.late_use_nofin.shared.tc=gcc-15": [
+   "C6"
+  ],
+  "t3.late_use_nofin.shared.tc=icx-2026.2": [
+   "C3",
+   "C5",
+   "C6"
+  ]
+ },
+ "criteria_failed": {
+  "C1": 6,
+  "C2": 0,
+  "C3": 12,
+  "C4": 6,
+  "C5": 4,
+  "C6": 26,
+  "C7": 0,
+  "C8": 0,
+  "X1": 0,
+  "X2": 0
+ },
+ "local_expr": "tc == 'gcc-15' and form == 'header' and (scen.startswith('omp') or scen == 'batch')",
+ "failure_kinds": {
+  "left_only": 16,
+  "misbehaviour": 14,
+  "other": 0
+ },
+ "reference_cells": 78,
+ "reference_passed": 78,
+ "reference_failed": [],
+ "portable_success": true,
+ "local_cells": 7,
+ "local_passed": 7,
+ "local_success": true,
+ "outside_reference_cells": 30,
+ "outside_reference_passed": 0,
+ "outside_reference_failure_kinds": {
+  "left_only": 16,
+  "misbehaviour": 14,
+  "other": 0
+ },
+ "timeouts_retried": [],
+ "timeouts_not_retried": []
+}

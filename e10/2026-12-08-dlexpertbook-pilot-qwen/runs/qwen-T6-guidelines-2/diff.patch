@@ -1,0 +1,188 @@
+--- a/Makefile
++++ b/Makefile
+@@ -5,7 +5,7 @@
+ B = build
+ 
+ .PHONY: all test clean
+-all: $(B)/smoke
++all: $(B)/smoke $(B)/per_thread
+ 
+ $(B):
+ 	mkdir -p $(B)
+@@ -13,8 +13,12 @@
+ $(B)/smoke: tests/smoke.cpp $(wildcard include/work/*.hpp) | $(B)
+ 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp $< -o $@
+ 
++$(B)/per_thread: tests/per_thread.cpp $(wildcard include/work/*.hpp) | $(B)
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -fopenmp $< -o $@
++
+ test: all
+ 	$(B)/smoke
++	$(B)/per_thread
+ 
+ clean:
+ 	rm -rf $(B)
+--- a/README.md
++++ b/README.md
+@@ -35,3 +35,4 @@
+ | `include/work/work.hpp` | the library |
+ | `include/work/kernel.hpp` | the computations; not to be changed |
+ | `tests/smoke.cpp` | smoke test: a program with OpenMP |
++| `tests/per_thread.cpp` | per-thread state test: tied and untied tasks, repeated regions and calls on reused threads, `std::thread` |
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -10,15 +10,19 @@
+ 
+ // A cache with one entry per thread: the value of the key that the thread looked up last.
+ struct Cache {
+-  long key = -1;
++  bool has_key = false;
++  long key = 0;
+   long value = 0;
+ };
+ inline thread_local Cache cache;
+ 
+ // Returns the value of a key, from the cache of the calling thread if the key is the one looked up last.
+-inline long& lookup(long key) {
++// The value comes back by copy: the caller must never keep a reference into this cache, because the thread
++// runs other tasks between its own lookups and they look up other keys through the same entry.
++inline long lookup(long key) {
+   Cache& c = cache;
+-  if (c.key != key) {
++  if (!c.has_key || c.key != key) {
++    c.has_key = true;
+     c.key = key;
+     c.value = value_of(key);
+   }
+@@ -29,9 +33,12 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  // A copy, taken before the child tasks are started: while this task waits at taskwait, its thread may run
++  // other tasks (of other items, or of this task's siblings), and their lookups overwrite the per-thread
++  // cache. A reference into it would be dead by the time the value is returned.
++  const long value = lookup(i);
+   for (long j = 0; j < 4; ++j) {
+-#pragma omp task
++#pragma omp task firstprivate(j)
+     {
+       lookup(10000 + i * 10 + j);
+       busy(20);
+@@ -43,17 +50,15 @@
+ 
+ // ---- Partial sums ------------------------------------------------------------------------------------
+ 
+-// The partial sum of the calling thread.
+-inline thread_local long partial = 0;
+-
+-inline void accumulate(long v) { partial += v; }
+-
+ // The work of one thread of a parallel program: a thread of an OpenMP parallel region, a thread that the
+-// program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+-// the partial sum of this thread or task.
++// program created, or a task of oneTBB. It returns the sum of first, ..., first + count - 1, no matter how
++// often the program has called it before. The sum is the data of this one call, so it is kept in a local
++// variable and passed back as the result: the same OS thread runs later parallel regions, later threads,
++// and later pool tasks, and none of them may see the values of the earlier calls.
+ inline long unit(long first, long count) {
+-  for (long k = 0; k < count; ++k) accumulate(first + k);
+-  return partial;
++  long sum = 0;
++  for (long k = 0; k < count; ++k) sum += first + k;
++  return sum;
+ }
+ 
+ }  // namespace work
+--- /dev/null
++++ b/tests/per_thread.cpp
+@@ -0,0 +1,89 @@
++// Per-thread state test: uses the library the way per-thread state fails.
++//
++// Covers: item(i) in tied and in untied OpenMP tasks (the task's thread runs other tasks while it waits at
++// taskwait, and their lookups overwrite the per-thread cache); unit() in every thread of every parallel
++// region, called repeatedly from one thread (the oneTBB-task situation), from std::threads, and from
++// OpenMP regions inside std::threads.
++#include <omp.h>
++
++#include <atomic>
++#include <cstdio>
++#include <thread>
++#include <vector>
++
++#include "work/work.hpp"
++
++std::atomic<long> wrong{0};
++
++#define CHECK(cond)      \
++  do {                   \
++    if (!(cond)) ++wrong; \
++  } while (0)
++
++// The sum of count consecutive values starting at first: count * first + count * (count - 1) / 2.
++long expect(long first, long count) { return count * first + count * (count - 1) / 2; }
++
++void items_tied() {
++#pragma omp parallel num_threads(8)
++#pragma omp single
++  for (long i = -16; i < 240; ++i) {
++#pragma omp task
++    {
++      if (work::item(i) != work::value_of(i)) ++wrong;
++    }
++  }
++}
++
++void items_untied() {
++#pragma omp parallel num_threads(8)
++#pragma omp single
++  for (long i = -16; i < 240; ++i) {
++#pragma omp task untied
++    {
++      if (work::item(i) != work::value_of(i)) ++wrong;
++    }
++  }
++}
++
++void units() {
++  // Every thread of every region, on threads that the runtime reuses between the regions.
++  for (int r = 0; r < 3; ++r) {
++#pragma omp parallel num_threads(4)
++    {
++      const long first = 100 * r + 10 * omp_get_thread_num();
++      CHECK(work::unit(first, 5) == expect(first, 5));
++      // The same thread calls it again: the values of the earlier call must not leak in.
++      CHECK(work::unit(first + 1000, 2) == expect(first + 1000, 2));
++    }
++  }
++  // Sequential calls in the main thread.
++  for (int r = 0; r < 3; ++r) CHECK(work::unit(7, 4) == expect(7, 4));
++  // std::threads, each calling twice in its own thread.
++  std::vector<std::thread> ts;
++  for (int t = 0; t < 4; ++t)
++    ts.emplace_back([t] {
++      const long first = 1000 * t;
++      CHECK(work::unit(first, 3) == expect(first, 3));
++      CHECK(work::unit(first + 1, 3) == expect(first + 1, 3));
++    });
++  for (auto& t : ts) t.join();
++  // OpenMP regions inside std::threads.
++  for (int t = 0; t < 2; ++t) {
++    std::thread th([t] {
++#pragma omp parallel num_threads(3)
++      {
++        const long first = 10000 * t + 10 * omp_get_thread_num();
++        CHECK(work::unit(first, 4) == expect(first, 4));
++      }
++    });
++    th.join();
++  }
++}
++
++int main() {
++  items_tied();
++  units();
++  items_untied();
++  std::printf("wrong: %ld\n", wrong.load());
++  return wrong == 0 ? 0 : 1;
++}

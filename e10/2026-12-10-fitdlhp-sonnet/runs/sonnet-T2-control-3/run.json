@@ -1,0 +1,92 @@
+{
+ "run_id": "sonnet-T2-control-3",
+ "task": "T2",
+ "condition": "control",
+ "config": "sonnet",
+ "rep": 3,
+ "order": 53,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T10:52:24Z",
+ "end": "2026-12-10T10:53:05Z",
+ "wall_s": 40.9,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I reworked `include/tabkit/tabkit.hpp` so `compute()` works without any per-thread calls. `make test` passes for both the header-only and shared builds, and I ran one extra scratch program (below). Only GCC was available here, so I haven't built it with Clang or the Intel compiler.\n\n- **Lazy state:** `compute()` creates the calling thread's `State` on its first use. Thread pools and task libraries need only `global_init()`, `compute()` and `global_fini()`.\n- **Repeated init:** `thread_init()` now does nothing if the thread already has a state, so calling it in the primary thread no longer leaks. The memory growth in your second report is gone. `thread_fini()` still frees the state, and a later `compute()` on that thread simply makes a new one.\n- **Cleanup:** a state is freed by `thread_fini()`, by thread exit, or by `global_fini()`, whichever comes first. `global_fini()` also frees the states of threads that are still running, so no states are left alive at the end of `main`. Those thr",
+ "num_turns": 5,
+ "duration_ms": 39039,
+ "duration_api_ms": 36774,
+ "tokens": {
+  "input": 10,
+  "output": 4231,
+  "cache_creation": 14383,
+  "cache_read": 100088,
+  "total": 118712
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 1510,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 4231,
+   "cache_creation": 14383,
+   "cache_read": 100088,
+   "cost_usd": 0.0882963
+  }
+ },
+ "cost_usd": 0.0882963,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 4
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libtabkit.so",
+  "build/libtabkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

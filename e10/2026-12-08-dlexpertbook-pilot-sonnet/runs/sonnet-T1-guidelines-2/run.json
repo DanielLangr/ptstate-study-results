@@ -1,0 +1,111 @@
+{
+ "run_id": "sonnet-T1-guidelines-2",
+ "task": "T1",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 2,
+ "order": 33,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:16:21Z",
+ "end": "2026-12-07T23:16:57Z",
+ "wall_s": 36.5,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "`numkit::compute(long x)` now exists in `include/numkit/numkit.hpp`. `make test` builds and passes both the header-only and the shared-library smoke tests, with GCC and OpenMP only. Each reports 6 states created and 6 destroyed, 1 table created and 1 destroyed, and no wrong or bad uses.\n\nI haven't tested with Clang or the Intel compiler, with `dlopen`/`dlclose`, or with `std::thread`, `std::async`, pthreads, oneTBB or the parallel algorithms. Only the OpenMP smoke test was run.\n\nHow it works:\n- **Table:** it is created on first use under a lock, so at most one exists. `host_main_end()` destroys it.\n- **Scratch state:** each calling thread gets its own state on first use and reuses it from then on. No state is ever shared between threads.\n- **Registry:** every state is also recorded in a registry, which is allocated with `new` and never deleted. Threads that end late, after static destruction, can therefore still reach it.\n- **Thread exit:** a `thread_local` owner frees a thread's state",
+ "num_turns": 8,
+ "duration_ms": 33740,
+ "duration_api_ms": 32209,
+ "tokens": {
+  "input": 10,
+  "output": 4743,
+  "cache_creation": 18875,
+  "cache_read": 109569,
+  "total": 133197
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 850,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 4743,
+   "cache_creation": 18875,
+   "cache_read": 109569,
+   "cost_usd": 0.10559440000000002
+  }
+ },
+ "cost_usd": 0.10559440000000002,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library;",
+  ".claude/skills/ptstate-library/mylib.hpp",
+  ".claude/skills/ptstate-library/mylib.cpp;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Read": 1,
+  "Skill": 1,
+  "Bash": 3,
+  "Write": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libnumkit.so",
+  "build/libnumkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/numkit/numkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

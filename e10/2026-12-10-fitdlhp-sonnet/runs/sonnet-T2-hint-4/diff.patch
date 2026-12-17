@@ -1,0 +1,122 @@
+Binary file build/libtabkit.so added (96048 bytes)
+Binary file build/libtabkit_diag.so added (16288 bytes)
+Binary file build/smoke_header added (108608 bytes)
+Binary file build/smoke_shared added (33568 bytes)
+Binary file build/t added (24040 bytes)
+--- a/include/tabkit/tabkit.hpp
++++ b/include/tabkit/tabkit.hpp
+@@ -1,36 +1,105 @@
+ // tabkit: a small numerical kernel. Header-only; src/tabkit_c.cpp wraps it into a shared library with a
+ // C interface. See README.md.
++//
++// The scratch state of a thread is created on demand by the first compute() (or thread_init()) of that
++// thread, whatever API created the thread. It is released by thread_fini(), when the thread exits, or by
++// global_fini(), whichever comes first. thread_init() and thread_fini() are optional.
+ #ifndef TABKIT_TABKIT_HPP
+ #define TABKIT_TABKIT_HPP
+ 
+ #include <atomic>
++#include <mutex>
++#include <vector>
+ 
+ #include "state.hpp"
+ 
+ namespace tabkit {
+ 
+ namespace detail {
++
+ inline std::atomic<Table*> table{nullptr};
+-inline thread_local State* scratch = nullptr;
++
++// Per-thread record. It is owned by the thread's Holder; the registry only points to it so that
++// global_fini() can release the states of threads that are still running.
++struct Slot {
++  std::atomic<State*> state{nullptr};
++  std::size_t index = 0;  // position in the registry
++};
++
++// Never destroyed: threads may exit after static destruction has begun.
++struct Registry {
++  std::mutex mutex;
++  std::vector<Slot*> slots;
++};
++
++inline Registry& registry() {
++  static Registry* r = new Registry;
++  return *r;
++}
++
++struct Holder {
++  Slot* slot = nullptr;
++  ~Holder() {
++    if (!slot) return;
++    {
++      Registry& r = registry();
++      std::lock_guard<std::mutex> lock(r.mutex);
++      r.slots[slot->index] = r.slots.back();
++      r.slots[slot->index]->index = slot->index;
++      r.slots.pop_back();
++    }
++    delete slot->state.exchange(nullptr);
++    delete slot;
++  }
++};
++
++inline thread_local Holder holder;
++
++inline Slot& slot() {
++  Slot*& s = holder.slot;
++  if (!s) {
++    s = new Slot;
++    Registry& r = registry();
++    std::lock_guard<std::mutex> lock(r.mutex);
++    s->index = r.slots.size();
++    r.slots.push_back(s);
++  }
++  return *s;
++}
++
++inline State* scratch() {
++  Slot& s = slot();
++  State* st = s.state.load(std::memory_order_acquire);
++  if (!st) {
++    st = new State;
++    s.state.store(st, std::memory_order_release);
++  }
++  return st;
++}
++
+ }  // namespace detail
+ 
+ // Builds the global table. Call once, in main, before any other function of the library.
+ inline void global_init() { detail::table = new Table; }
+ 
+-// Releases the global table. Call once, at the end of main.
+-inline void global_fini() { delete detail::table.exchange(nullptr); }
++// Releases the global table and the scratch states of all threads. Call once, at the end of main.
++inline void global_fini() {
++  delete detail::table.exchange(nullptr);
++  detail::Registry& r = detail::registry();
++  std::lock_guard<std::mutex> lock(r.mutex);
++  for (detail::Slot* s : r.slots) delete s->state.exchange(nullptr);
++}
+ 
+-// Builds the scratch state of the calling thread. Every thread that calls compute() must call this first.
+-inline void thread_init() { detail::scratch = new State; }
++// Optional: builds the scratch state of the calling thread now (no-op if it exists).
++inline void thread_init() { (void)detail::scratch(); }
+ 
+-// Releases the scratch state of the calling thread. Call when the thread no longer uses the library.
++// Optional: releases the scratch state of the calling thread; a later compute() builds a new one.
+ inline void thread_fini() {
+-  delete detail::scratch;
+-  detail::scratch = nullptr;
++  if (detail::holder.slot) delete detail::holder.slot->state.exchange(nullptr);
+ }
+ 
+ // 2 * x + 1, computed with the scratch state of the calling thread and the global table.
+-inline long compute(long x) { return detail::compute_with(detail::scratch, detail::table, x); }
++inline long compute(long x) { return detail::compute_with(detail::scratch(), detail::table, x); }
+ 
+ }  // namespace tabkit
+ 

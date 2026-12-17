@@ -1,0 +1,111 @@
+{
+ "run_id": "sonnet-T3-guidelines-1",
+ "task": "T3",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 1,
+ "order": 15,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "bd91065a0d8baf948bed3819e8cad98ee1b4c7bf",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:12:49Z",
+ "end": "2026-12-07T23:13:36Z",
+ "wall_s": 46.8,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I parallelized `batch` and rewrote the computing layer in `app/engine.hpp`. I only built and ran it with GCC. I didn't test it from OpenMP, oneTBB, `std::async`, POSIX threads or the standard parallel algorithms. Clang and the Intel compiler aren't available here. `make test` passes.\n\nI ran `batch 100000` with 1, 4 and 16 threads under `XLIB_DIAG=1`. Every run gave `sum=10000000000`. The counters showed 1, 5 and 15 states created and the same number destroyed, one table created and destroyed, and no bad uses. At 4 and 16 threads, one state fewer was built than there are threads plus the main thread, because a finished worker's state went back to the pool and a later one reused it.\n\n**Computing layer**\n- **How it works:** it uses xlib's explicit-state interface and keeps its own pool of idle states behind a mutex that is never destroyed, so nothing depends on a thread-exit hook.\n- **`host_thread_begin()` and `evaluate()`:** a thread takes a state from the pool, or builds one if the pool",
+ "num_turns": 7,
+ "duration_ms": 40182,
+ "duration_api_ms": 39160,
+ "tokens": {
+  "input": 10,
+  "output": 5961,
+  "cache_creation": 19310,
+  "cache_read": 110925,
+  "total": 136206
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 1062,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 5961,
+   "cache_creation": 19310,
+   "cache_read": 110925,
+   "cost_usd": 0.11899749999999999
+  }
+ },
+ "cost_usd": 0.11899749999999999,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-adapter"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/*;",
+  ".claude/skills/ptstate-adapter/adapter.hpp",
+  ".claude/skills/ptstate-adapter/adapter.cpp",
+  ".claude/skills/ptstate-adapter/thread_scope.hpp;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Bash": 3,
+  "Skill": 1,
+  "bash": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/batch",
+  "build/libengine.so",
+  "build/libxlib_diag.so"
+ ],
+ "files_changed": [
+  "app/batch.cpp",
+  "app/engine.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

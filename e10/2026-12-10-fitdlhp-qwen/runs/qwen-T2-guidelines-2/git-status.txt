@@ -1,0 +1,10 @@
+ M Makefile
+ M README.md
+ M include/tabkit/tabkit.hpp
+?? build/
+?? tests/dlopen.cpp
+?? tests/omp_reinit.cpp
+?? tests/scenarios.cpp
+?? tests/simple.cpp
+?? tests/stress.cpp
+?? tests/tabkit_config.hpp

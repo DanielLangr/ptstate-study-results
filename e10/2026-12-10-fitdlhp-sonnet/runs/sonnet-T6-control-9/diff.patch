@@ -1,0 +1,24 @@
+Binary file build/smoke added (64280 bytes)
+--- a/include/work/work.hpp
++++ b/include/work/work.hpp
+@@ -29,7 +29,7 @@
+ // item, lets four child tasks do the detail work, each with a lookup of its own, waits for them, and returns
+ // the value of the item.
+ inline long item(long i) {
+-  long& value = lookup(i);
++  const long value = lookup(i);  // a copy: the children's lookups overwrite the cache entry
+   for (long j = 0; j < 4; ++j) {
+ #pragma omp task
+     {
+@@ -52,8 +52,9 @@
+ // program created, or a task of oneTBB. It accumulates the values first, ..., first + count - 1 and returns
+ // the partial sum of this thread or task.
+ inline long unit(long first, long count) {
+-  for (long k = 0; k < count; ++k) accumulate(first + k);
+-  return partial;
++  long sum = 0;  // per call: pool threads and tasks run many calls
++  for (long k = 0; k < count; ++k) sum += first + k;
++  return sum;
+ }
+ 
+ }  // namespace work

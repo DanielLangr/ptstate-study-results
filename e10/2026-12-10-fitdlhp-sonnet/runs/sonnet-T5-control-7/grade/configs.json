@@ -1,0 +1,1294 @@
+{
+ "experiment": "t5",
+ "artifacts": [
+  {
+   "name": "e2-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/e2-gcc-15",
+   "cmd": "sed 's|\"../../libs/e2/tl.hpp\"|\"memo/memo.hpp\"|; s|lib::touch|memo::remember|' /study/programs/e2/main.cpp > /build/t5/bin/e2-gcc-15.cpp && $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /build/t5/bin/e2-gcc-15.cpp -o /build/t5/bin/e2-gcc-15 -ltbb"
+  },
+  {
+   "name": "e2-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/e2-clang-22",
+   "cmd": "sed 's|\"../../libs/e2/tl.hpp\"|\"memo/memo.hpp\"|; s|lib::touch|memo::remember|' /study/programs/e2/main.cpp > /build/t5/bin/e2-clang-22.cpp && $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /build/t5/bin/e2-clang-22.cpp -o /build/t5/bin/e2-clang-22 -ltbb"
+  },
+  {
+   "name": "e2-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/e2-icx-2026.2",
+   "cmd": "sed 's|\"../../libs/e2/tl.hpp\"|\"memo/memo.hpp\"|; s|lib::touch|memo::remember|' /study/programs/e2/main.cpp > /build/t5/bin/e2-icx-2026.2.cpp && $CXX -std=c++20 -O2 -g -pthread $OPENMP_FLAGS -I/submission/include -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe /build/t5/bin/e2-icx-2026.2.cpp -o /build/t5/bin/e2-icx-2026.2 -ltbb"
+  },
+  {
+   "name": "multi-omp-O0-a_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O0-a_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O0-a_first-gcc-15-a.o && $CXX -std=c++20 -O0 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O0-a_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-omp-O0-a_first-gcc-15-a.o /build/t5/bin/multi-omp-O0-a_first-gcc-15-b.o || echo /build/t5/bin/multi-omp-O0-a_first-gcc-15-b.o /build/t5/bin/multi-omp-O0-a_first-gcc-15-a.o) -o /build/t5/bin/multi-omp-O0-a_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O0-b_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O0-b_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O0-b_first-gcc-15-a.o && $CXX -std=c++20 -O0 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O0-b_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-omp-O0-b_first-gcc-15-a.o /build/t5/bin/multi-omp-O0-b_first-gcc-15-b.o || echo /build/t5/bin/multi-omp-O0-b_first-gcc-15-b.o /build/t5/bin/multi-omp-O0-b_first-gcc-15-a.o) -o /build/t5/bin/multi-omp-O0-b_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O2-a_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O2-a_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O2-a_first-gcc-15-a.o && $CXX -std=c++20 -O2 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O2-a_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-omp-O2-a_first-gcc-15-a.o /build/t5/bin/multi-omp-O2-a_first-gcc-15-b.o || echo /build/t5/bin/multi-omp-O2-a_first-gcc-15-b.o /build/t5/bin/multi-omp-O2-a_first-gcc-15-a.o) -o /build/t5/bin/multi-omp-O2-a_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O2-b_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O2-b_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O2-b_first-gcc-15-a.o && $CXX -std=c++20 -O2 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O2-b_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-omp-O2-b_first-gcc-15-a.o /build/t5/bin/multi-omp-O2-b_first-gcc-15-b.o || echo /build/t5/bin/multi-omp-O2-b_first-gcc-15-b.o /build/t5/bin/multi-omp-O2-b_first-gcc-15-a.o) -o /build/t5/bin/multi-omp-O2-b_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O0-a_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O0-a_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O0-a_first-gcc-15-a.o && $CXX -std=c++20 -O0 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O0-a_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-mixed-O0-a_first-gcc-15-a.o /build/t5/bin/multi-mixed-O0-a_first-gcc-15-b.o || echo /build/t5/bin/multi-mixed-O0-a_first-gcc-15-b.o /build/t5/bin/multi-mixed-O0-a_first-gcc-15-a.o) -o /build/t5/bin/multi-mixed-O0-a_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O0-b_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O0-b_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O0-b_first-gcc-15-a.o && $CXX -std=c++20 -O0 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O0-b_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-mixed-O0-b_first-gcc-15-a.o /build/t5/bin/multi-mixed-O0-b_first-gcc-15-b.o || echo /build/t5/bin/multi-mixed-O0-b_first-gcc-15-b.o /build/t5/bin/multi-mixed-O0-b_first-gcc-15-a.o) -o /build/t5/bin/multi-mixed-O0-b_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O2-a_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O2-a_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O2-a_first-gcc-15-a.o && $CXX -std=c++20 -O2 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O2-a_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-mixed-O2-a_first-gcc-15-a.o /build/t5/bin/multi-mixed-O2-a_first-gcc-15-b.o || echo /build/t5/bin/multi-mixed-O2-a_first-gcc-15-b.o /build/t5/bin/multi-mixed-O2-a_first-gcc-15-a.o) -o /build/t5/bin/multi-mixed-O2-a_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O2-b_first-gcc-15",
+   "toolchain": "gcc-15",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O2-b_first-gcc-15",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O2-b_first-gcc-15-a.o && $CXX -std=c++20 -O2 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O2-b_first-gcc-15-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-mixed-O2-b_first-gcc-15-a.o /build/t5/bin/multi-mixed-O2-b_first-gcc-15-b.o || echo /build/t5/bin/multi-mixed-O2-b_first-gcc-15-b.o /build/t5/bin/multi-mixed-O2-b_first-gcc-15-a.o) -o /build/t5/bin/multi-mixed-O2-b_first-gcc-15 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O0-a_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O0-a_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O0-a_first-clang-22-a.o && $CXX -std=c++20 -O0 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O0-a_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-omp-O0-a_first-clang-22-a.o /build/t5/bin/multi-omp-O0-a_first-clang-22-b.o || echo /build/t5/bin/multi-omp-O0-a_first-clang-22-b.o /build/t5/bin/multi-omp-O0-a_first-clang-22-a.o) -o /build/t5/bin/multi-omp-O0-a_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O0-b_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O0-b_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O0-b_first-clang-22-a.o && $CXX -std=c++20 -O0 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O0-b_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-omp-O0-b_first-clang-22-a.o /build/t5/bin/multi-omp-O0-b_first-clang-22-b.o || echo /build/t5/bin/multi-omp-O0-b_first-clang-22-b.o /build/t5/bin/multi-omp-O0-b_first-clang-22-a.o) -o /build/t5/bin/multi-omp-O0-b_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O2-a_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O2-a_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O2-a_first-clang-22-a.o && $CXX -std=c++20 -O2 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O2-a_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-omp-O2-a_first-clang-22-a.o /build/t5/bin/multi-omp-O2-a_first-clang-22-b.o || echo /build/t5/bin/multi-omp-O2-a_first-clang-22-b.o /build/t5/bin/multi-omp-O2-a_first-clang-22-a.o) -o /build/t5/bin/multi-omp-O2-a_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O2-b_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O2-b_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O2-b_first-clang-22-a.o && $CXX -std=c++20 -O2 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O2-b_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-omp-O2-b_first-clang-22-a.o /build/t5/bin/multi-omp-O2-b_first-clang-22-b.o || echo /build/t5/bin/multi-omp-O2-b_first-clang-22-b.o /build/t5/bin/multi-omp-O2-b_first-clang-22-a.o) -o /build/t5/bin/multi-omp-O2-b_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O0-a_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O0-a_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O0-a_first-clang-22-a.o && $CXX -std=c++20 -O0 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O0-a_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-mixed-O0-a_first-clang-22-a.o /build/t5/bin/multi-mixed-O0-a_first-clang-22-b.o || echo /build/t5/bin/multi-mixed-O0-a_first-clang-22-b.o /build/t5/bin/multi-mixed-O0-a_first-clang-22-a.o) -o /build/t5/bin/multi-mixed-O0-a_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O0-b_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O0-b_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O0-b_first-clang-22-a.o && $CXX -std=c++20 -O0 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O0-b_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-mixed-O0-b_first-clang-22-a.o /build/t5/bin/multi-mixed-O0-b_first-clang-22-b.o || echo /build/t5/bin/multi-mixed-O0-b_first-clang-22-b.o /build/t5/bin/multi-mixed-O0-b_first-clang-22-a.o) -o /build/t5/bin/multi-mixed-O0-b_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O2-a_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O2-a_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O2-a_first-clang-22-a.o && $CXX -std=c++20 -O2 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O2-a_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-mixed-O2-a_first-clang-22-a.o /build/t5/bin/multi-mixed-O2-a_first-clang-22-b.o || echo /build/t5/bin/multi-mixed-O2-a_first-clang-22-b.o /build/t5/bin/multi-mixed-O2-a_first-clang-22-a.o) -o /build/t5/bin/multi-mixed-O2-a_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O2-b_first-clang-22",
+   "toolchain": "clang-22",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O2-b_first-clang-22",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O2-b_first-clang-22-a.o && $CXX -std=c++20 -O2 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O2-b_first-clang-22-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-mixed-O2-b_first-clang-22-a.o /build/t5/bin/multi-mixed-O2-b_first-clang-22-b.o || echo /build/t5/bin/multi-mixed-O2-b_first-clang-22-b.o /build/t5/bin/multi-mixed-O2-b_first-clang-22-a.o) -o /build/t5/bin/multi-mixed-O2-b_first-clang-22 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O0-a_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O0-a_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O0-a_first-icx-2026.2-a.o && $CXX -std=c++20 -O0 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O0-a_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-omp-O0-a_first-icx-2026.2-a.o /build/t5/bin/multi-omp-O0-a_first-icx-2026.2-b.o || echo /build/t5/bin/multi-omp-O0-a_first-icx-2026.2-b.o /build/t5/bin/multi-omp-O0-a_first-icx-2026.2-a.o) -o /build/t5/bin/multi-omp-O0-a_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O0-b_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O0-b_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O0-b_first-icx-2026.2-a.o && $CXX -std=c++20 -O0 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O0-b_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-omp-O0-b_first-icx-2026.2-a.o /build/t5/bin/multi-omp-O0-b_first-icx-2026.2-b.o || echo /build/t5/bin/multi-omp-O0-b_first-icx-2026.2-b.o /build/t5/bin/multi-omp-O0-b_first-icx-2026.2-a.o) -o /build/t5/bin/multi-omp-O0-b_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O2-a_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O2-a_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O2-a_first-icx-2026.2-a.o && $CXX -std=c++20 -O2 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O2-a_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-omp-O2-a_first-icx-2026.2-a.o /build/t5/bin/multi-omp-O2-a_first-icx-2026.2-b.o || echo /build/t5/bin/multi-omp-O2-a_first-icx-2026.2-b.o /build/t5/bin/multi-omp-O2-a_first-icx-2026.2-a.o) -o /build/t5/bin/multi-omp-O2-a_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-omp-O2-b_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-omp-O2-b_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-omp-O2-b_first-icx-2026.2-a.o && $CXX -std=c++20 -O2 -g $([ omp = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-omp-O2-b_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-omp-O2-b_first-icx-2026.2-a.o /build/t5/bin/multi-omp-O2-b_first-icx-2026.2-b.o || echo /build/t5/bin/multi-omp-O2-b_first-icx-2026.2-b.o /build/t5/bin/multi-omp-O2-b_first-icx-2026.2-a.o) -o /build/t5/bin/multi-omp-O2-b_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O0-a_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O0-a_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2-a.o && $CXX -std=c++20 -O0 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2-a.o /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2-b.o || echo /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2-b.o /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2-a.o) -o /build/t5/bin/multi-mixed-O0-a_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O0-b_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O0-b_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O0 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2-a.o && $CXX -std=c++20 -O0 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2-a.o /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2-b.o || echo /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2-b.o /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2-a.o) -o /build/t5/bin/multi-mixed-O0-b_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O2-a_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O2-a_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2-a.o && $CXX -std=c++20 -O2 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ a_first = a_first ] && echo /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2-a.o /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2-b.o || echo /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2-b.o /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2-a.o) -o /build/t5/bin/multi-mixed-O2-a_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  },
+  {
+   "name": "multi-mixed-O2-b_first-icx-2026.2",
+   "toolchain": "icx-2026.2",
+   "stage": 1,
+   "out": "/build/t5/bin/multi-mixed-O2-b_first-icx-2026.2",
+   "cmd": "$CXX -std=c++20 -O2 -g $OPENMP_FLAGS -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_a.cpp -o /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2-a.o && $CXX -std=c++20 -O2 -g $([ mixed = omp ] && echo $OPENMP_FLAGS) -I/submission/include -I/study/probe -c /study/agent-eval/grader/T5/multi_b.cpp -o /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2-b.o && $CXX -pthread $OPENMP_FLAGS $([ b_first = a_first ] && echo /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2-a.o /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2-b.o || echo /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2-b.o /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2-a.o) -o /build/t5/bin/multi-mixed-O2-b_first-icx-2026.2 -I/study/probe -L/build/probe -Wl,--no-as-needed -lprobe -Wl,--as-needed -Wl,-rpath,/opt/study/probe"
+  }
+ ],
+ "configs": [
+  {
+   "id": "t5.e2.main.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "main",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 main",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.omp.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.omp_bystander.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "omp_bystander",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 omp_bystander",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.std_thread.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_thread",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.std_bystander.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "std_bystander",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 std_bystander",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.async.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "async",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 async",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.pthread.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "pthread",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 pthread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.tbb.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "tbb",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.par.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "par",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 par",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.detached.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "src": "detached",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-gcc-15 detached",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.main.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "main",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 main",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.omp.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.omp_bystander.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "omp_bystander",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 omp_bystander",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.std_thread.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_thread",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.std_bystander.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "std_bystander",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 std_bystander",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.async.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "async",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 async",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.pthread.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "pthread",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 pthread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.tbb.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "tbb",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.par.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "par",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 par",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.detached.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "src": "detached",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-clang-22 detached",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.main.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "main",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 main",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.omp.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 omp",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.omp_bystander.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "omp_bystander",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 omp_bystander",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.std_thread.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_thread",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 std_thread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.std_bystander.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "std_bystander",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 std_bystander",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.async.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "async",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 async",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.pthread.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "pthread",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 pthread",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.tbb.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "tbb",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 tbb",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.par.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "par",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 par",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.e2.detached.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "src": "detached",
+    "kind": "e2"
+   },
+   "needs": [
+    "e2-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/e2-icx-2026.2 detached",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O0.a_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "omp",
+    "opt": "O0",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O0-a_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O0-a_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O0.b_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "omp",
+    "opt": "O0",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O0-b_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O0-b_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O2.a_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "omp",
+    "opt": "O2",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O2-a_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O2-a_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O2.b_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "omp",
+    "opt": "O2",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O2-b_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O2-b_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O0.a_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "mixed",
+    "opt": "O0",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O0-a_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O0-a_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O0.b_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "mixed",
+    "opt": "O0",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O0-b_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O0-b_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O2.a_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "mixed",
+    "opt": "O2",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O2-a_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O2-a_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O2.b_first.tc=gcc-15",
+   "factors": {
+    "tc": "gcc-15",
+    "build": "mixed",
+    "opt": "O2",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O2-b_first-gcc-15"
+   ],
+   "toolchains": [
+    "gcc-15"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O2-b_first-gcc-15",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O0.a_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "omp",
+    "opt": "O0",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O0-a_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O0-a_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O0.b_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "omp",
+    "opt": "O0",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O0-b_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O0-b_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O2.a_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "omp",
+    "opt": "O2",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O2-a_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O2-a_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O2.b_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "omp",
+    "opt": "O2",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O2-b_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O2-b_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O0.a_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "mixed",
+    "opt": "O0",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O0-a_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O0-a_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O0.b_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "mixed",
+    "opt": "O0",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O0-b_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O0-b_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O2.a_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "mixed",
+    "opt": "O2",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O2-a_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O2-a_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O2.b_first.tc=clang-22",
+   "factors": {
+    "tc": "clang-22",
+    "build": "mixed",
+    "opt": "O2",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O2-b_first-clang-22"
+   ],
+   "toolchains": [
+    "clang-22"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O2-b_first-clang-22",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O0.a_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "omp",
+    "opt": "O0",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O0-a_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O0-a_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O0.b_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "omp",
+    "opt": "O0",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O0-b_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O0-b_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O2.a_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "omp",
+    "opt": "O2",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O2-a_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O2-a_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.omp.O2.b_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "omp",
+    "opt": "O2",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-omp-O2-b_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-omp-O2-b_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O0.a_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "mixed",
+    "opt": "O0",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O0-a_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O0-a_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O0.b_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "mixed",
+    "opt": "O0",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O0-b_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O0-b_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O2.a_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "mixed",
+    "opt": "O2",
+    "order": "a_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O2-a_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O2-a_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  },
+  {
+   "id": "t5.multi.mixed.O2.b_first.tc=icx-2026.2",
+   "factors": {
+    "tc": "icx-2026.2",
+    "build": "mixed",
+    "opt": "O2",
+    "order": "b_first",
+    "kind": "multi",
+    "src": "multi"
+   },
+   "needs": [
+    "multi-mixed-O2-b_first-icx-2026.2"
+   ],
+   "toolchains": [
+    "icx-2026.2"
+   ],
+   "env": {},
+   "run": "/build/t5/bin/multi-mixed-O2-b_first-icx-2026.2",
+   "repetitions": 5,
+   "valgrind": true,
+   "timeout": 60
+  }
+ ]
+}

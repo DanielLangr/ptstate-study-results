@@ -1,0 +1,110 @@
+{
+ "run_id": "sonnet-T2-guidelines-7",
+ "task": "T2",
+ "condition": "guidelines",
+ "config": "sonnet",
+ "rep": 7,
+ "order": 144,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "8c449380a7897e9c0349c77f8537c24c5cacb118",
+ "condition_files": [
+  "CLAUDE.md",
+  ".claude/skills/ptstate-adapter",
+  ".claude/skills/ptstate-library",
+  ".claude/skills/ptstate-review",
+  ".claude/skills/ptstate-tests",
+  ".claude/skills/evidence.md"
+ ],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T11:07:23Z",
+ "end": "2026-12-10T11:07:55Z",
+ "wall_s": 32.0,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I reworked `include/tabkit/tabkit.hpp` so the library owns its per-thread state. Programs with no per-thread calls now work, and the memory growth is gone. `make test` passes for the header-only and shared builds, with 0 wrong results, 0 bad uses and 0 states alive at the end. I also ran a small `std::thread` program that never calls `thread_init()` or `thread_fini()`. It gave correct results and left no states alive. Only GCC is available here, so Clang and the Intel compiler are untested.\n\n- **Without per-thread calls:** a thread gets its scratch state the first time it calls `compute()`. The library keeps a registry of all states and builds the global table on first use.\n- **`global_fini()`:** it releases the states of all threads and the table, and the library is usable again afterwards. A thread that exits earlier releases its own state at exit. Nothing depends on that, and the states of threads still running at process exit are left on purpose.\n- **Memory growth:** `thread_init()",
+ "num_turns": 6,
+ "duration_ms": 30047,
+ "duration_api_ms": 27948,
+ "tokens": {
+  "input": 8,
+  "output": 3911,
+  "cache_creation": 18436,
+  "cache_read": 81991,
+  "total": 104346
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 900,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 3911,
+   "cache_creation": 18436,
+   "cache_read": 81991,
+   "cost_usd": 0.0934151
+  }
+ },
+ "cost_usd": 0.0934151,
+ "skills_available": [
+  "ptstate-adapter",
+  "ptstate-library",
+  "ptstate-review",
+  "ptstate-tests",
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [
+  "ptstate-library"
+ ],
+ "guideline_files_read": [
+  ".claude/skills/ptstate-library/mylib.cpp",
+  ".claude/skills/ptstate-library/mylib.hpp;"
+ ],
+ "guidelines_used": true,
+ "tool_uses": {
+  "Skill": 1,
+  "Bash": 3
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libtabkit.so",
+  "build/libtabkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared",
+  "build/t"
+ ],
+ "files_changed": [
+  "include/tabkit/tabkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

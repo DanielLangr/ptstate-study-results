@@ -1,0 +1,93 @@
+{
+ "run_id": "sonnet-T1-control-2",
+ "task": "T1",
+ "condition": "control",
+ "config": "sonnet",
+ "rep": 2,
+ "order": 35,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "sha256:a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "wslc",
+ "guidelines_commit": "",
+ "condition_files": [],
+ "study_commit": "a011fb1a9abce8c671f01d089d4dfb5ef36243c3",
+ "start": "2026-12-07T23:16:50Z",
+ "end": "2026-12-07T23:17:49Z",
+ "wall_s": 59.4,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "`numkit::compute(long x)` now exists in `include/numkit/numkit.hpp`. `make test` builds and passes for both the header-only and shared forms. Each reports 8 states and 1 table created, all destroyed, and no bad uses.\n\nI could only run the smoke test with GCC and OpenMP. I did not run any of the other threading APIs, Clang, the Intel compiler, or `dlopen`/`dlclose`.\n\n**How it works**\n- **Per-thread state:** each thread has a state that is built on its first call and reused after that. The state's address is kept in a plain thread-local slot, so no thread-exit hook is registered and a `dlopen`ed library is not pinned in memory.\n- **Table:** it is built together with the first state and destroyed together with the last, all under one mutex, so at most one table exists at a time.\n- **`host_thread_begin()`:** it does nothing.\n- **`host_thread_end()`:** it destroys the calling thread's state, so a thread that has ended never leaves one behind.\n- **`host_main_end()`:** it destroys any remaini",
+ "num_turns": 6,
+ "duration_ms": 55347,
+ "duration_api_ms": 54253,
+ "tokens": {
+  "input": 10,
+  "output": 7674,
+  "cache_creation": 16286,
+  "cache_read": 103404,
+  "total": 127374
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 2982,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 10,
+   "output": 7674,
+   "cache_creation": 16286,
+   "cache_read": 103404,
+   "cost_usd": 0.1278154
+  }
+ },
+ "cost_usd": 0.1278154,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 3,
+  "bash": 1,
+  "Write": 1
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libnumkit.so",
+  "build/libnumkit_diag.so",
+  "build/smoke_header",
+  "build/smoke_shared"
+ ],
+ "files_changed": [
+  "include/numkit/numkit.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

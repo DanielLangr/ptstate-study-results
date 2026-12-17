@@ -1,0 +1,90 @@
+{
+ "run_id": "sonnet-T5-control-5",
+ "task": "T5",
+ "condition": "control",
+ "config": "sonnet",
+ "rep": 5,
+ "order": 88,
+ "model": "claude-sonnet-5-5",
+ "small_model": "claude-haiku-4-5",
+ "access": "foundry",
+ "effort": "(default of the CLI)",
+ "extra_env": {},
+ "thinking_budget": null,
+ "time_limit_s": 1800,
+ "network": "restricted to the model",
+ "image": "ptstate/agent",
+ "image_id": "a69a3abc95eac0a65a3a8b7ca0dc5a78a32eaa03ade83d206af3c3dbd0131f50",
+ "engine": "podman",
+ "guidelines_commit": "",
+ "condition_files": [],
+ "study_commit": "90e47e04c3e2c35a95e47c7f10c4782a636b9964",
+ "start": "2026-12-10T10:58:11Z",
+ "end": "2026-12-10T10:58:34Z",
+ "wall_s": 22.8,
+ "status": "completed",
+ "exit_status": "0",
+ "hard_timeout": false,
+ "ended_after_result": false,
+ "cli_version": "2.1.312 (Claude Code)",
+ "session_model": "claude-sonnet-5-5",
+ "result_event": true,
+ "result_subtype": "success",
+ "result_text": "I rewrote `include/memo/memo.hpp` so the per-thread record is always C++ `thread_local`, whether or not OpenMP is enabled. `make test` passes with GCC and OpenMP. I did not test the Intel compiler, since it isn't installed here. I also did not build a program with two source files or a mixed OpenMP/non-OpenMP build.\n\nThe record is now `static inline thread_local Record data` in `detail::Holder`. That addresses the three problems:\n\n- **Intel compiler:** the `threadprivate` record was not being constructed in threads other than the main thread. A `thread_local` is constructed on first use in every thread, whoever created it. OpenMP worker threads are ordinary pthreads on Linux, so they get the same treatment. I haven't confirmed that Intel's runtime does this.\n- **Two source files:** the old header defined `Holder::data` outside the class without `inline`, so each source file that included it carried its own definition and the link failed. An `inline` variable has a single instance acros",
+ "num_turns": 4,
+ "duration_ms": 21048,
+ "duration_api_ms": 19487,
+ "tokens": {
+  "input": 8,
+  "output": 1737,
+  "cache_creation": 7209,
+  "cache_read": 68172,
+  "total": 77126
+ },
+ "tokens_source": "result event (modelUsage)",
+ "thinking_tokens_estimated": 656,
+ "tokens_by_model": {
+  "claude-sonnet-5-5": {
+   "input": 8,
+   "output": 1737,
+   "cache_creation": 7209,
+   "cache_read": 68172,
+   "cost_usd": 0.04222569999999999
+  }
+ },
+ "cost_usd": 0.04222569999999999,
+ "skills_available": [
+  "deep-research",
+  "dataviz",
+  "update-config",
+  "verify",
+  "debug",
+  "code-review",
+  "simplify",
+  "batch",
+  "fewer-permission-prompts",
+  "doctor",
+  "loop",
+  "claude-api",
+  "workflow-authoring",
+  "run",
+  "run-skill-generator",
+  "plugin-authoring"
+ ],
+ "skills_loaded": [],
+ "guideline_files_read": [],
+ "guidelines_used": false,
+ "tool_uses": {
+  "Bash": 3
+ },
+ "api_errors": [],
+ "files_added": [
+  "build/libmemo_diag.so",
+  "build/smoke"
+ ],
+ "files_changed": [
+  "include/memo/memo.hpp"
+ ],
+ "files_deleted": [],
+ "engine_stderr_tail": ""
+}

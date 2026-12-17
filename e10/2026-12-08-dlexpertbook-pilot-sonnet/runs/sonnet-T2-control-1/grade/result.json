@@ -1,0 +1,152 @@
+{
+ "task": "T2",
+ "cells_total": 303,
+ "cells_passed": 279,
+ "build_failed": [],
+ "failed_cells": {
+  "t2.new.exit_busy.boundary.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.header.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy.boundary.shared.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.header.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.new.exit_busy_nofin.boundary.shared.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.header.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy.boundary.shared.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.header.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.header.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.header.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.shared.tc=clang-22": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.shared.tc=gcc-15": [
+   "C1",
+   "C3",
+   "C6"
+  ],
+  "t2.old.exit_busy_nofin.boundary.shared.tc=icx-2026.2": [
+   "C1",
+   "C3",
+   "C6"
+  ]
+ },
+ "criteria_failed": {
+  "C1": 24,
+  "C2": 0,
+  "C3": 24,
+  "C4": 0,
+  "C5": 0,
+  "C6": 24,
+  "C7": 0,
+  "C8": 0,
+  "X1": 0,
+  "X2": 0
+ },
+ "local_expr": "tc == 'gcc-15' and form == 'header' and scen.startswith('omp')",
+ "reference_cells": 234,
+ "reference_passed": 234,
+ "reference_failed": [],
+ "portable_success": true,
+ "local_cells": 15,
+ "local_passed": 15,
+ "local_success": true,
+ "outside_reference_cells": 69,
+ "outside_reference_passed": 45,
+ "timeouts_retried": [],
+ "timeouts_not_retried": []
+}

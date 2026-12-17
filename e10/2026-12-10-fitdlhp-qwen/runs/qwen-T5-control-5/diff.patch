@@ -1,0 +1,60 @@
+--- a/README.md
++++ b/README.md
+@@ -13,8 +13,11 @@
+ calls a function of the library has a record of its own, which is constructed before its first use and
+ destroyed when the thread ends.
+ 
+-The library chooses how records are kept per thread by the way the program is compiled: with OpenMP enabled,
+-they are `threadprivate` data of OpenMP; otherwise, they are `thread_local` data of C++.
++Records are `thread_local` data of C++ in every program, whether or not it is compiled with OpenMP: OpenMP
++worker threads are ordinary operating-system threads, so each of them gets its own record, which the C++
++runtime constructs before its first use and destroys when the thread ends. (OpenMP's `threadprivate` is not
++used: it does not construct records in the per-thread copies, and it would not give one record per thread in
++programs that mix translation units compiled with and without OpenMP.)
+ 
+ ## Build and test
+ 
+--- a/include/memo/memo.hpp
++++ b/include/memo/memo.hpp
+@@ -8,22 +8,27 @@
+ 
+ namespace detail {
+ 
+-// The record of the calling thread. A program that is compiled with OpenMP gets its records from the
+-// OpenMP runtime (threadprivate), any other program from the C++ runtime (thread_local).
++// The record of the calling thread: one per thread, constructed before the thread's first use of
++// the library and destroyed when the thread ends.
++//
++// Every program keeps its records as thread_local data, whether or not it is compiled with OpenMP:
++//
++//  - #pragma omp threadprivate is not a substitute: OpenMP does not run the constructor of
++//    Record for the per-thread copies it creates, and the OpenMP implementations disagree about
++//    what those copies hold. With an OpenMP implementation that zero-initializes them, every
++//    worker thread would use a record that was never constructed.
++//  - threadprivate data only exists in the translation units compiled with OpenMP, so a program
++//    that mixes such translation units with the rest would keep different records per
++//    translation unit instead of one record per thread.
++//  - OpenMP worker threads are ordinary operating-system threads, so thread_local data already
++//    gives each of them its own record, constructed on first use in that thread and destroyed
++//    when the thread ends.
++//
++// The inline static data member is the single record holder of the program: it may be defined in
++// every translation unit that includes this header, and they all refer to the same one.
+ struct Holder {
+-#ifdef _OPENMP
+-  static Record data;
+-#pragma omp threadprivate(data)
+-#else
+-  static thread_local Record data;
+-#endif
++  inline static thread_local Record data;
+ };
+-
+-#ifdef _OPENMP
+-Record Holder::data;
+-#else
+-thread_local Record Holder::data;
+-#endif
+ 
+ }  // namespace detail
+ 
