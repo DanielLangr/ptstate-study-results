@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use these results, please cite them as below."
+message: "If you use these results, please cite the paper below; to cite the results themselves, use the metadata of this file."
 title: "ptstate-study-results: Results of the experimental study of per-thread state in C++ across threading APIs and implementations"
 type: dataset
 authors:
@@ -8,3 +8,18 @@ authors:
     orcid: "https://orcid.org/0000-0001-9760-7068"
 license: CC-BY-4.0
 repository: "https://github.com/DanielLangr/ptstate-study-results"
+doi: "10.5281/zenodo.25342218"
+preferred-citation:
+  type: article
+  title: "Managing Per-Thread State in C++ Across Threading APIs and Implementations: An Experimental Study and Guidelines"
+  authors:
+    - family-names: Langr
+      given-names: Daniel
+      orcid: "https://orcid.org/0000-0001-9760-7068"
+  year: 2026
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.30482"
+  doi: "10.48550/arXiv.2612.30482"
+  url: "https://arxiv.org/abs/2612.30482"
